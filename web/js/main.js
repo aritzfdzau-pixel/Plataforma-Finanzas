@@ -5,7 +5,6 @@ import { pintarFichas, pintarFicha } from './ui/conocimiento.js';
 import { pintarMapa } from './ui/mapa.js';
 import { iniciarPaleta } from './ui/paleta.js';
 import { pintarCabeceraDivisas, pintarPanelDivisas } from './ui/divisas.js';
-import { pintarCabeceraNoticias, pintarPanelNoticias } from './ui/noticias.js';
 import { pintarHistoricos } from './ui/historicos.js';
 import { pintarProyecciones } from './ui/proyecciones.js';
 import { pintarCabeceraMercados, pintarPanelMercados, cargarComposicion } from './ui/mercados.js';
@@ -74,7 +73,7 @@ const zonaProy = document.getElementById('zona-proyecciones');
 const botonProy = document.getElementById('expandir-proyecciones');
 botonProy.addEventListener('click', () => expandir(zonaProy, botonProy, !zonaProy.classList.contains('zona--expandida')));
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || document.getElementById('paleta').open || panelDivisas.open || panelNoticias.open || panelMercados.open) return;
+  if (e.key !== 'Escape' || document.getElementById('paleta').open || panelDivisas.open || panelMercados.open) return;
   if (zonaOp.classList.contains('zona--expandida')) expandir(zonaOp, botonExpandir, false);
   if (zonaHist.classList.contains('zona--expandida')) expandir(zonaHist, botonHist, false);
   if (zonaProy.classList.contains('zona--expandida')) expandir(zonaProy, botonProy, false);
@@ -105,15 +104,6 @@ document.getElementById('abrir-mercados').addEventListener('click', () => abrirM
 document.getElementById('cerrar-mercados').addEventListener('click', cerrarMercados);
 pintarCabeceraMercados(document.getElementById('cuerpo-mercados'), abrirMercados);
 
-// ---- Noticias ----
-const panelNoticias = document.getElementById('panel-noticias');
-let noticiasPintadas = false;
-document.getElementById('abrir-noticias').addEventListener('click', () => {
-  if (!noticiasPintadas) { noticiasPintadas = true; pintarPanelNoticias(panelNoticias); }
-  panelNoticias.showModal();
-});
-document.getElementById('cerrar-noticias').addEventListener('click', () => panelNoticias.close());
-pintarCabeceraNoticias(document.getElementById('cuerpo-noticias'));
 // ---- Tipos de interés (D-044) ----
 pintarZonaTipos(document.getElementById('cuerpo-tipos'), () => {
   if (filtroOps.value) { filtroOps.value = ''; filtroOps.dispatchEvent(new Event('input')); }

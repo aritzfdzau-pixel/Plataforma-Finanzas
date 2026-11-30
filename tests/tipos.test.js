@@ -36,10 +36,17 @@ test('cada tipo de la zona es una serie oficial configurada (o de mercado moneta
   }
 });
 
-test('portada: la zona de tipos va bajo Noticias, y en móvil entre Noticias y Divisas', () => {
+test('portada (D-049): Divisas a todo el ancho arriba; debajo Renta variable y Tipos de interés; sin Noticias', () => {
   const css = readFileSync(new URL('../web/css/layout.css', import.meta.url), 'utf8');
-  assert.match(css, /"noticias\s+divisas"\s*\n\s*"tipos\s+mercados"/);
-  assert.match(css, /"noticias"\s*\n\s*"tipos"\s*\n\s*"divisas"/);
+  assert.match(css, /"divisas\s+divisas"\s*\n\s*"mercados\s+tipos"/);
+  assert.match(css, /"divisas"\s*\n\s*"mercados"\s*\n\s*"tipos"/);
+  assert.ok(!/noticias/.test(css.split('/* ---------- Barra superior')[0]));
   const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
-  assert.ok(html.indexOf('id="zona-tipos"') > html.indexOf('zona--noticias'));
+  assert.ok(!html.includes("zona--noticias"), "Noticias retirada de la portada (D-049)");
+});
+
+test('main.js pinta la zona de tipos y ya no la de noticias (D-049)', () => {
+  const js = readFileSync(new URL('../web/js/main.js', import.meta.url), 'utf8');
+  assert.match(js, /pintarZonaTipos\(document\.getElementById\('cuerpo-tipos'\)/);
+  assert.ok(!/noticias/i.test(js));
 });

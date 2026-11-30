@@ -8,8 +8,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
     "topbar      topbar"
-    "noticias    divisas"
-    "tipos       mercados"
+    "divisas     divisas"
+    "mercados    tipos"
     "operativa   operativa"
     "historicos  historicos"
     "proyecciones proyecciones"
@@ -18,7 +18,6 @@
 }
 
 .topbar   { grid-area: topbar; }
-.zona--noticias     { grid-area: noticias; }
 .zona--tipos        { grid-area: tipos; }
 .zona--divisas      { grid-area: divisas; }
 .zona--mercados     { grid-area: mercados; }
@@ -112,10 +111,9 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "topbar"
-      "noticias"
-      "tipos"
       "divisas"
       "mercados"
+      "tipos"
       "operativa"
       "historicos"
       "proyecciones"

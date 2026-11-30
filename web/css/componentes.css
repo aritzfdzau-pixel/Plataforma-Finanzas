@@ -239,7 +239,28 @@ body.sin-scroll { overflow: hidden; }
 }
 .ref-bce__par { grid-column: 1 / -1; font-size: var(--fs-2xs); color: var(--color-text-muted); }
 .tc__var { font-size: var(--fs-2xs); }
-.zona__cuerpo--divisas > .button { align-self: flex-start; }
+.zona__cuerpo--divisas { justify-content: flex-start; align-items: stretch; }
+/* Portada de Divisas a todo el ancho (D-049): gráfica a la izquierda, referencia BCE a la derecha. */
+.divisas__frontal { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-4); align-items: start; }
+.divisas__pares { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2); }
+.divisas__pares .button[aria-pressed="true"] { color: var(--color-accent-contrast); background: var(--color-accent); border-color: var(--color-accent); }
+.tv-marco--grafico-fx { height: 22rem; }
+.divisas__tabla { width: 100%; }
+.divisas__tabla th[scope="row"] { text-align: left; font-weight: var(--fw-regular); color: var(--color-text); }
+.divisas__tabla thead th:first-child { text-align: left; }
+.divisas__conversor { margin-top: var(--space-3); }
+.divisas__conversor-campos { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.divisas__conversor-campos input, .divisas__conversor-campos select {
+  font: inherit; font-size: var(--fs-xs); color: var(--color-text); background: var(--color-bg);
+  border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-md); padding: var(--space-1) var(--space-2);
+}
+.divisas__conversor-campos input { width: 9rem; text-align: right; font-family: var(--font-mono); }
+.divisas__resultado { margin: var(--space-2) 0 var(--space-1); color: var(--color-accent); font-size: var(--fs-md); font-family: var(--font-mono); }
+.divisas__acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 760px) {
+  .divisas__frontal { grid-template-columns: minmax(0, 1fr); }
+  .tv-marco--grafico-fx { height: 18rem; }
+}
 
 /* Panel completo de divisas */
 .panel {
