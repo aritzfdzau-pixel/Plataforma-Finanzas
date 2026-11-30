@@ -37,3 +37,12 @@ test('reloj: cada cuarto de hora lanza pages.yml y se relanza a sí mismo; una s
   assert.ok(!/^\s*schedule:/m.test(p), 'pages.yml ya no depende de los horarios de GitHub');
   assert.match(p, /workflow_dispatch:/);
 });
+
+test('reloj: un error de GitHub no corta la cadena (reintentos, siguiente tic siempre y vigilancia, D-048)', () => {
+  const r = leer('.github/workflows/reloj.yml');
+  assert.match(r, /- name: Lanzar la publicación[\s\S]*?continue-on-error: true[\s\S]*?for intento in/);
+  assert.match(r, /- name: Programar el siguiente tic\n\s+if: always\(\)[\s\S]*?for intento in/);
+  assert.match(r, /cron: '7 \* \* \* \*'/);
+  const p = leer('.github/workflows/pages.yml');
+  assert.match(p, /vigilar-reloj:[\s\S]*actions: write[\s\S]*actions\/workflows\/reloj\.yml\/runs\?status=[\s\S]*gh workflow run reloj\.yml/);
+});

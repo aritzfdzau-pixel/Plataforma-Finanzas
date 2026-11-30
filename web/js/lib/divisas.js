@@ -13,8 +13,9 @@ export const DIVISAS_PANEL = Object.freeze([
   { codigo: 'NZD', nombre: 'Dólar neozelandés' },
 ]);
 
-/** Pares de la cabecera. */
-export const CABECERA = Object.freeze(['USD', 'GBP', 'JPY']);
+/** Portada ampliada (D-049): cinta de cotizaciones y pares con gráfica (contra el euro). */
+export const CINTA_PORTADA = Object.freeze(['USD', 'GBP', 'JPY', 'CHF', 'CNY', 'AUD', 'CAD']);
+export const GRAFICA_PORTADA = Object.freeze(['USD', 'GBP', 'JPY', 'CHF', 'CNY']);
 
 /** Majors contra el dólar (pestaña 2). CNH = renminbi offshore (Hong Kong). */
 export const MAJORS = Object.freeze(['EURUSD', 'USDJPY', 'GBPUSD', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD', 'USDCNH']);

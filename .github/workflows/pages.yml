@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   # Lo lanza el reloj (.github/workflows/reloj.yml) a en punto, y cuarto, y media y menos cuarto
-  # (D-041): las noticias se renuevan en cada publicación; los datos diarios (BCE, Históricos y
-  # renta fija) se descargan en la primera publicación a partir de las 08:00 de Madrid.
+  # (D-041): los datos diarios (BCE, Históricos y renta fija) se descargan en la primera
+  # publicación a partir de las 08:00 de Madrid. Las noticias se retiraron de la portada (D-049).
   # Los horarios propios de GitHub no se usan: en este repositorio casi nunca saltan (D-034).
   workflow_dispatch:
 
@@ -50,8 +50,7 @@ jobs:
         run: |
           node scripts/descargar-bce.js _site/datos/tipos-bce.json "${{ steps.pages.outputs.base_url }}/datos/tipos-bce.json" \
             || echo "::warning::Sin tipos de referencia del BCE en esta publicación"
-      - name: Noticias RSS → datos/noticias.json (sin claves; un feed caído no para la tarea)
-        run: node scripts/descargar-noticias.js _site/datos/noticias.json "${{ steps.pages.outputs.base_url }}/datos/noticias.json"
+      # Noticias: retiradas de la portada (D-049); scripts/descargar-noticias.js se conserva sin usar.
       - name: Series oficiales → datos/historicos.json (BCE y Banco de España; una descarga al día)
         run: node scripts/descargar-historicos.js _site/datos/historicos.json "${{ steps.pages.outputs.base_url }}/datos/historicos.json"
       - uses: actions/upload-pages-artifact@v3
@@ -67,3 +66,27 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Si el reloj se ha parado (p. ej. un error de GitHub al lanzar el siguiente tic), cada
+  # publicación lo vuelve a arrancar (D-048). Solo actúa si no hay ningún tic en marcha o en cola.
+  vigilar-reloj:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Rearrancar el reloj si está parado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          activos=0
+          for estado in queued in_progress waiting pending; do
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/reloj.yml/runs?status=${estado}&per_page=1" --jq '.total_count') || n=1
+            activos=$(( activos + n ))
+          done
+          if [ "$activos" -eq 0 ]; then
+            echo "::warning::El reloj estaba parado: se vuelve a lanzar."
+            gh workflow run reloj.yml --ref main --repo "${{ github.repository }}"
+          else
+            echo "Reloj activo (${activos} tic en marcha o en cola)."
+          fi

@@ -648,3 +648,38 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   tipo solo si está marcada; lo desmarcado cuenta como 0 y su línea desaparece del resultado.
 - La retención solo se aplica si también se aplican intereses acreedores. Sin ningún tipo, la
   operación da el saldo medio y los números comerciales, sin liquidación.
+
+## D-048 · 2026-11-30 · Ajuste · El reloj no se corta por un error puntual de GitHub
+- **Problema:** las noticias se quedaron sin actualizar desde las 05:00 (hora de Madrid) del 30 de
+  noviembre.
+  - A las 04:15 UTC, GitHub respondió «HTTP 502» al lanzar la publicación.
+  - El paso falló y el siguiente tic no llegó a programarse, así que la cadena del reloj (D-041)
+    se paró.
+  - El horario de rearranque (cada 3 horas) no saltó, como ya pasaba antes (D-034).
+- **Solución:**
+  - Cada lanzamiento se reintenta (6 y 8 intentos, con espera creciente).
+  - El siguiente tic se programa siempre (`if: always()`), aunque falle la publicación.
+  - El horario de rearranque pasa a cada hora.
+  - Cada publicación de `pages.yml` comprueba si hay algún tic en marcha o en cola y, si no,
+    vuelve a lanzar el reloj (trabajo `vigilar-reloj`). Así, cualquier fusión a `main` lo rearranca.
+- El 30 de noviembre se relanzaron a mano la publicación y el reloj.
+
+## D-049 · 2026-11-30 · Ajuste · Fuera Noticias; Divisas a todo el ancho con más contenido
+- **Decisión (Aritz):** quitar las noticias de la terminal y hacer más grande Divisas. Lo que se
+  muestra en la portada de Divisas lo elige Claude.
+- **Portada nueva:**
+  - Divisas a todo el ancho arriba.
+  - Debajo, Renta variable y renta fija (sigue justo bajo Divisas, D-040) y Tipos de interés.
+  - En móvil: Divisas, Renta variable, Tipos de interés.
+- **Contenido de Divisas:**
+  - Cinta de cotizaciones contra el euro: USD, GBP, JPY, CHF, CNY, AUD y CAD.
+  - Gráfica del par elegido (EUR/USD, EUR/GBP, EUR/JPY, EUR/CHF y EUR/CNY) con el widget
+    `symbol-overview` de TradingView, con la etiqueta «tiempo real (indicativo)».
+  - Tabla de tipos de referencia del BCE (9 divisas) con la variación diaria.
+  - Conversor rápido con el tipo BCE (P-008).
+  - Accesos a Conversión BCE, Seguro de cambio, Escenario de tipo de cambio y al panel completo
+    (majors y calendario).
+- **Noticias:**
+  - Se retiran la zona, el panel y la descarga en la publicación.
+  - `scripts/descargar-noticias.js`, sus fuentes y sus tests se conservan por si se recuperan.
+  - El etiquetado de categorías sigue en `decisiones.md`.

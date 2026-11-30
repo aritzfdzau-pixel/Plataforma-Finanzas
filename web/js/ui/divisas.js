@@ -1,12 +1,13 @@
-// Zona de Divisas: cabecera (EUR/USD, EUR/GBP, EUR/JPY) y panel completo.
+// Zona de Divisas: portada a todo el ancho (D-049) y panel completo.
 // "tiempo real (indicativo)" = widgets de TradingView (componente aislado).
 // "referencia BCE" = datos/tipos-bce.json, generado por la tarea programada diaria.
 import { h, vaciar } from './dom.js';
-import { formatear } from '../lib/formato.js';
+import { formatear, leerNumero } from '../lib/formato.js';
+import { convertirConReferencia } from '../../../operativa/lib/finanzas.js';
 import {
-  DIVISAS_PANEL, CABECERA, MAJORS, AVISO_CNY_CNH, decimalesTipo, tipoBce, fechaEs, enlaceForward, enlaceConversion,
+  DIVISAS_PANEL, CINTA_PORTADA, GRAFICA_PORTADA, MAJORS, AVISO_CNY_CNH, decimalesTipo, tipoBce, fechaEs, enlaceForward, enlaceConversion,
 } from '../lib/divisas.js';
-import { iframeWidget, configTickers, configCotizaciones, configCalendario } from '../componentes/tradingview.js';
+import { iframeWidget, configTickers, configCotizaciones, configCalendario, configGrafico, simbolo } from '../componentes/tradingview.js';
 
 let promesaBce = null;
 /** Carga (una vez) los tipos de referencia del BCE. Devuelve null si no están publicados. */
@@ -30,28 +31,88 @@ function variacion(v) {
 const tipoTexto = (t) => formatear(t.tipo, `num:${decimalesTipo(t.divisa)}`);
 const chip = (texto) => h('span', { class: 'chip' }, texto);
 
-/** Cabecera de la zona: widget + fila de referencias BCE. */
+/**
+ * Portada de Divisas, a todo el ancho (D-049):
+ *  - cinta de cotizaciones contra el euro y gráfica del par elegido (TradingView, tiempo real indicativo);
+ *  - tabla de referencias BCE con la variación diaria y conversor rápido (P-008);
+ *  - accesos a las operaciones de FX y al panel completo (majors y calendario).
+ */
 export async function pintarCabeceraDivisas(cuerpo, abrirPanel) {
-  const widget = h('div', { class: 'tv-marco tv-marco--tickers' });
-  const pintarWidget = () => vaciar(widget).append(
-    iframeWidget('tickers', configTickers(CABECERA.map((c) => `EUR${c}`), tema()), 'Cotizaciones EUR/USD, EUR/GBP y EUR/JPY (TradingView)'));
-  pintarWidget();
-  alCambiarTema(pintarWidget);
+  const estado = { par: GRAFICA_PORTADA[0] };
+  const cinta = h('div', { class: 'tv-marco tv-marco--tickers' });
+  const grafica = h('div', { class: 'tv-marco tv-marco--grafico-fx' });
+  const chips = h('div', { class: 'divisas__pares', role: 'group', 'aria-label': 'Par de la gráfica' });
+  const pintarWidgets = () => {
+    vaciar(cinta).append(iframeWidget('tickers', configTickers(CINTA_PORTADA.map((c) => `EUR${c}`), tema()),
+      `Cotizaciones contra el euro: ${CINTA_PORTADA.join(', ')} (TradingView)`));
+    vaciar(grafica).append(iframeWidget('symbol-overview', configGrafico(simbolo(`EUR${estado.par}`), `EUR/${estado.par}`, tema()),
+      `Gráfica EUR/${estado.par} (TradingView)`));
+    vaciar(chips).append(...GRAFICA_PORTADA.map((c) => h('button', {
+      type: 'button', class: 'button button--mini', 'aria-pressed': String(c === estado.par),
+      onclick: () => { estado.par = c; pintarWidgets(); },
+    }, `EUR/${c}`)));
+  };
+  pintarWidgets();
+  alCambiarTema(pintarWidgets);
 
-  const ref = h('div', { class: 'ref-bce' }, h('p', { class: 'vacio' }, 'Cargando referencia BCE…'));
-  vaciar(cuerpo).append(widget, ref,
-    h('button', { type: 'button', class: 'button', onclick: abrirPanel }, 'Abrir panel de divisas'));
+  const ref = h('div', { class: 'divisas__ref' }, h('p', { class: 'vacio' }, 'Cargando referencia BCE…'));
+  const ir = (hash) => { location.hash = hash; };
+  vaciar(cuerpo).append(
+    cinta,
+    h('div', { class: 'divisas__frontal' },
+      h('div', { class: 'divisas__grafica' },
+        h('p', { class: 'mercados__subtitulo' }, 'Gráfica', ' ', chip('tiempo real (indicativo)')), chips, grafica),
+      ref),
+    h('div', { class: 'divisas__acciones' },
+      h('button', { type: 'button', class: 'button', onclick: () => ir('#op=fx-conversion-bce') }, 'Conversión con tipo BCE'),
+      h('button', { type: 'button', class: 'button', onclick: () => ir('#op=fx-forward') }, 'Seguro de cambio (forward)'),
+      h('button', { type: 'button', class: 'button', onclick: () => ir('#op=escenario-tipo-cambio') }, 'Escenario de tipo de cambio'),
+      h('button', { type: 'button', class: 'button', onclick: abrirPanel }, 'Panel completo: majors y calendario')));
 
   const datos = await cargarTiposBce();
   vaciar(ref);
+  ref.append(h('p', { class: 'mercados__subtitulo' }, 'Tipos del día', ' ', chip('referencia BCE')));
   if (!datos) { ref.append(h('p', { class: 'vacio' }, 'Referencia BCE no disponible (se publica cada día hábil hacia las 16:00 CET).')); return; }
+  const filas = DIVISAS_PANEL.map((d) => [tipoBce(datos, d.codigo), d]).filter(([t]) => t);
   ref.append(
-    h('p', { class: 'ref-bce__titulo' }, chip('referencia BCE'), ` ${fechaEs(datos.fecha)}`),
-    h('ul', { class: 'ref-bce__lista' }, CABECERA.map((c) => {
-      const t = tipoBce(datos, c);
-      return h('li', {}, h('span', { class: 'ref-bce__par' }, `EUR/${c}`),
-        h('span', { class: 'num' }, t ? tipoTexto(t) : '—'), t ? variacion(t.variacion) : null);
-    })));
+    h('p', { class: 'campo__ayuda' }, `Publicados el ${fechaEs(datos.fecha)}; variación frente al ${fechaEs(datos.fechaAnterior)}. Divisa por 1 EUR.`),
+    h('div', { class: 'tabla-scroll' }, h('table', { class: 'tabla-num divisas__tabla' },
+      h('caption', { class: 'visually-hidden' }, 'Tipos de referencia del BCE'),
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Par'), h('th', { scope: 'col' }, 'Tipo'), h('th', { scope: 'col' }, 'Variación'))),
+      h('tbody', {}, filas.map(([t, d]) => h('tr', {},
+        h('th', { scope: 'row', title: d.nombre }, `EUR/${t.divisa}`),
+        h('td', { class: 'num' }, tipoTexto(t)),
+        h('td', { class: 'num' }, variacion(t.variacion))))))),
+    conversorRapido(datos, filas.map(([t]) => t)));
+}
+
+/** Conversor rápido con el tipo de referencia del BCE (P-008, redondeo al céntimo / al yen). */
+function conversorRapido(datos, tipos) {
+  const importe = h('input', { id: 'fx-rapido-importe', type: 'text', inputmode: 'decimal', autocomplete: 'off', value: '1.000' });
+  const divisa = h('select', { id: 'fx-rapido-divisa' }, tipos.map((t) => h('option', { value: t.divisa }, t.divisa)));
+  const sentido = h('select', { id: 'fx-rapido-sentido' },
+    h('option', { value: 'EUR->DIV' }, 'EUR → divisa'), h('option', { value: 'DIV->EUR' }, 'divisa → EUR'));
+  const resultado = h('p', { class: 'divisas__resultado', 'aria-live': 'polite' });
+  const calcular = () => {
+    const t = tipoBce(datos, divisa.value);
+    const n = leerNumero(importe.value);
+    if (!t || !Number.isFinite(n)) { resultado.textContent = 'Introduce un importe válido.'; return; }
+    const dec = sentido.value === 'EUR->DIV' ? (divisa.value === 'JPY' ? 0 : 2) : 2;
+    const r = convertirConReferencia(n, t.tipo, sentido.value, dec);
+    resultado.textContent = sentido.value === 'EUR->DIV'
+      ? `${formatear(n, 'num:2')} EUR = ${formatear(r, `num:${dec}`)} ${divisa.value}`
+      : `${formatear(n, 'num:2')} ${divisa.value} = ${formatear(r, 'num:2')} EUR`;
+  };
+  for (const c of [importe, divisa, sentido]) c.addEventListener(c === importe ? 'input' : 'change', calcular);
+  calcular();
+  return h('div', { class: 'divisas__conversor' },
+    h('p', { class: 'mercados__subtitulo' }, 'Conversor rápido'),
+    h('div', { class: 'divisas__conversor-campos' },
+      h('label', { class: 'visually-hidden', for: importe.id }, 'Importe'), importe,
+      h('label', { class: 'visually-hidden', for: divisa.id }, 'Divisa'), divisa,
+      h('label', { class: 'visually-hidden', for: sentido.id }, 'Sentido'), sentido),
+    resultado,
+    h('small', { class: 'campo__ayuda' }, 'Con el tipo de referencia del BCE, solo informativo: los bancos aplican su propio cambio con margen.'));
 }
 
 /** Panel completo (dentro de un <dialog>). */

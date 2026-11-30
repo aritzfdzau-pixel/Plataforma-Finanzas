@@ -4,11 +4,12 @@ name: Reloj (cada 15 minutos)
 # y cuarto, y media, menos cuarto), lanza la publicación (pages.yml) y se vuelve a lanzar a sí
 # misma. Los eventos workflow_dispatch creados con GITHUB_TOKEN sí inician workflows.
 # Gratis en un repositorio público. Si la cadena se corta: Actions → «Reloj» → Run workflow.
-# El horario de abajo solo sirve para rearrancarla si GitHub lo lanza (no se puede confiar en él).
+# El horario de abajo solo sirve para rearrancarla si GitHub lo lanza (no se puede confiar en él);
+# cada hora para que, si la cadena se corta, vuelva cuanto antes (D-048).
 on:
   workflow_dispatch:
   schedule:
-    - cron: '7 */3 * * *'
+    - cron: '7 * * * *'
 
 permissions:
   actions: write   # para lanzar pages.yml y el siguiente tic
@@ -30,11 +31,27 @@ jobs:
           espera=$(( 900 - $(date -u +%s) % 900 ))
           echo "Espera de ${espera} s hasta $(date -u -d "@$(( $(date -u +%s) + espera ))" +%H:%M) UTC"
           sleep "$espera"
+      # Cada lanzamiento se reintenta (GitHub responde a veces con 502/503). El siguiente tic se
+      # programa siempre, aunque falle la publicación: si no, la cadena se corta (D-048).
       - name: Lanzar la publicación (noticias cada 15 min; datos diarios desde las 08:00)
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref main --repo "${{ github.repository }}"
+        run: |
+          for intento in 1 2 3 4 5 6; do
+            gh workflow run pages.yml --ref main --repo "${{ github.repository }}" && exit 0
+            echo "::warning::Intento ${intento} fallido; se reintenta en $(( intento * 10 )) s"
+            sleep $(( intento * 10 ))
+          done
+          exit 1
       - name: Programar el siguiente tic
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run reloj.yml --ref main --repo "${{ github.repository }}"
+        run: |
+          for intento in 1 2 3 4 5 6 7 8; do
+            gh workflow run reloj.yml --ref main --repo "${{ github.repository }}" && exit 0
+            echo "::warning::Intento ${intento} fallido; se reintenta en $(( intento * 15 )) s"
+            sleep $(( intento * 15 ))
+          done
+          exit 1

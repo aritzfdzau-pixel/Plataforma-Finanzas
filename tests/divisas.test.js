@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  DIVISAS_PANEL, CABECERA, MAJORS, AVISO_CNY_CNH, nombrePar, decimalesTipo, tipoBce, aTextoCampo, fechaEs,
+  DIVISAS_PANEL, CINTA_PORTADA, GRAFICA_PORTADA, MAJORS, AVISO_CNY_CNH, nombrePar, decimalesTipo, tipoBce, aTextoCampo, fechaEs,
   enlaceForward, enlaceConversion,
 } from '../web/js/lib/divisas.js';
 import {
@@ -18,7 +18,9 @@ const DATOS = construirDatosBce(parsearXmlBce(readFileSync(new URL('./fixtures/b
 test('pares que pide el plan: contra el euro, majors y cabecera', () => {
   assert.deepEqual(DIVISAS_PANEL.map((d) => d.codigo), ['USD', 'GBP', 'JPY', 'CHF', 'CNY', 'AUD', 'CAD', 'HKD', 'NZD']);
   assert.deepEqual(MAJORS.map(nombrePar), ['EUR/USD', 'USD/JPY', 'GBP/USD', 'USD/CHF', 'AUD/USD', 'USD/CAD', 'NZD/USD', 'USD/CNH']);
-  assert.deepEqual(CABECERA, ['USD', 'GBP', 'JPY']);
+  // Portada (D-049): todas las divisas de la cinta y de la gráfica las publica el BCE (panel «Contra el euro»).
+  for (const c of [...CINTA_PORTADA, ...GRAFICA_PORTADA]) assert.ok(DIVISAS_PANEL.some((d) => d.codigo === c), c);
+  assert.equal(GRAFICA_PORTADA[0], 'USD');
   // La conversión BCE ofrece las mismas divisas que el panel.
   assert.deepEqual(DIVISAS_BCE.map(([c]) => c), DIVISAS_PANEL.map((d) => d.codigo));
   assert.match(AVISO_CNY_CNH, /CNY ≠ CNH/);
