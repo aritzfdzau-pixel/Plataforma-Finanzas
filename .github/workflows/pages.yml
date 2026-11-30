@@ -67,3 +67,27 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Si el reloj se ha parado (p. ej. un error de GitHub al lanzar el siguiente tic), cada
+  # publicación lo vuelve a arrancar (D-048). Solo actúa si no hay ningún tic en marcha o en cola.
+  vigilar-reloj:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Rearrancar el reloj si está parado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          activos=0
+          for estado in queued in_progress waiting pending; do
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/reloj.yml/runs?status=${estado}&per_page=1" --jq '.total_count') || n=1
+            activos=$(( activos + n ))
+          done
+          if [ "$activos" -eq 0 ]; then
+            echo "::warning::El reloj estaba parado: se vuelve a lanzar."
+            gh workflow run reloj.yml --ref main --repo "${{ github.repository }}"
+          else
+            echo "Reloj activo (${activos} tic en marcha o en cola)."
+          fi
