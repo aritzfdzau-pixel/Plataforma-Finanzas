@@ -138,6 +138,8 @@ export default {
   ficha: 'conocimiento/empresas/ratios-analisis-financiero.md',
   resumen: 'Ratios de liquidez, tesorería, endeudamiento, solvencia, deuda/EBITDA, DSCR y rentabilidad con su rango recomendado, comparación entre años e informe.',
   campos,
+  // Importar (D-050): una hoja «concepto; año actual; año anterior» rellena los dos ejercicios.
+  dosAnios: { sufijo: 'Ant', casilla: 'conAnterior' },
   calcular(v) {
     const d = leerEjercicio(v, '', '');
     const r = ratiosFinancieros(d);

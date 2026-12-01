@@ -8,7 +8,8 @@ import { buscar } from '../lib/buscar.js';
 import { CATEGORIAS, nombreCategoria } from '../lib/categorias.js';
 import { tablaACsv } from '../lib/csv.js';
 import { informeAMarkdown } from '../lib/informe.js';
-import { importarExtracto, MAX_BYTES_EXTRACTO, PLANTILLA_EXTRACTO } from '../lib/extracto.js';
+import { importarExtracto, MAX_BYTES_EXTRACTO } from '../lib/extracto.js';
+import { importarDatos, plantillaOperacion } from '../lib/importar-datos.js';
 import { cargarTiposBce } from './divisas.js';
 import { tipoBce, aTextoCampo, fechaEs } from '../lib/divisas.js';
 
@@ -40,7 +41,7 @@ export function pintarListado(contenedor, operaciones, filtro = '') {
  * Pinta la operación `id` en `contenedor`; `params` rellena campos desde la URL.
  * `prefijo` distingue los id de los campos si la misma página muestra dos formularios.
  */
-export async function pintarOperacion(contenedor, id, params = {}, { prefijo = 'campo' } = {}) {
+export async function pintarOperacion(contenedor, id, params = {}, { prefijo = 'campo', importar = true } = {}) {
   vaciar(contenedor);
   let op;
   try {
@@ -107,7 +108,7 @@ export async function pintarOperacion(contenedor, id, params = {}, { prefijo = '
     }
     destino.append(campo(c, textos, recalcular, prefijo));
   }
-  if (op.importador === 'extracto') form.prepend(bloqueImportar(textos, form, prefijo, recalcular));
+  if (importar) form.prepend(bloqueImportar(op, textos, form, prefijo, recalcular)); // en todas las operaciones (D-050)
   for (const c of conBce) {
     const nota = form.querySelector(`[data-nota-bce="${c.id}"]`);
     if (params[c.id] === undefined) nota.textContent = notaBce(c);
@@ -132,20 +133,32 @@ export async function pintarOperacion(contenedor, id, params = {}, { prefijo = '
   recalcular();
 }
 
-/**
- * Importar un extracto (.xlsx o .csv) en el formulario (D-045). El archivo se lee en el navegador y
- * solo se toman fecha, importe y saldo; no se guarda ni se envía.
- */
-function descargarPlantilla() {
-  const url = URL.createObjectURL(new Blob([`\ufeff${PLANTILLA_EXTRACTO}`], { type: 'text/csv;charset=utf-8' }));
-  const a = h('a', { href: url, download: 'plantilla-extracto.csv' });
+/** Descarga un texto como archivo (generado en el navegador). */
+function descargarTexto(texto, nombre, tipo = 'text/csv;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([texto], { type: tipo }));
+  const a = h('a', { href: url, download: nombre });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function bloqueImportar(textos, form, prefijo, recalcular) {
+/**
+ * Importar TODOS los datos de la operación desde un Excel (.xlsx) o CSV (D-050), y descargar la
+ * plantilla con los valores actuales. En el saldo medio, si el archivo no trae nombres de campo,
+ * se lee como extracto de cuenta (fecha, importe, saldo; D-045). Todo ocurre en el navegador.
+ */
+function bloqueImportar(op, textos, form, prefijo, recalcular) {
   const mensaje = h('div', { class: 'importar__mensaje', 'aria-live': 'polite' });
   const archivo = h('input', { type: 'file', id: `${prefijo}-importar`, accept: '.xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const aplicar = (nuevos) => {
+    for (const [id, texto] of Object.entries(nuevos)) {
+      textos[id] = texto;
+      const control = form.querySelector(`#${prefijo}-${id}`);
+      if (!control) continue;
+      if (control.type === 'checkbox') control.checked = texto === 'si';
+      else control.value = texto;
+    }
+    recalcular();
+  };
   archivo.addEventListener('change', async () => {
     const f = archivo.files?.[0];
     archivo.value = '';
@@ -153,25 +166,33 @@ function bloqueImportar(textos, form, prefijo, recalcular) {
     vaciar(mensaje);
     try {
       if (f.size > MAX_BYTES_EXTRACTO) throw new Error('El archivo supera 5 MB.');
-      const { textos: nuevos, resumen, avisos } = await importarExtracto(f.name, new Uint8Array(await f.arrayBuffer()), { porDefecto: textos.entrada });
-      for (const [id, texto] of Object.entries(nuevos)) {
-        textos[id] = texto;
-        const control = form.querySelector(`#${prefijo}-${id}`);
-        if (control) control.value = texto;
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      let r;
+      try {
+        const d = await importarDatos(op, f.name, bytes);
+        r = { textos: d.textos, resumen: `${d.reconocidos.length} de ${op.campos.length} campos leídos de «${f.name}».`, avisos: d.avisos };
+      } catch (e) {
+        if (op.importador !== 'extracto') throw e;
+        r = await importarExtracto(f.name, bytes, { porDefecto: textos.entrada }); // extracto de cuenta
       }
-      recalcular();
-      mensaje.append(h('p', {}, `✓ ${resumen}`), h('ul', { class: 'avisos' }, avisos.map((a) => h('li', {}, a))));
+      aplicar(r.textos);
+      mensaje.append(h('p', {}, `✓ ${r.resumen}`), r.avisos.length ? h('ul', { class: 'avisos' }, r.avisos.map((a) => h('li', {}, a))) : '');
     } catch (e) {
       mensaje.append(h('p', { class: 'error' }, e.message));
     }
   });
+  const ayuda = op.importador === 'extracto'
+    ? 'Sirve la plantilla de la operación o un extracto de cuenta con columnas «Fecha valor» (o «Fecha»), «Importe» (o «Cargo» y «Abono») y/o «Saldo»; del extracto solo se leen esas columnas.'
+    : `Descarga la plantilla, rellena la columna «Valor» y súbela. También vale una hoja propia con el nombre de cada campo (como aparece en el formulario) y su valor al lado, o los nombres en una fila y los valores debajo.${op.dosAnios ? ' Con dos columnas de importes («concepto; año actual; año anterior») se rellenan los dos ejercicios.' : ''}`;
   return h('fieldset', { class: 'op__grupo importar' },
-    h('legend', {}, 'Importar extracto (Excel o CSV)'),
+    h('legend', {}, 'Importar datos (Excel o CSV)'),
     h('label', { for: archivo.id }, 'Archivo .xlsx o .csv'),
     archivo,
-    h('p', {}, h('button', { type: 'button', class: 'button button--mini', onclick: descargarPlantilla }, 'Descargar plantilla CSV')),
-    h('small', { class: 'campo__ayuda' },
-      'Columnas reconocidas: «Fecha valor» o «Fecha», «Importe» (o «Cargo» y «Abono») y/o «Saldo». Solo se leen esas columnas: el concepto y cualquier otro dato se ignoran. El archivo se lee en tu navegador y no se envía ni se guarda.'),
+    h('p', {}, h('button', {
+      type: 'button', class: 'button button--mini',
+      onclick: () => descargarTexto(plantillaOperacion(op, textos), `plantilla-${op.id}.csv`),
+    }, 'Descargar plantilla con los datos actuales (CSV)')),
+    h('small', { class: 'campo__ayuda' }, `${ayuda} El archivo se lee en tu navegador y no se envía ni se guarda.`),
     mensaje);
 }
 

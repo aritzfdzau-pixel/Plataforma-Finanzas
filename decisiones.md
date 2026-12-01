@@ -683,3 +683,27 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   - Se retiran la zona, el panel y la descarga en la publicación.
   - `scripts/descargar-noticias.js`, sus fuentes y sus tests se conservan por si se recuperan.
   - El etiquetado de categorías sigue en `decisiones.md`.
+
+## D-050 · 2026-12-01 · Ajuste · Importar todos los datos de cualquier operación desde Excel o CSV
+- **Decisión (Aritz):** en Operativa, poder cargar un fichero externo que rellene TODOS los datos
+  de la operación.
+- **Cómo:** todas las operaciones (no solo el saldo medio) tienen «Importar datos (Excel o CSV)».
+  - **Plantilla:** CSV con «;» y una fila por campo («Campo; Descripción; Valor»), generada con los
+    valores actuales del formulario. Sirve para rellenarla en Excel y también para guardar y
+    recuperar un caso.
+    - La descripción indica la unidad, las opciones válidas, el formato de fecha o «sí | no».
+    - Los campos de varias líneas (movimientos, series) van en una fila por línea.
+  - **Hojas propias:**
+    - dos columnas «nombre del campo; valor», con el nombre como id o como etiqueta del formulario,
+      sin tildes, mayúsculas ni lo que va entre paréntesis;
+    - o los nombres en una fila y los valores debajo.
+    - Lo que no corresponde a ningún campo se ignora, con aviso. Los campos que no vienen conservan
+      su valor.
+  - **Balances:** en el análisis de estados financieros, «concepto; año actual; año anterior»
+    rellena los dos ejercicios y marca la comparación (`dosAnios`).
+  - **Excel:** se reconocen las celdas con formato de fecha y de porcentaje (un 5 % no se lee como
+    0,05). Las selecciones admiten el valor o la etiqueta, y las casillas «sí/no».
+  - **Saldo medio:** si el archivo no trae nombres de campo, se lee como extracto de cuenta (D-045).
+- **Privacidad:** todo ocurre en el navegador. No se envía ni se guarda nada, y solo se leen las
+  filas cuyo nombre coincide con un campo (p. ej., el nombre de la empresa de una hoja se ignora).
+- Proyecciones, que reutiliza el formulario de las operaciones, no muestra el importador.

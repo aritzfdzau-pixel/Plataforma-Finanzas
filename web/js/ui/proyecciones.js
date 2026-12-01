@@ -69,7 +69,7 @@ function escenarios(panel) {
   const params = {};
   const eur = seriesDisponibles().find((s) => s.id === 'euribor-12m');
   if (estado.escenario === 'escenario-euribor' && eur?.puntos?.length) params.euribor = aTextoCampo(eur.puntos.at(-1)[1]);
-  pintarOperacion(formulario, estado.escenario, params, { prefijo: 'proy' }).then(() => {
+  pintarOperacion(formulario, estado.escenario, params, { prefijo: 'proy', importar: false }).then(() => {
     if (params.euribor) {
       formulario.querySelector('#proy-euribor')?.closest('.campo')?.append(
         h('small', { class: 'campo__ayuda campo__ayuda--dato' }, `Media mensual del ${fechaEs(eur.puntos.at(-1)[0])} (referencia Banco de España, desde Históricos).`));
