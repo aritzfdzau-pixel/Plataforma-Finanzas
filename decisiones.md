@@ -707,3 +707,15 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
 - **Privacidad:** todo ocurre en el navegador. No se envía ni se guarda nada, y solo se leen las
   filas cuyo nombre coincide con un campo (p. ej., el nombre de la empresa de una hoja se ignora).
 - Proyecciones, que reutiliza el formulario de las operaciones, no muestra el importador.
+
+## D-051 · 2026-12-01 · Ajuste · Todos los archivos de la web se piden con la versión publicada
+- **Problema:** tras publicar el importador (D-050), Aritz no lo veía en Operativa hasta pasados
+  unos minutos.
+  - El navegador guarda hasta 10 minutos los scripts de la página (no solo los de las
+    operaciones, que ya se versionaban, D-046).
+  - En el móvil no hay recarga forzada.
+- **Solución:** al publicar, `pages.yml` añade `?v=<commit>` a las hojas de estilo y scripts de
+  `index.html` y a todas las importaciones relativas entre módulos. Cada publicación nueva usa
+  direcciones nuevas: basta con una recarga normal.
+  - Comprobado en local con el sitio compuesto: ningún .js ni .css se pide sin versión y el
+    importador funciona.

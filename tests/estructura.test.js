@@ -150,3 +150,11 @@ test('versión publicada: index.html lleva la marca y la publicación la sustitu
   assert.equal(sufijoVersion('dev'), '');
   assert.equal(sufijoVersion(undefined), '');
 });
+
+test('publicación: estilos, scripts y módulos llevan ?v=<commit> (D-051)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const yml = readFileSync(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
+  assert.match(yml, /sed -i -E "s#\(src\|href\)=/);
+  assert.match(yml, /find _site\/web\/js _site\/operativa -name '\*\.js' -exec sed -i -E/);
+  assert.match(yml, /grep -q "js\/main\.js\?v=\$\{V\}"/);
+});
