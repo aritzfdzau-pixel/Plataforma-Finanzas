@@ -740,3 +740,72 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   - No son criterios internos de ninguna entidad (AGENTS §2).
 - Ficha `empresas/coberturas-garantias-y-tipo-de-cambio.md`. Los tramos también se importan con la
   plantilla de la operación (D-050).
+
+## D-053 · 2026-12-01 · Ajuste · Buscador de empresas: explorar por sector (CNAE), provincia y segmento
+- **Decisión (Aritz):** en el buscador de empresas, elegir sector (CNAE), provincia y segmento
+  (por facturación) y ver un listado de hasta 100 empresas, actualizado cada día. Al pulsar el
+  nombre hay dos opciones: su web y una página con sus datos de contacto.
+- **Fuente (elegida por Aritz: las dos opciones):**
+  - Ninguna fuente gratuita y abierta da nombres de empresas por CNAE, provincia y facturación. Las
+    que lo hacen (eInforma, Axesor, SABI, Registradores) son de pago y no permiten publicar sus
+    listados en una web pública, y raspar sus webs va contra AGENTS §3 y D-043.
+  - **Listado diario de Wikidata** (CC0), descargado a partir de las 08:00 de Madrid (D-041):
+    empresas con sede en España con sector (P452 → código NACE P4496 = CNAE a nivel de sección y
+    división), facturación en euros (P2139), empleados (P1128) o web (P856). La provincia sale
+    del código INE del municipio de la sede (P159 → P772). Se descartan las empresas disueltas
+    (P576).
+    - Sondeo del 2026-12-01 desde Actions: unas 38.900 empresas españolas; 2.321 con sector,
+      13.479 con web, solo 132 con facturación y 363 con empleados.
+    - Primera descarga real (2026-12-01): 1.876 empresas utilizables (1.204 con sector, 976 con
+      provincia, 433 con facturación, 639 con empleados y 1.286 con web).
+    - Por eso el filtro de segmento apenas tiene datos en este listado, y Wikidata cubre sobre
+      todo empresas conocidas. La interfaz lo advierte.
+  - **Tu archivo (.xlsx o .csv):** columnas Nombre/Razón social, CNAE, Provincia, Facturación
+    (o «Importe neto de la cifra de negocios»; si viene «en miles», se multiplica), Empleados y
+    Web. Se lee y se filtra en el navegador; no se envía ni se guarda.
+- **Segmentos:** umbrales de la Recomendación 2003/361/CE por facturación: micro < 2 M€,
+  pequeña 2–10 M€, mediana 10–50 M€, grande 50–250 M€ y gran corporación > 250 M€ (más allá de
+  la recomendación). Sin facturación, se usan los empleados con los umbrales de la UE (< 10, < 50,
+  < 250) y 1.000 para gran corporación. Es un criterio público, no el de ninguna entidad.
+- **Listado:** hasta 100 empresas, de mayor a menor facturación, con el total que cumple el filtro.
+  - El nombre despliega dos opciones: «Ir a su página web» (P856 o la columna Web, solo
+    http/https) y «Datos de contacto (eInforma)», que abre su buscador y copia el nombre, como en
+    D-043.
+- **Etiquetas (AGENTS §7):**
+  - «datos abiertos (Wikidata, CC0)» y «tu archivo: <nombre>»;
+  - Wikidata no es un organismo oficial, por eso no se usa «referencia oficial».
+
+## D-054 · 2026-12-01 · Ajuste · Buscador de empresas: tercera fuente, los actos inscritos del BORME
+- **Decisión (Aritz: «pues vamos con borme»):** añadir al explorador de D-053 las sociedades con
+  actos inscritos en el BORME, la única fuente oficial, gratuita y abierta con nombres de empresas
+  por provincia.
+- **Formato (sondeo del 2026-12-01 desde Actions):** la API de datos abiertos del BOE
+  (`/datosabiertos/api/borme/sumario/AAAAMMDD`, JSON) da cada día hábil un item por provincia del
+  Registro Mercantil en la Sección Primera, con su XML estructurado: un `<p class="articulo">` por
+  anuncio («número - NOMBRE SOCIEDAD.») y un `<p class="parrafo">` con los actos.
+- **Qué se guarda (datos/borme.json):** nombre de la sociedad, provincia del registro, fecha, tipo
+  de acto (constitución, cambio de cargos, de domicilio, de capital, de objeto, fusión, disolución,
+  concurso) y el CNAE solo si el anuncio lo escribe. Enlace al boletín de la provincia en el BOE.
+  - **Nunca se guardan nombres de personas** (administradores, socios, apoderados): están en el
+    texto, pero no se copian. Solo se guardan nombres que terminan en una forma de sociedad (SL,
+    SA, cooperativa…), y así se excluyen los empresarios individuales.
+  - Las sociedades con «Extinción» se quitan del listado.
+- **Ventana:** tres semanas (21 días naturales, unos 15 boletines), móvil. Primera descarga real
+  (8 boletines): unos 2.000–2.800 anuncios de sociedades por boletín, 15.945 sociedades (3.867
+  constituciones, 848 con CNAE en el anuncio) y 3,3 MB; con 30 días pasaría de 6 MB, por eso
+  se acorta la ventana y se publica en formato compacto (sin campos vacíos; del boletín solo su
+  identificador). En la primera publicación a partir de las 08:00 (D-041) se revisan
+  hoy y ayer; el resto del día solo se completan los días que falten (12 como mucho por
+  publicación, con pausas entre peticiones). Si el BOE falla, se reutiliza lo publicado; nunca
+  para la publicación.
+- **Límites:**
+  - El BORME no publica la facturación: con esta fuente no se filtra por segmento y el orden es
+    del acto más reciente al más antiguo.
+  - El sector solo aparece si el anuncio cita el CNAE: en la primera descarga, el 5 % de las
+    sociedades (848 de 15.945). Filtrar por sector con esta fuente deja fuera a casi todas.
+  - La provincia es la del Registro Mercantil, que coincide con la del domicilio social. Los
+    títulos con artículo al final («PALMAS (LAS)») se ponen en su forma corriente.
+- **Interfaz:** fuente «Altas y cambios en el BORME (3 semanas)», casilla «Solo sociedades nuevas
+  (constituciones)» y, por empresa, «Anuncio en el BORME» además de las dos acciones de D-053.
+- **Reutilización:** condiciones del aviso legal del BOE (citar la fuente, no alterar el
+  contenido). Etiqueta (AGENTS §7): «datos abiertos (BOE – BORME)» con el rango de fechas.

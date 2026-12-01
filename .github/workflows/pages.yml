@@ -60,6 +60,12 @@ jobs:
       # Noticias: retiradas de la portada (D-049); scripts/descargar-noticias.js se conserva sin usar.
       - name: Series oficiales → datos/historicos.json (BCE y Banco de España; una descarga al día)
         run: node scripts/descargar-historicos.js _site/datos/historicos.json "${{ steps.pages.outputs.base_url }}/datos/historicos.json"
+      - name: Empresas españolas (Wikidata, CC0) → datos/empresas.json (una descarga al día; nunca para la publicación)
+        continue-on-error: true
+        run: node scripts/descargar-empresas.js _site/datos/empresas.json "${{ steps.pages.outputs.base_url }}/datos/empresas.json"
+      - name: Actos inscritos en el BORME (BOE, datos abiertos) → datos/borme.json (ventana de 30 días; nunca para la publicación)
+        continue-on-error: true
+        run: node scripts/descargar-borme.js _site/datos/borme.json "${{ steps.pages.outputs.base_url }}/datos/borme.json"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

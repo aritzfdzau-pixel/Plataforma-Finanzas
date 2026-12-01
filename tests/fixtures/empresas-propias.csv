@@ -1,0 +1,8 @@
+Listado de prueba (datos inventados)
+Razón social;CNAE;Provincia;Importe neto de la cifra de negocios (miles EUR);Empleados;Web
+Alfa Distribución SL;4711;Madrid;1.500;12;alfa.example
+Beta Industrial SA;25.11;Barcelona;35.000;180;https://beta.example
+Gamma Servicios SL;6201;28;;8;
+Delta Corporación SA;4711;Madrid;900.000;4.000;delta.example
+;;;;;
+Épsilon Logística SL;4941;Valencia;12.000;;javascript:alert(1)
