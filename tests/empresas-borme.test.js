@@ -88,3 +88,9 @@ test('filtrarEmpresas: filtro por acto y, sin facturación, las más recientes p
   assert.deepEqual(filtrarEmpresas(e, {}).empresas.map((x) => x.nombre), ['C SL', 'A SL', 'B SL']);
   assert.deepEqual(filtrarEmpresas(e, { acto: 'constitucion' }).empresas.map((x) => x.nombre), ['C SL', 'B SL']);
 });
+
+test('anunciosDeXml: el texto escapado no deja marcado HTML en los nombres', () => {
+  const xml = '<p class="articulo">1 - &lt;script&gt;MALA&lt;/script&gt; EJEMPLO SL.</p><p class="parrafo">Constitución.</p>';
+  const [a] = anunciosDeXml(xml, seccionDeDivision);
+  assert.equal(a.nombre, 'scriptMALA/script EJEMPLO SL');
+});

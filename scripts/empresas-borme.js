@@ -32,7 +32,9 @@ const desescapar = (t) => String(t ?? '')
   .replace(/&#x([0-9a-f]+);/gi, (_, x) => String.fromCodePoint(parseInt(x, 16)))
   .replace(/&#(\d+);/g, (_, x) => String.fromCodePoint(Number(x)))
   .replace(/&(\w+);/g, (m, x) => ENTIDADES[x] ?? m);
-const limpio = (t) => desescapar(t).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+// Primero se quitan las etiquetas y después se desescapa; los «<» y «>» que queden se eliminan
+// (un nombre de sociedad no los lleva), así no puede quedar marcado HTML en el texto.
+const limpio = (t) => desescapar(String(t ?? '').replace(/<[^>]*>/g, ' ')).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
 
 /** Clave para unir anuncios de la misma sociedad (mayúsculas, sin acentos ni puntuación). */
 export const claveNombre = (n) => String(n ?? '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9Ñ]+/g, ' ').trim();
