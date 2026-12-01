@@ -7,8 +7,6 @@ import { leerNumero, leerFecha } from './formato.js';
 
 export const MAX_BYTES_EXTRACTO = 5 * 1024 * 1024;
 export const MAX_FILAS_EXTRACTO = 20000;
-/** Plantilla descargable (datos inventados: el ejemplo de la ficha). */
-export const PLANTILLA_EXTRACTO = 'Fecha valor;Importe;Saldo\r\n15/01/2026;3.000,00;8.000,00\r\n10/02/2026;-9.000,00;-1.000,00\r\n01/03/2026;4.000,00;3.000,00\r\n';
 
 const normalizar = (t) => String(t ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/[().:_]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -115,7 +113,31 @@ export function fechaSerieExcel(n) {
   return new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 86400000).toISOString().slice(0, 10);
 }
 
-/** Filas de la primera hoja de un .xlsx (los números como número; el resto como texto). */
+/**
+ * Formatos de número de cada estilo de celda (styles.xml): 'fecha', 'porcentaje' o null.
+ * Formatos integrados de Excel: 9 y 10 son porcentaje; 14–22 y 45–47, fecha u hora.
+ */
+export function formatosEstilos(xml) {
+  if (!xml) return [];
+  const propios = new Map([...xml.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)].map((m) => [Number(m[1]), desescapar(m[2])]));
+  const tipoFormato = (id) => {
+    if (id === 9 || id === 10) return 'porcentaje';
+    if ((id >= 14 && id <= 22) || (id >= 45 && id <= 47)) return 'fecha';
+    const codigo = propios.get(id);
+    if (!codigo) return null;
+    const limpio = codigo.replace(/"[^"]*"|\[[^\]]*\]|\\./g, '');
+    if (limpio.includes('%')) return 'porcentaje';
+    return /[dy]/i.test(limpio) ? 'fecha' : null;
+  };
+  const xfs = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(xml)?.[1] ?? '';
+  return [...xfs.matchAll(/<xf\b([^>]*)/g)].map((m) => tipoFormato(Number(/numFmtId="(\d+)"/.exec(m[1])?.[1] ?? 0)));
+}
+const textoFechaIso = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+
+/**
+ * Filas de la primera hoja de un .xlsx. Los números van como número, salvo las celdas con formato
+ * de fecha (texto «dd/mm/aaaa») y de porcentaje (texto «3%»: así un 3 % no se lee como 0,03).
+ */
 export async function leerFilasXlsx(bytes) {
   const zip = entradasZip(bytes);
   const leer = async (n) => (zip.has(n) ? new TextDecoder().decode(await zip.get(n)()) : null);
@@ -132,6 +154,7 @@ export async function leerFilasXlsx(bytes) {
   const xml = await leer(hoja);
   if (!xml) throw new Error('El .xlsx no tiene hojas legibles.');
   const compartidas = [...((await leer('xl/sharedStrings.xml')) ?? '').matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => textoDeT(m[1]));
+  const estilos = formatosEstilos(await leer('xl/styles.xml'));
   const filas = [];
   for (const [, contenido] of xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
     const fila = [];
@@ -145,7 +168,13 @@ export async function leerFilasXlsx(bytes) {
       else if (tipo === 'inlineStr') valor = textoDeT(cuerpo);
       else if (tipo === 'str' || tipo === 'd' || tipo === 'e') valor = v === undefined ? '' : desescapar(v);
       else if (tipo === 'b') valor = v === '1' ? 'VERDADERO' : 'FALSO';
-      else valor = v === undefined ? '' : Number(v);
+      else if (v === undefined) valor = '';
+      else {
+        valor = Number(v);
+        const formato = estilos[Number(/\bs="(\d+)"/.exec(attrs)?.[1] ?? -1)];
+        if (formato === 'fecha' && fechaSerieExcel(valor)) valor = textoFechaIso(fechaSerieExcel(valor));
+        else if (formato === 'porcentaje') valor = `${Number((valor * 100).toPrecision(12))}%`.replace('.', ',');
+      }
       const k = ref ? columnaIndice(ref) : fila.length;
       while (fila.length < k) fila.push('');
       fila[k] = valor;

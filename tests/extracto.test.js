@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  importarExtracto, interpretarExtracto, PLANTILLA_EXTRACTO, leerFilasCsv, leerFilasXlsx, fechaSerieExcel, textosDesdeExtracto,
+  importarExtracto, interpretarExtracto, leerFilasCsv, leerFilasXlsx, fechaSerieExcel, textosDesdeExtracto,
 } from '../web/js/lib/extracto.js';
 import { cargarOperacion } from '../operativa/operaciones/indice.js';
 import { leerCampos } from '../web/js/lib/campos.js';
@@ -59,7 +59,7 @@ test('CSV de saldos sin cabecera', async () => {
 test('XLSX (LibreOffice): fechas como número de serie, cadenas compartidas y decimales', async () => {
   const filas = await leerFilasXlsx(leer('extracto.xlsx'));
   assert.equal(filas[1][1], 'Fecha valor');
-  assert.equal(filas[2][1], 46037); // 15/01/2026
+  assert.equal(filas[2][1], '15/01/2026'); // celda con formato de fecha (número de serie 46037)
   const r = await importarExtracto('extracto.xlsx', leer('extracto.xlsx'));
   assert.equal(r.textos.movimientos, '15/01/2026; 3.000,00\n10/02/2026; -9.000,00\n01/03/2026; 4.000,50');
   assert.equal(r.textos.saldoInicial, '5.000,00');
@@ -77,8 +77,3 @@ test('interpretarExtracto: saldos que no cuadran, columnas no reconocidas y .xls
   assert.deepEqual(e2.filas.map((f) => [f.fecha, f.importe]), [['2026-01-01', -1234.56], ['2026-01-02', -10]]);
 });
 
-test('la plantilla descargable se importa y da el ejemplo de la ficha', async () => {
-  const r = await importarExtracto('plantilla-extracto.csv', new TextEncoder().encode(`\ufeff${PLANTILLA_EXTRACTO}`));
-  assert.equal(r.textos.saldoInicial, '5.000,00');
-  cerca(await saldoMedio(r.textos), REF.sm_medio.valor);
-});
