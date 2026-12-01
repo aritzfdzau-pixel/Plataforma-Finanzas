@@ -77,6 +77,9 @@ Todo dato mostrado lleva una de estas etiquetas:
 - **"referencia oficial (organismo)"** — series de otros organismos oficiales, con su nombre:
   "referencia oficial (Bundesbank)", "referencia oficial (Banco de Inglaterra)",
   "referencia oficial (Reserva Federal)" (fase 8, D-036).
+- **"datos abiertos (fuente)"** — bases abiertas que no son un organismo oficial, con su nombre y
+  licencia: "datos abiertos (Wikidata, CC0)" en el listado de empresas (D-053).
+- **"tu archivo: <nombre>"** — datos que sube el usuario; se leen en su navegador y no se publican.
 - En los widgets de índices se indica además qué es el símbolo (índice oficial, CFD o índice de
   TradingView), porque no siempre es el índice oficial (D-037).
 

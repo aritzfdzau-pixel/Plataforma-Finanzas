@@ -113,7 +113,7 @@ function pintarExplorador() {
       vaciar(resultado);
       if (!datos) { resultado.append(h('p', { class: 'vacio' }, 'Listado diario no disponible todavía (se publica cada día a partir de las 08:00).')); return; }
       empresas = datos.empresas;
-      origen = h('span', { class: 'chip' }, `referencia oficial (Wikidata, CC0) · ${fechaEs(String(datos.generado ?? '').slice(0, 10))}`);
+      origen = h('span', { class: 'chip' }, `datos abiertos (Wikidata, CC0) · ${fechaEs(String(datos.generado ?? '').slice(0, 10))}`);
     }
     const filtro = { seccion: sel(seccion).value, division: sel(division).value, provincia: sel(provincia).value, segmento: sel(segmento).value };
     const { total, empresas: lista } = filtrarEmpresas(empresas, filtro);
