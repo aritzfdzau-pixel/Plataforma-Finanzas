@@ -8,7 +8,7 @@
 // texto del anuncio, pero no se copian. Sin facturación: el BORME no la publica.
 
 export const API_SUMARIO = 'https://www.boe.es/datosabiertos/api/borme/sumario/';
-export const DIAS_VENTANA = 30;
+export const DIAS_VENTANA = 21; // tres semanas (unos 15 boletines): el archivo crece ~0,4 MB por boletín
 
 /** Tipos de acto reconocidos (por orden de importancia para el listado). */
 export const ACTOS = Object.freeze([
@@ -84,6 +84,12 @@ export function anunciosDeXml(xml, seccionDeDivision) {
   }
   return anuncios;
 }
+
+/** Título de provincia del sumario («PALMAS (LAS)», «CORUÑA (A)») → forma corriente («LAS PALMAS»). */
+export const provinciaDelTitulo = (t) => String(t ?? '').trim().replace(/^(.+?)\s*\(([^)]+)\)$/, '$2 $1');
+
+/** Registro compacto para publicar: sin campos vacíos. */
+export const compactar = (e) => Object.fromEntries(Object.entries(e).filter(([, v]) => v !== null && v !== undefined && !(Array.isArray(v) && !v.length)));
 
 /** Fecha AAAAMMDD → AAAA-MM-DD. */
 export const fechaIso = (f) => `${f.slice(0, 4)}-${f.slice(4, 6)}-${f.slice(6, 8)}`;

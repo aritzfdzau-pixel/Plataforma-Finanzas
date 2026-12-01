@@ -1,11 +1,11 @@
 // Descarga los actos inscritos del BORME (Sección Primera) y escribe datos/borme.json (D-054).
 // Uso: node scripts/descargar-borme.js <salida.json> [url-del-último-publicado]
-// Ventana móvil de 30 días: cada día solo se descargan los boletines que faltan (como mucho 12
+// Ventana móvil de tres semanas (DIAS_VENTANA): cada día solo se descargan los boletines que faltan (como mucho 12
 // por publicación) y se une con lo publicado. Si el BOE falla, se reutiliza lo publicado.
 // Nunca para la publicación.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { API_SUMARIO, DIAS_VENTANA, itemsSeccionA, anunciosDeXml, fusionarBorme, fechaIso } from './empresas-borme.js';
+import { API_SUMARIO, DIAS_VENTANA, itemsSeccionA, anunciosDeXml, fusionarBorme, fechaIso, provinciaDelTitulo, compactar } from './empresas-borme.js';
 import { seccionDeDivision, leerProvincia } from '../web/js/lib/sectores.js';
 import { tocaDescargaDiaria } from './horario.js';
 
@@ -56,7 +56,7 @@ if (!pendientes.length) {
 }
 
 const nuevos = [];
-let sinProvincia = 0;
+const sinProvincia = new Set();
 for (const f of pendientes) {
   try {
     const sumario = await pedir(`${API_SUMARIO}${f}`, 'application/json');
@@ -64,11 +64,11 @@ for (const f of pendientes) {
     const items = itemsSeccionA(sumario);
     let n = 0;
     for (const it of items) {
-      const prov = leerProvincia(it.provincia);
-      if (!prov) { sinProvincia++; continue; }
+      const prov = leerProvincia(provinciaDelTitulo(it.provincia));
+      if (!prov) { sinProvincia.add(it.provincia); continue; }
       const xml = await pedir(it.xml, 'application/xml');
       for (const a of anunciosDeXml(xml, seccionDeDivision)) {
-        nuevos.push({ ...a, provincia: prov.codigo, fecha: fechaIso(f), borme: it.html });
+        nuevos.push({ ...a, provincia: prov.codigo, fecha: fechaIso(f), borme: it.id });
         n++;
       }
       await pausa(300);
@@ -87,11 +87,11 @@ if (empresas.length < 100) {
 } else {
   const resumen = {
     total: empresas.length, conSector: empresas.filter((e) => e.seccion).length,
-    constituciones: empresas.filter((e) => e.actos.includes('constitucion')).length, extinguidas, provinciasNoReconocidas: sinProvincia,
+    constituciones: empresas.filter((e) => e.actos.includes('constitucion')).length, extinguidas, provinciasNoReconocidas: [...sinProvincia],
   };
   const datos = {
     generado: diaria ? ahora.toISOString() : anterior.generado, fuente: 'BOE – BORME', url: 'https://www.boe.es/diario_borme/',
-    desde, revisados: [...revisados].sort(), resumen, empresas,
+    desde, revisados: [...revisados].sort(), resumen, empresas: empresas.map(compactar),
   };
   const texto = JSON.stringify(datos);
   mkdirSync(dirname(salida), { recursive: true });

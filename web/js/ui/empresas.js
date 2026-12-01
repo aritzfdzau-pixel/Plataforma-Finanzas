@@ -90,7 +90,7 @@ function pintarExplorador() {
     h('label', { for: archivo.id }, 'Tu archivo (.xlsx o .csv)'), archivo,
     h('small', { class: 'campo__ayuda' }, 'Columnas reconocidas: «Nombre» (o «Razón social»), «CNAE», «Provincia», «Facturación» (o «Importe neto de la cifra de negocios»; si dice «miles», se multiplica), «Empleados» y «Web». Se lee y se filtra en tu navegador: no se envía ni se guarda.'),
     avisoArchivo);
-  const fuente = seleccion('explorador-fuente', 'Fuente', [['diario', 'Listado diario (Wikidata, abierto)'], ['borme', 'Altas y cambios en el BORME (30 días)'], ['propio', 'Mi archivo (Excel o CSV)']]);
+  const fuente = seleccion('explorador-fuente', 'Fuente', [['diario', 'Listado diario (Wikidata, abierto)'], ['borme', 'Altas y cambios en el BORME (3 semanas)'], ['propio', 'Mi archivo (Excel o CSV)']]);
   const soloNuevas = h('input', { type: 'checkbox', id: 'explorador-nuevas' });
   const bloqueNuevas = h('div', { class: 'campo campo--casilla', hidden: true },
     h('label', { for: soloNuevas.id }, soloNuevas, ' Solo sociedades nuevas (constituciones)'));
@@ -137,7 +137,7 @@ function pintarExplorador() {
       resultado.append(h('p', { class: 'campo__ayuda' }, 'Wikidata recoge sobre todo empresas medianas y grandes conocidas; para completar el sector, prueba el BORME, usa tu archivo o busca en eInforma o Axesor (arriba).'));
     }
     if (borme) {
-      resultado.append(h('p', { class: 'campo__ayuda' }, 'Sociedades con algún acto inscrito en el Registro Mercantil en los últimos 30 días (provincia del registro). El BORME no publica la facturación: aquí no se filtra por segmento. El sector solo aparece si el propio anuncio cita el CNAE; filtrar por sector deja fuera a las que no lo citan. ⚠️ Pendiente de verificar: cobertura del CNAE en los anuncios.'));
+      resultado.append(h('p', { class: 'campo__ayuda' }, 'Sociedades con algún acto inscrito en el Registro Mercantil en las últimas tres semanas (provincia del registro). El BORME no publica la facturación: aquí no se filtra por segmento. El sector solo aparece si el propio anuncio cita el CNAE; filtrar por sector deja fuera a las que no lo citan. ⚠️ Pendiente de verificar: cobertura del CNAE en los anuncios.'));
     }
     if (!lista.length) return;
     resultado.append(h('ol', { class: 'explorador__lista' }, lista.map((e) => filaEmpresa(e))));
@@ -192,9 +192,9 @@ const ACTOS_BORME = {
   extincion: 'extinción', concurso: 'situación concursal', disolucion: 'disolución', constitucion: 'constitución',
   fusion: 'fusión o escisión', capital: 'cambio de capital', domicilio: 'cambio de domicilio', objeto: 'cambio de objeto social', cargos: 'cambio de cargos',
 };
-/** Enlace al boletín de la provincia en el BOE (solo direcciones de www.boe.es). */
-const enlaceBorme = (url) => (/^https:\/\/www\.boe\.es\//.test(url ?? '')
-  ? h('a', { class: 'explorador__fuente', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Anuncio en el BORME')
+/** Enlace al boletín de la provincia en el BOE a partir de su identificador («BORME-A-2026-229-02»). */
+const enlaceBorme = (id) => (/^BORME-A-\d{4}-\d+-\d+$/.test(id ?? '')
+  ? h('a', { class: 'explorador__fuente', href: `https://www.boe.es/diario_borme/txt.php?id=${id}`, target: '_blank', rel: 'noopener noreferrer' }, 'Anuncio en el BORME')
   : '');
 
 /** Una empresa del listado: el nombre despliega dos acciones (web y contacto). */

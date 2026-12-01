@@ -790,17 +790,22 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
     texto, pero no se copian. Solo se guardan nombres que terminan en una forma de sociedad (SL,
     SA, cooperativa…), y así se excluyen los empresarios individuales.
   - Las sociedades con «Extinción» se quitan del listado.
-- **Ventana:** 30 días, móvil. En la primera publicación a partir de las 08:00 (D-041) se revisan
+- **Ventana:** tres semanas (21 días naturales, unos 15 boletines), móvil. Primera descarga real
+  (8 boletines): unos 2.000–2.800 anuncios de sociedades por boletín, 15.945 sociedades (3.867
+  constituciones, 848 con CNAE en el anuncio) y 3,3 MB; con 30 días pasaría de 6 MB, por eso
+  se acorta la ventana y se publica en formato compacto (sin campos vacíos; del boletín solo su
+  identificador). En la primera publicación a partir de las 08:00 (D-041) se revisan
   hoy y ayer; el resto del día solo se completan los días que falten (12 como mucho por
   publicación, con pausas entre peticiones). Si el BOE falla, se reutiliza lo publicado; nunca
   para la publicación.
 - **Límites:**
   - El BORME no publica la facturación: con esta fuente no se filtra por segmento y el orden es
     del acto más reciente al más antiguo.
-  - El sector solo aparece si el anuncio cita el CNAE. ⚠️ Pendiente de verificar la cobertura real
-    con el resumen de la primera descarga.
-  - La provincia es la del Registro Mercantil, que coincide con la del domicilio social.
-- **Interfaz:** fuente «Altas y cambios en el BORME (30 días)», casilla «Solo sociedades nuevas
+  - El sector solo aparece si el anuncio cita el CNAE: en la primera descarga, el 5 % de las
+    sociedades (848 de 15.945). Filtrar por sector con esta fuente deja fuera a casi todas.
+  - La provincia es la del Registro Mercantil, que coincide con la del domicilio social. Los
+    títulos con artículo al final («PALMAS (LAS)») se ponen en su forma corriente.
+- **Interfaz:** fuente «Altas y cambios en el BORME (3 semanas)», casilla «Solo sociedades nuevas
   (constituciones)» y, por empresa, «Anuncio en el BORME» además de las dos acciones de D-053.
 - **Reutilización:** condiciones del aviso legal del BOE (citar la fuente, no alterar el
   contenido). Etiqueta (AGENTS §7): «datos abiertos (BOE – BORME)» con el rango de fechas.

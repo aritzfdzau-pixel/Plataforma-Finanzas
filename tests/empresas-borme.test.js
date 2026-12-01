@@ -2,7 +2,7 @@
 // misma estructura que la API de datos abiertos del BOE; sociedades y textos ficticios.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { itemsSeccionA, anunciosDeXml, cnaeDelTexto, actosDe, esSociedad, fusionarBorme, claveNombre, fechaIso } from '../scripts/empresas-borme.js';
+import { itemsSeccionA, anunciosDeXml, cnaeDelTexto, actosDe, esSociedad, fusionarBorme, claveNombre, fechaIso, provinciaDelTitulo, compactar } from '../scripts/empresas-borme.js';
 import { seccionDeDivision, leerProvincia, filtrarEmpresas } from '../web/js/lib/sectores.js';
 
 const SUMARIO = { status: { code: '200' }, data: { sumario: { diario: [{ numero: '1', seccion: [
@@ -30,6 +30,9 @@ test('itemsSeccionA: solo items de la Sección A con XML en www.boe.es', () => {
   assert.deepEqual(items.map((i) => [i.id, i.provincia]), [['BORME-A-2026-1-02', 'ALBACETE'], ['BORME-A-2026-1-03', 'ALICANTE/ALACANT']]);
   assert.deepEqual(itemsSeccionA({}), []);
   assert.equal(leerProvincia('ALICANTE/ALACANT')?.codigo, '03');
+  for (const [t, c] of [['PALMAS (LAS)', '35'], ['CORUÑA (A)', '15'], ['RIOJA (LA)', '26'], ['BALEARS (ILLES)', '07'], ['MADRID', '28']]) {
+    assert.equal(leerProvincia(provinciaDelTitulo(t))?.codigo, c, t);
+  }
   for (const t of ['ARABA/ÁLAVA', 'ILLES BALEARS', 'A CORUÑA', 'GIPUZKOA', 'BIZKAIA', 'SANTA CRUZ DE TENERIFE', 'LAS PALMAS', 'CASTELLÓN/CASTELLÓ', 'VALENCIA/VALÈNCIA', 'CEUTA', 'MELILLA']) {
     assert.ok(leerProvincia(t), t);
   }
@@ -73,6 +76,7 @@ test('fusionarBorme: une por nombre, conserva el acto más reciente, quita extin
   assert.deepEqual([p.fecha, p.borme, p.seccion, p.division, p.actos], ['2026-11-20', 'y', 'C', '10', ['constitucion', 'domicilio']]);
   assert.equal(claveNombre('Alfa & Omega, S.A.'), 'ALFA OMEGA S A');
   assert.equal(fechaIso('20261130'), '2026-11-30');
+  assert.deepEqual(compactar({ nombre: 'NUEVA SL', seccion: null, actos: [], fecha: '2026-11-21' }), { nombre: 'NUEVA SL', fecha: '2026-11-21' });
 });
 
 test('filtrarEmpresas: filtro por acto y, sin facturación, las más recientes primero', () => {
