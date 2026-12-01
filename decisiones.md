@@ -719,3 +719,24 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   direcciones nuevas: basta con una recarga normal.
   - Comprobado en local con el sitio compuesto: ningún .js ni .css se pide sin versión y el
     importador funciona.
+
+## D-052 · 2026-12-01 · Ajuste · Operación «Coberturas por tramo: garantías y riesgo de cambio»
+- **Decisión (Aritz):** nueva operación en Empresas para el análisis de riesgos. Por cada tramo de
+  una operación, calcula qué cobertura de garantías tiene y qué colchón por tipo de cambio necesita.
+  Aritz eligió las dos cosas y el colchón calculado con la volatilidad histórica.
+- **Cálculo (P-032, referencias de LibreOffice):**
+  - Exposición en EUR al tipo de referencia.
+  - Movimiento adverso lognormal exp(z·σ·√T): z al 99 % (o al 95 %), σ es la volatilidad anual
+    del par y T el plazo del tramo, con un horizonte máximo (12 meses por defecto).
+  - Garantía admisible = valor × (1 − recorte). Si está en la misma divisa que el tramo se mueve
+    con él; si está en otra divisa distinta del euro se estresa a la baja.
+  - Resultados: cobertura, descubierto y garantía adicional del mismo tipo para el objetivo, con
+    semáforo frente al objetivo que elige el usuario (no un criterio de ninguna entidad).
+- **Datos:** la operación carga los tipos BCE del día y la volatilidad del último año (P-006,
+  Históricos) para USD, GBP y JPY. Se pueden cambiar y añadir otras divisas.
+- **Recortes por defecto** (⚠️ Pendiente de verificar; orientativos y editables):
+  - efectivo 0 %, deuda pública 2 % y acciones de índice principal 15 %: CRR art. 224;
+  - hipoteca 30 % y garantía personal 100 %: convenciones generales.
+  - No son criterios internos de ninguna entidad (AGENTS §2).
+- Ficha `empresas/coberturas-garantias-y-tipo-de-cambio.md`. Los tramos también se importan con la
+  plantilla de la operación (D-050).

@@ -173,7 +173,8 @@ Piezas de la interfaz genérica (fase 7, D-033):
   plantilla de la operación (columnas Campo; Descripción; Valor) o desde una hoja propia con los
   nombres del formulario, y permite descargar la plantilla con los datos actuales
   (`web/js/lib/importar-datos.js`, D-050). `dosAnios: { sufijo, casilla }` lee una segunda columna
-  de importes como año anterior. Con `importador: 'extracto'`, un archivo sin nombres de campo se
+  de importes como año anterior. `rellenarCambios: '<campo>'` rellena ese campo con los tipos BCE y la
+  volatilidad de 1 año de Históricos («divisa; tipo; volatilidad %», D-052). Con `importador: 'extracto'`, un archivo sin nombres de campo se
   lee como extracto de cuenta: solo fecha, importe y saldo (`web/js/lib/extracto.js`, D-045).
 - **Resultados:** `grupo` (bloque desplegable; lo que no tiene grupo queda a la vista),
   `estado: { nivel: 'ok'|'vigilancia'|'alto'|'nd', texto }` (semáforo con icono y texto) y

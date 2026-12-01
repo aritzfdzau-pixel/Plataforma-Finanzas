@@ -498,3 +498,26 @@ test('P-031 tipoReal: Fisher exacto y aproximado', () => {
   cerca(r.aproximado, 0.008);
   assert.throws(() => F.tipoReal(0.03, -1));
 });
+
+// --- P-032: coberturas por tramo (D-052) ------------------------------------------
+test('P-032 factorAdversoCambio y Z_99', () => {
+  cerca(F.Z_99, ref('cob_z99'));
+  cerca(F.factorAdversoCambio(0.08, 1), ref('cob_t2_f'));
+  assert.equal(F.factorAdversoCambio(0.1, 0), 1);
+  assert.throws(() => F.factorAdversoCambio(-0.1, 1));
+});
+test('P-032 coberturaTramo: EUR, divisa con garantía en EUR, misma divisa y garantía en otra divisa', () => {
+  const t1 = F.coberturaTramo({ importe: 500000, garantia: 600000, recorte: 0.3 });
+  cerca(t1.cobertura, ref('cob_t1_cob')); cerca(t1.adicional, ref('cob_t1_adic')); assert.equal(t1.colchonCambio, 0);
+  const t2 = F.coberturaTramo({ importe: 300000, tipoTramo: 1.085, enEurTramo: false, sigmaTramo: 0.08, garantia: 100000, mismaDivisa: false, anios: 1 });
+  cerca(t2.exposicionEstresada, ref('cob_t2_e')); cerca(t2.colchonCambio, ref('cob_t2_colchon')); cerca(t2.cobertura, ref('cob_t2_cob'));
+  const t4 = F.coberturaTramo({ importe: 150000, tipoTramo: 0.85, enEurTramo: false, sigmaTramo: 0.065, garantia: 50000, tipoGarantia: 0.85, enEurGarantia: false, sigmaGarantia: 0.065, mismaDivisa: true, recorte: 0.15, anios: 0.5 });
+  cerca(t4.exposicionEstresada, ref('cob_t4_e')); cerca(t4.cobertura, ref('cob_t4_cob')); cerca(t4.adicional, ref('cob_t4_adic'));
+  const t5 = F.coberturaTramo({ importe: 100000, garantia: 120000, tipoGarantia: 1.085, enEurGarantia: false, sigmaGarantia: 0.08, mismaDivisa: false, recorte: 0.02, anios: 1 });
+  cerca(t5.admisible, ref('cob_t5_adm')); cerca(t5.cobertura, ref('cob_t5_cob'));
+  // Garantía que no computa (recorte 100 %): sin garantía adicional del mismo tipo posible.
+  assert.equal(F.coberturaTramo({ importe: 1000, garantia: 5000, recorte: 1 }).adicional, null);
+  assert.equal(F.coberturaTramo({ importe: 1000, garantia: 2000, recorte: 0 }).adicional, 0);
+  assert.throws(() => F.coberturaTramo({ importe: 0 }));
+  assert.throws(() => F.coberturaTramo({ importe: 100, recorte: 1.5 }));
+});

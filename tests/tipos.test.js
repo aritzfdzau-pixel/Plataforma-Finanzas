@@ -50,3 +50,14 @@ test('main.js pinta la zona de tipos y ya no la de noticias (D-049)', () => {
   assert.match(js, /pintarZonaTipos\(document\.getElementById\('cuerpo-tipos'\)/);
   assert.ok(!/noticias/i.test(js));
 });
+
+test('coberturas (D-052): tipos BCE y volatilidad de 1 año para el formulario', async () => {
+  const { lineasCambios } = await import('../web/js/lib/coberturas.js');
+  const { volatilidadAnualizada, rentabilidadesLog } = await import('../operativa/lib/finanzas.js');
+  const puntos = Array.from({ length: 300 }, (_, k) => [`2026-01-${String((k % 28) + 1).padStart(2, '0')}`, 1.08 + 0.01 * Math.sin(k)]);
+  const l = lineasCambios({ series: [{ id: 'eurusd', puntos }] }, { fecha: '2026-11-27', tipos: [{ divisa: 'USD', tipo: 1.0412 }] });
+  const sigma = volatilidadAnualizada(rentabilidadesLog(puntos.slice(-253).map((p) => p[1])), 252);
+  assert.equal(l.texto, `USD; 1,0412; ${(sigma * 100).toFixed(2).replace('.', ',')}`);
+  assert.equal(l.fecha, '2026-11-27');
+  assert.equal(lineasCambios({ series: [] }, null), null);
+});
