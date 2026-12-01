@@ -12,7 +12,8 @@ export const EUR = 'http://www.wikidata.org/entity/Q4916';
 const EMPRESA_ES = '?e wdt:P17 wd:Q29.';
 /** Consultas SPARQL (separadas para no agotar el tiempo del servicio). */
 export const CONSULTAS = Object.freeze({
-  sectores: `SELECT ?e ?nace WHERE { ${EMPRESA_ES} ?e wdt:P452 ?ind. ?ind wdt:P279?/wdt:P4496 ?nace. ?e wdt:P31/wdt:P279* wd:Q4830453. }`,
+  // Sin comprobar «es una empresa» (P31/P279*): agota el tiempo del servicio; tener sector ya lo indica.
+  sectores: `SELECT ?e ?nace WHERE { ${EMPRESA_ES} ?e wdt:P452 ?ind. ?ind wdt:P279?/wdt:P4496 ?nace. }`,
   facturacion: `SELECT ?e ?v ?u ?t WHERE { ${EMPRESA_ES} ?e p:P2139 ?st. ?st psv:P2139 ?q. ?q wikibase:quantityAmount ?v; wikibase:quantityUnit ?u. OPTIONAL { ?st pq:P585 ?t } }`,
   empleados: `SELECT ?e ?v ?t WHERE { ${EMPRESA_ES} ?e p:P1128 ?st. ?st ps:P1128 ?v. OPTIONAL { ?st pq:P585 ?t } }`,
 });

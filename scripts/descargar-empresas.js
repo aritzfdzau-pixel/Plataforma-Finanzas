@@ -21,7 +21,11 @@ async function sparql(q, nombre) {
         method: 'POST', headers: { ...CABECERAS, 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ query: q }), signal: AbortSignal.timeout(120_000),
       });
-      if (r.ok) return (await r.json()).results.bindings;
+      const texto = await r.text();
+      if (r.ok) {
+        // Si la consulta agota el tiempo, Wikidata puede responder 200 con un error en texto.
+        try { return JSON.parse(texto).results.bindings; } catch { throw new Error(`respuesta no válida (${texto.slice(0, 80).replace(/\s+/g, ' ')})`); }
+      }
       if (r.status !== 429 && r.status < 500) throw new Error(`HTTP ${r.status}`);
       console.log(`::warning::${nombre}: HTTP ${r.status}, intento ${intento}`);
     } catch (e) {
