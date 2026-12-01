@@ -585,6 +585,54 @@
    "descripcion": "Cuenta: liquidación neta = brutos - retención - deudores (redondeados)",
    "valor": 4.59
   },
+  "cob_z99": {
+   "descripcion": "Cuantil normal al 99 %",
+   "valor": 2.32634787404084
+  },
+  "cob_t1_cob": {
+   "descripcion": "T1 EUR 500.000; inmueble 600.000 con recorte 30 %: cobertura",
+   "valor": 0.84
+  },
+  "cob_t1_adic": {
+   "descripcion": "T1: garantía bruta adicional para el 100 %",
+   "valor": 114285.714285714
+  },
+  "cob_t2_f": {
+   "descripcion": "T2 USD: factor adverso exp(z99 x 8 % x raíz(1))",
+   "valor": 1.20455214013988
+  },
+  "cob_t2_e": {
+   "descripcion": "T2 USD 300.000 a 1,085: exposición estresada en EUR",
+   "valor": 333055.891282917
+  },
+  "cob_t2_colchon": {
+   "descripcion": "T2: colchón por tipo de cambio",
+   "valor": 56558.1954303827
+  },
+  "cob_t2_cob": {
+   "descripcion": "T2: cobertura con 100.000 EUR en efectivo (recorte 0 %)",
+   "valor": 0.300249905848548
+  },
+  "cob_t4_e": {
+   "descripcion": "T4 GBP 150.000 a 0,85; 8 % vol 6,5 %, 6 meses: exposición estresada",
+   "valor": 196385.131293126
+  },
+  "cob_t4_cob": {
+   "descripcion": "T4: acciones en GBP 50.000 con recorte 15 % (misma divisa): cobertura",
+   "valor": 0.283333333333333
+  },
+  "cob_t4_adic": {
+   "descripcion": "T4: acciones adicionales (valor bruto en EUR) para el 100 %",
+   "valor": 148788.92733564
+  },
+  "cob_t5_adm": {
+   "descripcion": "T5 EUR 100.000; deuda pública USD 120.000 recorte 2 %, horizonte 1 año: garantía admisible",
+   "valor": 89981.2412948821
+  },
+  "cob_t5_cob": {
+   "descripcion": "T5: cobertura",
+   "valor": 0.899812412948821
+  },
   "cap_simple": {
    "descripcion": "Capitalización simple 10.000 al 3 % durante 5 años",
    "valor": 11500.0

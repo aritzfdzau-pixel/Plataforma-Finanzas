@@ -134,6 +134,31 @@
       "ultima_revision": "2026-11-25"
     },
     {
+      "ruta": "conocimiento/empresas/coberturas-garantias-y-tipo-de-cambio.md",
+      "titulo": "Coberturas por tramo: garantías y riesgo de cambio",
+      "idioma": "es",
+      "traduccion": null,
+      "categoria": "empresas",
+      "etiquetas": [
+        "cobertura",
+        "garantias",
+        "recortes",
+        "haircut",
+        "riesgo-de-cambio",
+        "volatilidad",
+        "tramos",
+        "analisis-de-riesgos"
+      ],
+      "operaciones": [
+        "coberturas-tramos"
+      ],
+      "patrones": [
+        "P-006",
+        "P-032"
+      ],
+      "ultima_revision": "2026-12-01"
+    },
+    {
       "ruta": "conocimiento/empresas/descuento-comercial-confirming.md",
       "titulo": "Descuento comercial y confirming: coste efectivo",
       "idioma": "es",
@@ -719,6 +744,24 @@
       ]
     },
     {
+      "id": "coberturas-tramos",
+      "titulo": "Coberturas por tramo: garantías y riesgo de cambio",
+      "tituloIngles": "Collateral and FX coverage by tranche",
+      "resumen": "Por cada tramo de una operación: exposición en EUR, colchón por tipo de cambio (volatilidad histórica), garantía admisible tras recortes, % de cobertura, descubierto y garantía adicional necesaria.",
+      "categoria": "empresas",
+      "ficha": "conocimiento/empresas/coberturas-garantias-y-tipo-de-cambio.md",
+      "etiquetas": [
+        "cobertura",
+        "garantias",
+        "recortes",
+        "haircut",
+        "riesgo-de-cambio",
+        "volatilidad",
+        "tramos",
+        "analisis-de-riesgos"
+      ]
+    },
+    {
       "id": "descuento-comercial",
       "titulo": "Coste efectivo de descuento comercial / confirming",
       "tituloIngles": "Trade bill discounting / reverse factoring",
@@ -1157,7 +1200,8 @@
         "rentabilidad-volatilidad"
       ],
       "otros": [
-        "históricos"
+        "históricos",
+        "coberturas-tramos (volatilidad de los tipos de cambio)"
       ],
       "estado": "Estable"
     },
@@ -1486,6 +1530,19 @@
       ],
       "operaciones": [
         "tipo-real"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-032",
+      "nombre": "Cobertura de un tramo: garantía admisible con recorte y colchón por tipo de cambio (lognormal, volatilidad histórica)",
+      "funciones": [
+        "coberturaTramo",
+        "factorAdversoCambio"
+      ],
+      "operaciones": [
+        "coberturas-tramos"
       ],
       "otros": [],
       "estado": "Estable"

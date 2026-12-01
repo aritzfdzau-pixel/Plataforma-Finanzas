@@ -26,6 +26,7 @@ export const OPERACIONES = [
   'forward-tipos',
   'intereses-demora',
   'tipo-real',
+  'coberturas-tramos',
 ];
 
 /**

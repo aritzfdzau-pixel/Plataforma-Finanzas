@@ -951,6 +951,62 @@ export function tipoReal(nominal, inflacion) {
 }
 
 // ---------------------------------------------------------------------------
+// P-032 · Cobertura de un tramo: garantías con recortes y colchón por tipo de cambio
+// ---------------------------------------------------------------------------
+/** Cuantil de la normal estándar al 99 % (=NORM.S.INV(0,99) en LibreOffice). */
+export const Z_99 = 2.3263478740408408;
+
+/**
+ * Factor de movimiento adverso de un tipo de cambio (modelo lognormal): exp(z · σ · √T).
+ * σ = volatilidad anual del par (tanto por uno); T = horizonte en años; z = cuantil de confianza.
+ */
+export function factorAdversoCambio(sigma, anios, z = Z_99) {
+  comprobarFinito(sigma, 'volatilidad'); comprobarFinito(anios, 'horizonte'); comprobarFinito(z, 'z');
+  if (sigma < 0 || anios < 0) throw new Error('Volatilidad y horizonte no pueden ser negativos');
+  return Math.exp(z * sigma * Math.sqrt(anios));
+}
+
+/**
+ * Cobertura de un tramo medida en EUR.
+ *  - Exposición: importe / tipo (divisa por 1 EUR). Si el tramo no está en EUR, la exposición se
+ *    estresa con el movimiento adverso de su divisa: E* = E · f(σ_tramo).
+ *  - Garantía admisible: valor en EUR × (1 − recorte del tipo de garantía).
+ *    · misma divisa que el tramo: se mueve con la exposición (× f del tramo; sin descuadre);
+ *    · otra divisa distinta del EUR: se estresa a la baja, ÷ f(σ_garantía);
+ *    · en EUR con tramo en divisa: no cambia (el riesgo ya está en E*).
+ *  - Cobertura = G* / E*; descubierto = máx(E* − G*, 0); garantía bruta adicional (mismo tipo y
+ *    divisa) para llegar al objetivo = máx(objetivo · E* − G*, 0) / ((1 − recorte) · g), con g el
+ *    factor de cambio aplicado a la garantía. Con recorte del 100 % la garantía no computa (null).
+ */
+export function coberturaTramo({
+  importe, tipoTramo = 1, enEurTramo = true, sigmaTramo = 0,
+  garantia = 0, tipoGarantia = 1, enEurGarantia = true, sigmaGarantia = 0, mismaDivisa = true,
+  recorte = 0, anios = 1, z = Z_99, objetivo = 1,
+}) {
+  for (const [v, n] of [[importe, 'importe'], [garantia, 'garantía'], [recorte, 'recorte'], [objetivo, 'objetivo']]) comprobarFinito(v, n);
+  if (importe <= 0) throw new Error('El importe del tramo debe ser mayor que 0');
+  if (garantia < 0) throw new Error('El valor de la garantía no puede ser negativo');
+  if (recorte < 0 || recorte > 1) throw new Error('El recorte debe estar entre 0 % y 100 %');
+  if (!(tipoTramo > 0) || !(tipoGarantia > 0)) throw new Error('Los tipos de cambio deben ser positivos');
+  const exposicion = importe / tipoTramo;
+  const fTramo = enEurTramo ? 1 : factorAdversoCambio(sigmaTramo, anios, z);
+  const exposicionEstresada = exposicion * fTramo;
+  const garantiaEur = garantia / tipoGarantia;
+  let g = 1;
+  if (mismaDivisa) g = fTramo;
+  else if (!enEurGarantia) g = 1 / factorAdversoCambio(sigmaGarantia, anios, z);
+  const admisible = garantiaEur * (1 - recorte) * g;
+  const necesaria = objetivo * exposicionEstresada;
+  const unidad = (1 - recorte) * g; // garantía admisible por cada EUR bruto de garantía
+  return {
+    exposicion, exposicionEstresada, colchonCambio: exposicionEstresada - exposicion, factorTramo: fTramo,
+    garantiaEur, admisible, factorGarantia: g, cobertura: admisible / exposicionEstresada,
+    descubierto: Math.max(exposicionEstresada - admisible, 0),
+    adicional: unidad > 0 ? Math.max(necesaria - admisible, 0) / unidad : (necesaria > admisible ? null : 0),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Validaciones comunes
 // ---------------------------------------------------------------------------
 function comprobarPares(a, b) {

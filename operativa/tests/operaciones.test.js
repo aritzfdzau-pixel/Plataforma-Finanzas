@@ -559,3 +559,38 @@ test('saldos-medios: casillas para aplicar o no cada tipo y la retención', asyn
   assert.ok(nada.avisos.some((a) => /ningún tipo/.test(a)));
   assert.ok(!nada.avisos.some((a) => /comisión de descubierto/.test(a)));
 });
+
+// --- Coberturas por tramo (D-052) ----------------------------------------------
+test('coberturas-tramos: ejemplo por defecto (5 tramos), totales y semáforo', async () => {
+  const r = await ejecutar('coberturas-tramos');
+  cerca(valor(r, 't1_cobertura'), ref('cob_t1_cob'));
+  cerca(valor(r, 't1_adicional'), ref('cob_t1_adic'));
+  cerca(valor(r, 't2_estresada'), ref('cob_t2_e'));
+  cerca(valor(r, 't2_colchon'), ref('cob_t2_colchon'));
+  cerca(valor(r, 't2_cobertura'), ref('cob_t2_cob'));
+  cerca(valor(r, 't4_cobertura'), ref('cob_t4_cob'));
+  cerca(valor(r, 't4_adicional'), ref('cob_t4_adic'));
+  cerca(valor(r, 't5_admisible'), ref('cob_t5_adm'));
+  const exp = 500000 + ref('cob_t2_e') + 200000 + ref('cob_t4_e') + 100000;
+  cerca(valor(r, 'exposicionTotal'), exp);
+  cerca(valor(r, 'coberturaTotal'), (420000 + 100000 + 100000 + ref('cob_t4_cob') * ref('cob_t4_e') + ref('cob_t5_adm')) / exp);
+  assert.equal(r.resultados.find((x) => x.id === 't1_cobertura').estado.nivel, 'vigilancia'); // 84 % ≥ 80 % del objetivo
+  assert.equal(r.resultados.find((x) => x.id === 't2_cobertura').estado.nivel, 'alto');
+  assert.equal(r.tabla.filas.length, 5);
+});
+test('coberturas-tramos: objetivo, recortes, 95 %, garantía que no computa y errores', async () => {
+  const r = await ejecutar('coberturas-tramos', { tramos: 'A; 100.000; EUR; 12; inmueble; 200.000; EUR\nB; 50.000; EUR; 12; personal; 80.000', objetivo: '60' });
+  assert.equal(valor(r, 't1_cobertura'), 1.4);
+  assert.equal(r.resultados.find((x) => x.id === 't1_cobertura').estado.nivel, 'ok');
+  assert.equal(valor(r, 't2_cobertura'), 0);
+  assert.match(valor(r, 't2_adicional'), /no computa/);
+  const r95 = await ejecutar('coberturas-tramos', { tramos: 'X; 300.000; USD; 12; efectivo; 100.000; EUR', confianza: '95', cambios: 'USD; 1,085; 8' });
+  cerca(valor(r95, 't1_estresada'), 300000 / 1.085 * Math.exp(1.6448536269514722 * 0.08));
+  const plazoLargo = await ejecutar('coberturas-tramos', { tramos: 'X; 300.000; USD; 60; efectivo; 0; EUR', cambios: 'USD; 1,085; 8' });
+  cerca(valor(plazoLargo, 't1_estresada'), ref('cob_t2_e')); // horizonte máximo 12 meses
+  const op = await cargarOperacion('coberturas-tramos');
+  const calc = (t) => op.calcular(leerCampos(op.campos, t).valores);
+  assert.throws(() => calc({ tramos: 'X; 100; CHF; 12; efectivo; 0' }), /falta el tipo de cambio y la volatilidad de CHF/);
+  assert.throws(() => calc({ tramos: 'X; 100; EUR; 12; oro; 10' }), /tipo de garantía no reconocido/);
+  assert.throws(() => calc({ tramos: 'X; abc; EUR; 12; efectivo; 10' }), /importe no válido/);
+});

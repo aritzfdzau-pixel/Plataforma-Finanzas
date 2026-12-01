@@ -10,6 +10,8 @@ import { tablaACsv } from '../lib/csv.js';
 import { informeAMarkdown } from '../lib/informe.js';
 import { importarExtracto, MAX_BYTES_EXTRACTO } from '../lib/extracto.js';
 import { importarDatos, plantillaOperacion } from '../lib/importar-datos.js';
+import { lineasCambios } from '../lib/coberturas.js';
+import { cargarHistoricos } from './historicos.js';
 import { cargarTiposBce } from './divisas.js';
 import { tipoBce, aTextoCampo, fechaEs } from '../lib/divisas.js';
 
@@ -68,6 +70,14 @@ export async function pintarOperacion(contenedor, id, params = {}, { prefijo = '
     textos[c.id] = t ? aTextoCampo(t.tipo) : (datosBce ? '' : textos[c.id]);
   };
   for (const c of conBce) if (params[c.id] === undefined) rellenarBce(c);
+  // Tipos de cambio y volatilidades de la web (coberturas por tramo, D-052).
+  let notaCambios = null;
+  if (op.rellenarCambios && params[op.rellenarCambios] === undefined) {
+    const [historicos, bce] = await Promise.all([cargarHistoricos(), cargarTiposBce()]);
+    const l = lineasCambios(historicos, bce);
+    if (l) { textos[op.rellenarCambios] = l.texto; notaCambios = `Tipos BCE y volatilidad de 1 año (Históricos) del ${fechaEs(l.fecha)}, cargados automáticamente; puedes cambiarlos o añadir divisas.`; }
+    else notaCambios = 'Datos de la web no disponibles: los valores son de ejemplo, sustitúyelos.';
+  }
 
   const salida = h('div', { class: 'op__salida', 'aria-live': 'polite' });
   const form = h('form', { class: 'op__form', onsubmit: (e) => e.preventDefault(), novalidate: true });
@@ -108,6 +118,7 @@ export async function pintarOperacion(contenedor, id, params = {}, { prefijo = '
     }
     destino.append(campo(c, textos, recalcular, prefijo));
   }
+  if (notaCambios) form.querySelector(`[data-campo="${op.rellenarCambios}"] .campo__lectura`)?.before(h('small', { class: 'campo__ayuda campo__ayuda--dato' }, notaCambios));
   if (importar) form.prepend(bloqueImportar(op, textos, form, prefijo, recalcular)); // en todas las operaciones (D-050)
   for (const c of conBce) {
     const nota = form.querySelector(`[data-nota-bce="${c.id}"]`);
