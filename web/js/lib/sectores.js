@@ -101,15 +101,17 @@ export function segmentoDe({ facturacion = null, empleados = null } = {}) {
  * sección o división CNAE, provincia y segmento, y devuelve como máximo 100, de mayor a menor
  * facturación (luego empleados y nombre). Los filtros vacíos no filtran.
  */
-export function filtrarEmpresas(empresas, { seccion = '', division = '', provincia = '', segmento = '' } = {}, max = MAX_LISTADO) {
+export function filtrarEmpresas(empresas, { seccion = '', division = '', provincia = '', segmento = '', acto = '' } = {}, max = MAX_LISTADO) {
   const coinciden = (empresas ?? []).filter((e) => {
+    if (acto && !(e.actos ?? []).includes(acto)) return false;
     if (seccion && e.seccion !== seccion) return false;
     if (division && e.division !== division) return false;
     if (provincia && e.provincia !== provincia) return false;
     if (segmento && segmentoDe(e)?.id !== segmento) return false;
     return true;
   });
-  const orden = (a, b) => (b.facturacion ?? -1) - (a.facturacion ?? -1) || (b.empleados ?? -1) - (a.empleados ?? -1) || String(a.nombre).localeCompare(String(b.nombre), 'es');
+  const orden = (a, b) => (b.facturacion ?? -1) - (a.facturacion ?? -1) || (b.empleados ?? -1) - (a.empleados ?? -1)
+    || String(b.fecha ?? '').localeCompare(String(a.fecha ?? '')) || String(a.nombre).localeCompare(String(b.nombre), 'es');
   return { total: coinciden.length, empresas: coinciden.sort(orden).slice(0, max) };
 }
 

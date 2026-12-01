@@ -34,11 +34,11 @@ test('enlacesEmpresa: las cinco fuentes; por NIF añade la ficha directa de eInf
   assert.ok(nombre.every((e) => !e.url.includes('Talleres')));
 });
 
-test('el buscador no descarga datos de terceros: solo el listado propio publicado (D-053); ruta #empresa y entrada en Operativa', () => {
+test('el buscador no descarga datos de terceros: solo los listados propios publicados (D-053, D-054); ruta #empresa y entrada en Operativa', () => {
   assert.ok(!/\bfetch\(|XMLHttpRequest|sendBeacon/.test(leer('web/js/lib/empresas.js')));
   const ui = leer('web/js/ui/empresas.js');
   assert.ok(!/XMLHttpRequest|sendBeacon/.test(ui));
-  assert.deepEqual([...ui.matchAll(/\bfetch\(([^)]*)\)/g)].map((m) => m[1]), ["'../datos/empresas.json'"]);
+  assert.deepEqual([...ui.matchAll(/\bfetch\(([^)]*)\)/g)].map((m) => m[1]), ["'../datos/empresas.json'", "'../datos/borme.json'"]);
   assert.match(leer('web/js/ui/empresas.js'), /noopener/);
   assert.deepEqual(leerRuta('#empresa=B12345674'), { tipo: 'empresa', termino: 'B12345674' });
   assert.deepEqual(leerRuta('#empresa'), { tipo: 'empresa', termino: '' });

@@ -756,6 +756,8 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
     (P576).
     - Sondeo del 2026-12-01 desde Actions: unas 38.900 empresas españolas; 2.321 con sector,
       13.479 con web, solo 132 con facturación y 363 con empleados.
+    - Primera descarga real (2026-12-01): 1.876 empresas utilizables (1.204 con sector, 976 con
+      provincia, 433 con facturación, 639 con empleados y 1.286 con web).
     - Por eso el filtro de segmento apenas tiene datos en este listado, y Wikidata cubre sobre
       todo empresas conocidas. La interfaz lo advierte.
   - **Tu archivo (.xlsx o .csv):** columnas Nombre/Razón social, CNAE, Provincia, Facturación
@@ -772,3 +774,33 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
 - **Etiquetas (AGENTS §7):**
   - «datos abiertos (Wikidata, CC0)» y «tu archivo: <nombre>»;
   - Wikidata no es un organismo oficial, por eso no se usa «referencia oficial».
+
+## D-054 · 2026-12-01 · Ajuste · Buscador de empresas: tercera fuente, los actos inscritos del BORME
+- **Decisión (Aritz: «pues vamos con borme»):** añadir al explorador de D-053 las sociedades con
+  actos inscritos en el BORME, la única fuente oficial, gratuita y abierta con nombres de empresas
+  por provincia.
+- **Formato (sondeo del 2026-12-01 desde Actions):** la API de datos abiertos del BOE
+  (`/datosabiertos/api/borme/sumario/AAAAMMDD`, JSON) da cada día hábil un item por provincia del
+  Registro Mercantil en la Sección Primera, con su XML estructurado: un `<p class="articulo">` por
+  anuncio («número - NOMBRE SOCIEDAD.») y un `<p class="parrafo">` con los actos.
+- **Qué se guarda (datos/borme.json):** nombre de la sociedad, provincia del registro, fecha, tipo
+  de acto (constitución, cambio de cargos, de domicilio, de capital, de objeto, fusión, disolución,
+  concurso) y el CNAE solo si el anuncio lo escribe. Enlace al boletín de la provincia en el BOE.
+  - **Nunca se guardan nombres de personas** (administradores, socios, apoderados): están en el
+    texto, pero no se copian. Solo se guardan nombres que terminan en una forma de sociedad (SL,
+    SA, cooperativa…), y así se excluyen los empresarios individuales.
+  - Las sociedades con «Extinción» se quitan del listado.
+- **Ventana:** 30 días, móvil. En la primera publicación a partir de las 08:00 (D-041) se revisan
+  hoy y ayer; el resto del día solo se completan los días que falten (12 como mucho por
+  publicación, con pausas entre peticiones). Si el BOE falla, se reutiliza lo publicado; nunca
+  para la publicación.
+- **Límites:**
+  - El BORME no publica la facturación: con esta fuente no se filtra por segmento y el orden es
+    del acto más reciente al más antiguo.
+  - El sector solo aparece si el anuncio cita el CNAE. ⚠️ Pendiente de verificar la cobertura real
+    con el resumen de la primera descarga.
+  - La provincia es la del Registro Mercantil, que coincide con la del domicilio social.
+- **Interfaz:** fuente «Altas y cambios en el BORME (30 días)», casilla «Solo sociedades nuevas
+  (constituciones)» y, por empresa, «Anuncio en el BORME» además de las dos acciones de D-053.
+- **Reutilización:** condiciones del aviso legal del BOE (citar la fuente, no alterar el
+  contenido). Etiqueta (AGENTS §7): «datos abiertos (BOE – BORME)» con el rango de fechas.

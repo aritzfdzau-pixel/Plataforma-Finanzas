@@ -30,9 +30,6 @@ jobs:
         run: node --test
       - name: Comprobar que el índice de fichas está al día
         run: node scripts/generar-indice.js && git diff --exit-code conocimiento/indice.json
-      - name: Sondeo temporal del BORME (D-054, se retira)
-        continue-on-error: true
-        run: node scripts/sondeo-borme.js
       - uses: actions/configure-pages@v5
         id: pages
       - name: Componer el sitio (misma estructura que el repo)
@@ -66,6 +63,9 @@ jobs:
       - name: Empresas españolas (Wikidata, CC0) → datos/empresas.json (una descarga al día; nunca para la publicación)
         continue-on-error: true
         run: node scripts/descargar-empresas.js _site/datos/empresas.json "${{ steps.pages.outputs.base_url }}/datos/empresas.json"
+      - name: Actos inscritos en el BORME (BOE, datos abiertos) → datos/borme.json (ventana de 30 días; nunca para la publicación)
+        continue-on-error: true
+        run: node scripts/descargar-borme.js _site/datos/borme.json "${{ steps.pages.outputs.base_url }}/datos/borme.json"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

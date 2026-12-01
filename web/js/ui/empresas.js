@@ -66,11 +66,15 @@ export function pintarBuscadorEmpresas(contenedor, inicial = '') {
 // ------------------------------------------------------------------------------------
 // Explorador por sector (CNAE), provincia y segmento (D-053)
 // ------------------------------------------------------------------------------------
-let promesaListado = null;
-/** Listado diario publicado (datos/empresas.json, Wikidata); null si no está. */
-function cargarListado() {
-  promesaListado ??= fetch('../datos/empresas.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  return promesaListado;
+const promesas = {};
+/** Listados publicados cada día: Wikidata (datos/empresas.json) y BORME (datos/borme.json); null si no están. */
+const ARCHIVOS = {
+  diario: () => fetch('../datos/empresas.json'),
+  borme: () => fetch('../datos/borme.json'),
+};
+function cargarListado(fuente) {
+  promesas[fuente] ??= ARCHIVOS[fuente]().then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  return promesas[fuente];
 }
 
 const seleccion = (id, etiqueta, opciones) => h('div', { class: 'campo' },
@@ -86,7 +90,10 @@ function pintarExplorador() {
     h('label', { for: archivo.id }, 'Tu archivo (.xlsx o .csv)'), archivo,
     h('small', { class: 'campo__ayuda' }, 'Columnas reconocidas: «Nombre» (o «Razón social»), «CNAE», «Provincia», «Facturación» (o «Importe neto de la cifra de negocios»; si dice «miles», se multiplica), «Empleados» y «Web». Se lee y se filtra en tu navegador: no se envía ni se guarda.'),
     avisoArchivo);
-  const fuente = seleccion('explorador-fuente', 'Fuente', [['diario', 'Listado diario (Wikidata, abierto)'], ['propio', 'Mi archivo (Excel o CSV)']]);
+  const fuente = seleccion('explorador-fuente', 'Fuente', [['diario', 'Listado diario (Wikidata, abierto)'], ['borme', 'Altas y cambios en el BORME (30 días)'], ['propio', 'Mi archivo (Excel o CSV)']]);
+  const soloNuevas = h('input', { type: 'checkbox', id: 'explorador-nuevas' });
+  const bloqueNuevas = h('div', { class: 'campo campo--casilla', hidden: true },
+    h('label', { for: soloNuevas.id }, soloNuevas, ' Solo sociedades nuevas (constituciones)'));
   const seccion = seleccion('explorador-seccion', 'Sector (sección CNAE)', [['', 'Todos los sectores'], ...SECCIONES_CNAE.map((x) => [x.letra, `${x.letra} · ${x.nombre}`])]);
   const division = seleccion('explorador-division', 'División CNAE (2 dígitos)', [['', 'Todas']]);
   const provincia = seleccion('explorador-provincia', 'Provincia', [['', 'Todas las provincias'], ...PROVINCIAS.map((x) => [x.codigo, x.nombre])]);
@@ -109,24 +116,42 @@ function pintarExplorador() {
       empresas = estado.propias; origen = h('span', { class: 'chip' }, `tu archivo: ${estado.nombrePropio}`);
     } else {
       resultado.append(h('p', { class: 'vacio' }, 'Cargando el listado diario…'));
-      const datos = await cargarListado();
+      const datos = await cargarListado(estado.fuente);
       vaciar(resultado);
       if (!datos) { resultado.append(h('p', { class: 'vacio' }, 'Listado diario no disponible todavía (se publica cada día a partir de las 08:00).')); return; }
       empresas = datos.empresas;
-      origen = h('span', { class: 'chip' }, `datos abiertos (Wikidata, CC0) · ${fechaEs(String(datos.generado ?? '').slice(0, 10))}`);
+      const dia = fechaEs(String(datos.generado ?? '').slice(0, 10));
+      origen = h('span', { class: 'chip' }, estado.fuente === 'borme'
+        ? `datos abiertos (BOE – BORME) · del ${fechaEs(datos.desde)} al ${dia}`
+        : `datos abiertos (Wikidata, CC0) · ${dia}`);
     }
-    const filtro = { seccion: sel(seccion).value, division: sel(division).value, provincia: sel(provincia).value, segmento: sel(segmento).value };
+    const borme = estado.fuente === 'borme';
+    const filtro = {
+      seccion: sel(seccion).value, division: sel(division).value, provincia: sel(provincia).value,
+      segmento: borme ? '' : sel(segmento).value, acto: borme && soloNuevas.checked ? 'constitucion' : '',
+    };
     const { total, empresas: lista } = filtrarEmpresas(empresas, filtro);
-    resultado.append(h('p', { class: 'explorador__total' }, origen, ` ${total ? `${numero(lista.length, 0)} de ${numero(total, 0)} empresas` : 'Ninguna empresa con estos filtros.'}${total > MAX_LISTADO ? ` (las ${MAX_LISTADO} de mayor facturación)` : ''}`));
+    const criterio = borme ? 'las más recientes' : 'de mayor facturación';
+    resultado.append(h('p', { class: 'explorador__total' }, origen, ` ${total ? `${numero(lista.length, 0)} de ${numero(total, 0)} empresas` : 'Ninguna empresa con estos filtros.'}${total > MAX_LISTADO ? ` (las ${MAX_LISTADO} ${criterio})` : ''}`));
     if (estado.fuente === 'diario' && total < MAX_LISTADO) {
-      resultado.append(h('p', { class: 'campo__ayuda' }, 'Wikidata recoge sobre todo empresas medianas y grandes conocidas; para completar el sector, usa tu archivo o busca en eInforma o Axesor (arriba).'));
+      resultado.append(h('p', { class: 'campo__ayuda' }, 'Wikidata recoge sobre todo empresas medianas y grandes conocidas; para completar el sector, prueba el BORME, usa tu archivo o busca en eInforma o Axesor (arriba).'));
+    }
+    if (borme) {
+      resultado.append(h('p', { class: 'campo__ayuda' }, 'Sociedades con algún acto inscrito en el Registro Mercantil en los últimos 30 días (provincia del registro). El BORME no publica la facturación: aquí no se filtra por segmento. El sector solo aparece si el propio anuncio cita el CNAE; filtrar por sector deja fuera a las que no lo citan. ⚠️ Pendiente de verificar: cobertura del CNAE en los anuncios.'));
     }
     if (!lista.length) return;
     resultado.append(h('ol', { class: 'explorador__lista' }, lista.map((e) => filaEmpresa(e))));
   };
 
   for (const b of [seccion, division, provincia, segmento]) sel(b).addEventListener('change', () => { if (b === seccion) repintarDivisiones(); pintarListado(); });
-  sel(fuente).addEventListener('change', () => { estado.fuente = sel(fuente).value; bloqueArchivo.hidden = estado.fuente !== 'propio'; pintarListado(); });
+  soloNuevas.addEventListener('change', () => pintarListado());
+  sel(fuente).addEventListener('change', () => {
+    estado.fuente = sel(fuente).value;
+    bloqueArchivo.hidden = estado.fuente !== 'propio';
+    bloqueNuevas.hidden = estado.fuente !== 'borme';
+    sel(segmento).disabled = estado.fuente === 'borme';
+    pintarListado();
+  });
   archivo.addEventListener('change', async () => {
     const f = archivo.files?.[0]; archivo.value = '';
     if (!f) return;
@@ -156,12 +181,21 @@ function pintarExplorador() {
   return h('section', { class: 'explorador' },
     h('h4', { class: 'explorador__titulo' }, 'Explorar empresas por sector, provincia y segmento'),
     h('div', { class: 'explorador__filtros' }, fuente, seccion, division, provincia, segmento),
-    bloqueArchivo,
+    bloqueNuevas, bloqueArchivo,
     h('p', { class: 'campo__ayuda' }, 'Segmentos por facturación anual según la Recomendación 2003/361/CE de la UE (y gran corporación a partir de 250 M€); sin facturación, por empleados con los mismos umbrales. Criterio público, no el de ninguna entidad.'),
     resultado);
 }
 
 const rango = (s) => (s.facturacion[1] === Infinity ? `> ${numero(s.facturacion[0] / 1e6, 0)} M€` : `${numero(s.facturacion[0] / 1e6, 0)}–${numero(s.facturacion[1] / 1e6, 0)} M€`);
+
+const ACTOS_BORME = {
+  extincion: 'extinción', concurso: 'situación concursal', disolucion: 'disolución', constitucion: 'constitución',
+  fusion: 'fusión o escisión', capital: 'cambio de capital', domicilio: 'cambio de domicilio', objeto: 'cambio de objeto social', cargos: 'cambio de cargos',
+};
+/** Enlace al boletín de la provincia en el BOE (solo direcciones de www.boe.es). */
+const enlaceBorme = (url) => (/^https:\/\/www\.boe\.es\//.test(url ?? '')
+  ? h('a', { class: 'explorador__fuente', href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Anuncio en el BORME')
+  : '');
 
 /** Una empresa del listado: el nombre despliega dos acciones (web y contacto). */
 function filaEmpresa(e) {
@@ -178,7 +212,8 @@ function filaEmpresa(e) {
     e.seccion ? `CNAE ${e.division ?? e.seccion}` : null, prov,
     Number.isFinite(e.facturacion) ? `${eur(e.facturacion, 0)}${e.anio ? ` (${e.anio})` : ''}` : null,
     Number.isFinite(e.empleados) ? `${numero(e.empleados, 0)} empleados` : null,
-    seg ? `${seg.nombre}${seg.por === 'empleados' ? ' (por empleados)' : ''}` : 'segmento sin datos',
+    e.fecha ? `BORME ${fechaEs(e.fecha)}: ${(e.actos ?? []).map((a) => ACTOS_BORME[a] ?? a).join(', ') || 'otros actos'}` : null,
+    seg ? `${seg.nombre}${seg.por === 'empleados' ? ' (por empleados)' : ''}` : (e.fecha ? null : 'segmento sin datos'),
   ].filter(Boolean).join(' · ');
   return h('li', { class: 'explorador__empresa' },
     h('details', {},
@@ -189,5 +224,6 @@ function filaEmpresa(e) {
           : h('span', { class: 'campo__ayuda' }, 'Sin web registrada'),
         h('a', { class: 'button button--mini', href: contacto.url, target: '_blank', rel: 'noopener noreferrer', onclick: copiarYAbrir },
           `Datos de contacto (${contacto.nombre})`),
-        e.wikidata ? h('a', { class: 'explorador__fuente', href: e.wikidata, target: '_blank', rel: 'noopener noreferrer' }, 'Ficha en Wikidata') : '')));
+        e.wikidata ? h('a', { class: 'explorador__fuente', href: e.wikidata, target: '_blank', rel: 'noopener noreferrer' }, 'Ficha en Wikidata') : '',
+        enlaceBorme(e.borme))));
 }
