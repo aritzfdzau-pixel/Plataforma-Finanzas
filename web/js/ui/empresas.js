@@ -2,6 +2,10 @@
 // No descarga ni guarda nada; lo escrito solo sale del navegador al pulsar un enlace.
 import { h, vaciar } from './dom.js';
 import { enlacesEmpresa, esCifValido, FUENTES_EMPRESAS } from '../lib/empresas.js';
+import { SECCIONES_CNAE, PROVINCIAS, SEGMENTOS, MAX_LISTADO, filtrarEmpresas, segmentoDe, empresasDesdeFilas } from '../lib/sectores.js';
+import { leerFilasCsv, leerFilasXlsx, MAX_BYTES_EXTRACTO } from '../lib/extracto.js';
+import { leerNumero, eur, numero } from '../lib/formato.js';
+import { fechaEs } from '../lib/divisas.js';
 
 /** Copia al portapapeles (si el navegador lo permite) y devuelve si lo ha conseguido. */
 async function copiar(texto) {
@@ -54,6 +58,136 @@ export function pintarBuscadorEmpresas(contenedor, inicial = '') {
     h('p', { class: 'campo__ayuda' }, 'Con las cuentas anuales que encuentres puedes rellenar el ',
       h('a', { href: '#op=analisis-estados-financieros' }, 'Análisis de estados financieros'), ' y el ',
       h('a', { href: '#op=circulante-nof' }, 'Circulante y NOF'), '.'));
+  contenedor.append(pintarExplorador());
   pintar();
   input.focus();
+}
+
+// ------------------------------------------------------------------------------------
+// Explorador por sector (CNAE), provincia y segmento (D-053)
+// ------------------------------------------------------------------------------------
+let promesaListado = null;
+/** Listado diario publicado (datos/empresas.json, Wikidata); null si no está. */
+function cargarListado() {
+  promesaListado ??= fetch('../datos/empresas.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  return promesaListado;
+}
+
+const seleccion = (id, etiqueta, opciones) => h('div', { class: 'campo' },
+  h('label', { for: id }, etiqueta),
+  h('select', { id }, opciones.map(([v, t]) => h('option', { value: v }, t))));
+
+function pintarExplorador() {
+  const estado = { fuente: 'diario', propias: null, nombrePropio: '' };
+  const resultado = h('div', { class: 'explorador__resultado', 'aria-live': 'polite' });
+  const avisoArchivo = h('div', { class: 'importar__mensaje', 'aria-live': 'polite' });
+  const archivo = h('input', { type: 'file', id: 'explorador-archivo', accept: '.xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const bloqueArchivo = h('div', { class: 'campo', hidden: true },
+    h('label', { for: archivo.id }, 'Tu archivo (.xlsx o .csv)'), archivo,
+    h('small', { class: 'campo__ayuda' }, 'Columnas reconocidas: «Nombre» (o «Razón social»), «CNAE», «Provincia», «Facturación» (o «Importe neto de la cifra de negocios»; si dice «miles», se multiplica), «Empleados» y «Web». Se lee y se filtra en tu navegador: no se envía ni se guarda.'),
+    avisoArchivo);
+  const fuente = seleccion('explorador-fuente', 'Fuente', [['diario', 'Listado diario (Wikidata, abierto)'], ['propio', 'Mi archivo (Excel o CSV)']]);
+  const seccion = seleccion('explorador-seccion', 'Sector (sección CNAE)', [['', 'Todos los sectores'], ...SECCIONES_CNAE.map((x) => [x.letra, `${x.letra} · ${x.nombre}`])]);
+  const division = seleccion('explorador-division', 'División CNAE (2 dígitos)', [['', 'Todas']]);
+  const provincia = seleccion('explorador-provincia', 'Provincia', [['', 'Todas las provincias'], ...PROVINCIAS.map((x) => [x.codigo, x.nombre])]);
+  const segmento = seleccion('explorador-segmento', 'Segmento', [['', 'Todos los segmentos'], ...SEGMENTOS.map((x) => [x.id, `${x.nombre} (${rango(x)})`])]);
+  const sel = (bloque) => bloque.querySelector('select');
+
+  const repintarDivisiones = () => {
+    const s = SECCIONES_CNAE.find((x) => x.letra === sel(seccion).value);
+    const opciones = [['', 'Todas']];
+    if (s) for (let d = s.desde; d <= s.hasta; d++) opciones.push([String(d).padStart(2, '0'), String(d).padStart(2, '0')]);
+    vaciar(sel(division)).append(...opciones.map(([v, t]) => h('option', { value: v }, t)));
+    division.hidden = !s;
+  };
+
+  const pintarListado = async () => {
+    vaciar(resultado);
+    let empresas; let origen;
+    if (estado.fuente === 'propio') {
+      if (!estado.propias) { resultado.append(h('p', { class: 'vacio' }, 'Elige tu archivo para ver el listado.')); return; }
+      empresas = estado.propias; origen = h('span', { class: 'chip' }, `tu archivo: ${estado.nombrePropio}`);
+    } else {
+      resultado.append(h('p', { class: 'vacio' }, 'Cargando el listado diario…'));
+      const datos = await cargarListado();
+      vaciar(resultado);
+      if (!datos) { resultado.append(h('p', { class: 'vacio' }, 'Listado diario no disponible todavía (se publica cada día a partir de las 08:00).')); return; }
+      empresas = datos.empresas;
+      origen = h('span', { class: 'chip' }, `referencia oficial (Wikidata, CC0) · ${fechaEs(String(datos.generado ?? '').slice(0, 10))}`);
+    }
+    const filtro = { seccion: sel(seccion).value, division: sel(division).value, provincia: sel(provincia).value, segmento: sel(segmento).value };
+    const { total, empresas: lista } = filtrarEmpresas(empresas, filtro);
+    resultado.append(h('p', { class: 'explorador__total' }, origen, ` ${total ? `${numero(lista.length, 0)} de ${numero(total, 0)} empresas` : 'Ninguna empresa con estos filtros.'}${total > MAX_LISTADO ? ` (las ${MAX_LISTADO} de mayor facturación)` : ''}`));
+    if (estado.fuente === 'diario' && total < MAX_LISTADO) {
+      resultado.append(h('p', { class: 'campo__ayuda' }, 'Wikidata recoge sobre todo empresas medianas y grandes conocidas; para completar el sector, usa tu archivo o busca en eInforma o Axesor (arriba).'));
+    }
+    if (!lista.length) return;
+    resultado.append(h('ol', { class: 'explorador__lista' }, lista.map((e) => filaEmpresa(e))));
+  };
+
+  for (const b of [seccion, division, provincia, segmento]) sel(b).addEventListener('change', () => { if (b === seccion) repintarDivisiones(); pintarListado(); });
+  sel(fuente).addEventListener('change', () => { estado.fuente = sel(fuente).value; bloqueArchivo.hidden = estado.fuente !== 'propio'; pintarListado(); });
+  archivo.addEventListener('change', async () => {
+    const f = archivo.files?.[0]; archivo.value = '';
+    if (!f) return;
+    vaciar(avisoArchivo);
+    try {
+      if (f.size > MAX_BYTES_EXTRACTO) throw new Error('El archivo supera 5 MB.');
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      const ext = f.name.toLowerCase().split('.').pop();
+      if (ext === 'xls') throw new Error('Los .xls antiguos no se pueden leer sin librerías: guárdalo como .xlsx o .csv.');
+      let filas;
+      if (ext === 'xlsx' || (bytes[0] === 0x50 && bytes[1] === 0x4b)) filas = await leerFilasXlsx(bytes);
+      else {
+        let texto;
+        try { texto = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { texto = new TextDecoder('windows-1252').decode(bytes); }
+        ({ filas } = leerFilasCsv(texto));
+      }
+      const r = empresasDesdeFilas(filas, leerNumero);
+      estado.propias = r.empresas; estado.nombrePropio = f.name;
+      avisoArchivo.append(h('p', {}, `✓ ${numero(r.empresas.length, 0)} empresas leídas de «${f.name}».`), r.avisos.length ? h('ul', { class: 'avisos' }, r.avisos.map((a) => h('li', {}, a))) : '');
+      pintarListado();
+    } catch (e) {
+      avisoArchivo.append(h('p', { class: 'error' }, e.message));
+    }
+  });
+  repintarDivisiones();
+  pintarListado();
+  return h('section', { class: 'explorador' },
+    h('h4', { class: 'explorador__titulo' }, 'Explorar empresas por sector, provincia y segmento'),
+    h('div', { class: 'explorador__filtros' }, fuente, seccion, division, provincia, segmento),
+    bloqueArchivo,
+    h('p', { class: 'campo__ayuda' }, 'Segmentos por facturación anual según la Recomendación 2003/361/CE de la UE (y gran corporación a partir de 250 M€); sin facturación, por empleados con los mismos umbrales. Criterio público, no el de ninguna entidad.'),
+    resultado);
+}
+
+const rango = (s) => (s.facturacion[1] === Infinity ? `> ${numero(s.facturacion[0] / 1e6, 0)} M€` : `${numero(s.facturacion[0] / 1e6, 0)}–${numero(s.facturacion[1] / 1e6, 0)} M€`);
+
+/** Una empresa del listado: el nombre despliega dos acciones (web y contacto). */
+function filaEmpresa(e) {
+  const seg = segmentoDe(e);
+  const prov = PROVINCIAS.find((p) => p.codigo === e.provincia)?.nombre;
+  const contacto = enlacesEmpresa(e.nombre)[0]; // eInforma: ficha con domicilio y datos de contacto
+  const copiarYAbrir = async (ev) => {
+    if (contacto.modo !== 'copiar') return;
+    ev.preventDefault();
+    try { await navigator.clipboard.writeText(contacto.termino); } catch { /* sin portapapeles */ }
+    window.open(contacto.url, '_blank', 'noopener,noreferrer');
+  };
+  const datos = [
+    e.seccion ? `CNAE ${e.division ?? e.seccion}` : null, prov,
+    Number.isFinite(e.facturacion) ? `${eur(e.facturacion, 0)}${e.anio ? ` (${e.anio})` : ''}` : null,
+    Number.isFinite(e.empleados) ? `${numero(e.empleados, 0)} empleados` : null,
+    seg ? `${seg.nombre}${seg.por === 'empleados' ? ' (por empleados)' : ''}` : 'segmento sin datos',
+  ].filter(Boolean).join(' · ');
+  return h('li', { class: 'explorador__empresa' },
+    h('details', {},
+      h('summary', {}, h('span', { class: 'explorador__nombre' }, e.nombre), h('small', { class: 'explorador__datos' }, datos)),
+      h('div', { class: 'explorador__acciones' },
+        e.web
+          ? h('a', { class: 'button button--mini', href: e.web, target: '_blank', rel: 'noopener noreferrer' }, 'Ir a su página web')
+          : h('span', { class: 'campo__ayuda' }, 'Sin web registrada'),
+        h('a', { class: 'button button--mini', href: contacto.url, target: '_blank', rel: 'noopener noreferrer', onclick: copiarYAbrir },
+          `Datos de contacto (${contacto.nombre})`),
+        e.wikidata ? h('a', { class: 'explorador__fuente', href: e.wikidata, target: '_blank', rel: 'noopener noreferrer' }, 'Ficha en Wikidata') : '')));
 }
