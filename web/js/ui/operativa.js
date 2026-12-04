@@ -7,7 +7,7 @@ import { formatear, leerNumero, esMilesConPunto, numero, sentidoVariacion } from
 import { buscar } from '../lib/buscar.js';
 import { CATEGORIAS, nombreCategoria } from '../lib/categorias.js';
 import { tablaACsv } from '../lib/csv.js';
-import { informeAMarkdown } from '../lib/informe.js';
+import { informeOperacion, informeOperacionAMarkdown, columnasResultados, filaResultado as filaInforme } from '../lib/informe.js';
 import { importarExtracto, MAX_BYTES_EXTRACTO } from '../lib/extracto.js';
 import { importarDatos, plantillaOperacion } from '../lib/importar-datos.js';
 import { lineasCambios } from '../lib/coberturas.js';
@@ -102,7 +102,7 @@ export async function pintarOperacion(contenedor, id, params = {}, { prefijo = '
     vaciar(salida);
     if (hayErrores) { salida.append(h('p', { class: 'error' }, 'Revisa los campos marcados.')); return; }
     try {
-      pintarResultado(salida, op.calcular(valores));
+      pintarResultado(salida, op.calcular(valores), { op, textos, prefijo });
     } catch (e) {
       salida.append(h('p', { class: 'error' }, e.message));
     }
@@ -281,35 +281,63 @@ function evolucion(ev) {
   return sv ? h('span', { class: `num ${sv.clase}` }, h('span', { class: 'visually-hidden' }, sv.texto), texto) : h('span', { class: 'num' }, texto);
 }
 
-/** Informe en pantalla con descarga (.md) e impresión; se genera en el navegador. */
-function seccionInforme(inf) {
-  const zona = h('section', { class: 'informe', hidden: true, 'aria-labelledby': 'informe-titulo' });
+/** Análisis por reglas de una operación (Estados financieros, D-042) dentro del informe. */
+function pintarAnalisis(inf) {
+  return [
+    h('h5', {}, 'Análisis: resumen'),
+    h('ul', {}, inf.resumen.map((f) => h('li', {}, f))),
+    h('p', { class: 'informe__conclusion' }, h('strong', {}, 'Conclusión: '), inf.conclusion),
+    ...inf.bloques.flatMap((b) => [
+      h('h5', {}, b.titulo),
+      h('div', { class: 'tabla-scroll' }, h('table', { class: 'tabla-num informe__tabla' },
+        h('thead', {}, h('tr', {}, inf.columnas.map((c) => h('th', { scope: 'col' }, c)))),
+        h('tbody', {}, b.filas.map((f) => h('tr', {}, f.map((c, k) => (k === 0 ? h('th', { scope: 'row' }, c) : h('td', {}, c)))))))),
+      b.comentarios.length ? h('ul', { class: 'informe__comentarios' }, b.comentarios.map((c) => h('li', {}, c))) : null,
+    ]),
+  ];
+}
+
+const tablaInforme = (columnas, filas, { cabeceraFila = true } = {}) => h('div', { class: 'tabla-scroll' },
+  h('table', { class: 'tabla-num informe__tabla' },
+    h('thead', {}, h('tr', {}, columnas.map((c) => h('th', { scope: 'col' }, c)))),
+    h('tbody', {}, filas.map((f) => h('tr', {}, f.map((c, k) => (k === 0 && cabeceraFila ? h('th', { scope: 'row' }, c) : h('td', {}, c))))))));
+
+/**
+ * Informe de cualquier operación (D-055): datos de entrada, resultados, convenciones, avisos,
+ * análisis y tabla, con descarga (.md) e impresión o PDF. Se genera en el navegador al pulsar.
+ */
+function seccionInforme({ op, textos, prefijo }, res) {
+  const idTitulo = `${prefijo}-informe-titulo`;
+  const zona = h('section', { class: 'informe', hidden: true, 'aria-labelledby': idTitulo });
+  let inf = null;
   const pintar = () => {
-    vaciar(zona).append(
-      h('h4', { id: 'informe-titulo', class: 'informe__titulo' }, inf.titulo),
+    inf = informeOperacion({ op, textos, res, categoria: nombreCategoria(op.categoria), fecha: new Date() });
+    vaciar(zona).append(...[
+      h('h4', { id: idTitulo, class: 'informe__titulo' }, inf.titulo),
       h('p', { class: 'informe__subtitulo' }, inf.subtitulo),
-      h('h5', {}, 'Resumen'),
-      h('ul', {}, inf.resumen.map((f) => h('li', {}, f))),
-      h('p', { class: 'informe__conclusion' }, h('strong', {}, 'Conclusión: '), inf.conclusion),
-      ...inf.bloques.flatMap((b) => [
-        h('h5', {}, b.titulo),
-        h('div', { class: 'tabla-scroll' }, h('table', { class: 'tabla-num informe__tabla' },
-          h('thead', {}, h('tr', {}, inf.columnas.map((c) => h('th', { scope: 'col' }, c)))),
-          h('tbody', {}, b.filas.map((f) => h('tr', {}, f.map((c, k) => (k === 0 ? h('th', { scope: 'row' }, c) : h('td', {}, c)))))))),
-        b.comentarios.length ? h('ul', { class: 'informe__comentarios' }, b.comentarios.map((c) => h('li', {}, c))) : null,
+      inf.resumen ? h('p', {}, inf.resumen) : null,
+      h('h5', {}, 'Datos de entrada'),
+      ...inf.entradas.flatMap((b) => [b.grupo ? h('h6', { class: 'informe__grupo' }, b.grupo) : null, tablaInforme(['Dato', 'Valor'], b.filas)]),
+      h('h5', {}, 'Resultados'),
+      ...inf.resultados.flatMap((g) => [
+        g.grupo ? h('h6', { class: 'informe__grupo' }, g.grupo) : null,
+        tablaInforme(columnasResultados(inf), g.filas.map((f) => filaInforme(inf, f))),
       ]),
+      inf.convenciones.length ? h('h5', {}, 'Convenciones') : null,
+      inf.convenciones.length ? tablaInforme(['Convención', 'Valor'], inf.convenciones) : null,
+      inf.avisos.length ? h('h5', {}, 'Avisos') : null,
+      inf.avisos.length ? h('ul', { class: 'informe__comentarios' }, inf.avisos.map((a) => h('li', {}, a))) : null,
+      ...(inf.analisis ? pintarAnalisis(inf.analisis) : []),
+      inf.tabla ? h('h5', {}, `Tabla (${inf.tabla.filas.length} filas)`) : null,
+      inf.tabla ? tablaInforme(inf.tabla.columnas, inf.tabla.filas, { cabeceraFila: false }) : null,
+      ...inf.anexos.flatMap((a) => [h('h5', {}, `Anexo: ${a.titulo}`), h('pre', { class: 'informe__anexo' }, a.texto)]),
       h('p', { class: 'aviso' }, inf.aviso),
       h('p', { class: 'informe__acciones' },
-        h('button', { type: 'button', class: 'button', onclick: descargar }, 'Descargar informe (.md)'),
-        h('button', { type: 'button', class: 'button', onclick: imprimir }, 'Imprimir o guardar en PDF')));
+        h('button', { type: 'button', class: 'button', onclick: imprimir }, 'Imprimir o guardar en PDF'),
+        h('button', { type: 'button', class: 'button', onclick: descargar }, 'Descargar informe (.md)')),
+    ].filter(Boolean));
   };
-  const descargar = () => {
-    const blob = new Blob([informeAMarkdown(inf)], { type: 'text/markdown;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = h('a', { href: url, download: 'informe-estados-financieros.md' });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const descargar = () => descargarTexto(informeOperacionAMarkdown(inf), inf.archivo, 'text/markdown;charset=utf-8');
   const imprimir = () => {
     const area = h('div', { id: 'area-impresion' }, zona.cloneNode(true));
     area.querySelector('.informe__acciones')?.remove();
@@ -330,7 +358,7 @@ function seccionInforme(inf) {
   return h('div', { class: 'informe-op' }, boton, zona);
 }
 
-function pintarResultado(salida, res) {
+function pintarResultado(salida, res, contexto) {
   // Divulgación progresiva: los destacados y los resultados sin grupo, a la vista; cada grupo
   // ("Liquidez", "Rentabilidad"…), en un bloque desplegable con su detalle.
   const sueltos = res.resultados.filter((r) => !r.grupo);
@@ -347,7 +375,7 @@ function pintarResultado(salida, res) {
       h('dl', {}, Object.entries(ETIQUETAS_CONVENCIONES).map(([k, et]) => h('div', {}, h('dt', {}, et), h('dd', {}, res.convenciones[k]))))),
     res.avisos?.length ? h('ul', { class: 'avisos' }, res.avisos.map((a) => h('li', {}, a))) : null,
     res.tabla ? tabla(res.tabla) : null,
-    res.informe ? seccionInforme(res.informe) : null,
+    seccionInforme(contexto, res), // en todas las operaciones (D-055)
   ].filter(Boolean));
 }
 

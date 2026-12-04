@@ -486,6 +486,16 @@ a.noticia__titulo:hover { color: var(--color-accent); text-decoration: underline
   body.imprimir-informe .informe { border: 0; background: none; }
 }
 .informe__tabla th { text-align: left; }
+.informe__grupo { margin: var(--space-3) 0 var(--space-1); font-size: var(--fs-xs); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: var(--tracking-label); }
+.informe__anexo { max-height: 20rem; overflow: auto; padding: var(--space-2); font-size: var(--fs-2xs); border: var(--border-width) solid var(--color-border); white-space: pre-wrap; }
+@media print {
+  body.imprimir-informe .informe__anexo { max-height: none; overflow: visible; }
+  body.imprimir-informe .tabla-scroll { overflow: visible; }
+  body.imprimir-informe .informe__tabla { font-size: 9pt; }
+  body.imprimir-informe #area-impresion, body.imprimir-informe #area-impresion * { color: var(--color-impresion) !important; background: none !important; }
+  body.imprimir-informe .informe h5 { break-after: avoid; }
+  body.imprimir-informe .informe tr { break-inside: avoid; }
+}
 
 /* ---------- Buscador de empresas (D-043) ---------- */
 .lista__item--buscador { display: grid; margin: var(--space-2) 0; border: var(--border-width) solid var(--color-border); border-left: 3px solid var(--cat-empresas); }

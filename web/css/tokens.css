@@ -14,6 +14,7 @@
 
 /* ---------- Tokens comunes a ambos temas ---------- */
 :root {
+  --color-impresion: #14181F; /* texto de los informes impresos o en PDF (fondo blanco del papel) */
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
