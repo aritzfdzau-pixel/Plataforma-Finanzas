@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { OPERACIONES, cargarOperacion } from '../operativa/operaciones/indice.js';
 import { leerCampos, campoVisible } from '../web/js/lib/campos.js';
-import { informeOperacion, informeOperacionAMarkdown, textoCampo, AVISO_INFORME } from '../web/js/lib/informe.js';
+import { informeOperacion, informeOperacionAMarkdown, textoCampo, AVISO_INFORME, celdaMarkdown } from '../web/js/lib/informe.js';
 
 const FECHA = new Date(2026, 11, 4, 9, 5);
 
@@ -29,8 +29,8 @@ for (const id of OPERACIONES) {
     if (res.tabla) assert.equal(inf.tabla.filas.length, res.tabla.filas.length);
     if (res.informe) assert.equal(inf.analisis, res.informe);
     const md = informeOperacionAMarkdown(inf);
-    for (const c of visibles) assert.ok(md.includes(c.etiqueta.replace(/\|/g, '\\|')), `falta el campo ${c.id}`);
-    for (const r of res.resultados) assert.ok(md.includes(r.etiqueta.replace(/\|/g, '\\|')), `falta el resultado ${r.etiqueta}`);
+    for (const c of visibles) assert.ok(md.includes(celdaMarkdown(c.etiqueta)), `falta el campo ${c.id}`);
+    for (const r of res.resultados) assert.ok(md.includes(celdaMarkdown(r.etiqueta)), `falta el resultado ${r.etiqueta}`);
     assert.ok(!/undefined|\[object Object\]/.test(md));
   });
 }
