@@ -245,6 +245,58 @@ for i, d, fo in [
 ]:
     rows.append(cell(text=i) + cell(text=d) + cell(formula=fo))
 
+# --- 7. Estructurador de financiación (D-056): calendario en celdas con sus fórmulas ---
+# Caso inventado: A 20 M€ lineal, B 15 M€ bullet (+0,50 %), 7 años, Euríbor 2,10 %, rejilla
+# DFN/EBITDA con un año de retraso, comisión 1 %, impuesto 25 %, banco: fondos E+0,30 %,
+# PD 1 %, LGD 45 %, opex 0,30 %, capital 10 %. Columna D = año 0; E…K = años 1…7.
+EBITDA_EST = [10, 10, 10.5, 11, 11.5, 12, 12.5, 13]  # año 0 y años 1…7
+COLS_EST = 'DEFGHIJK'
+
+def bloque_estructura(pre, plazo_a):
+    base = len(rows) + 1
+    nombres = ['ebitda', 'deuda_a', 'deuda_b', 'ratio', 'margen', 'intereses', 'princ_a', 'princ_b',
+               'servicio', 'impuestos', 'cfads', 'dscr', 'icr', 'raroc', 'flujo']
+    r = {k: base + i for i, k in enumerate(nombres)}
+    c = lambda col, k: f'[.{col}{r[k]}]'
+    def fila(k, desc, celdas):
+        rows.append(cell(text=f'{pre}_fila_{k}') + cell(text=desc) + cell(text='') + ''.join(celdas))
+    fila('ebitda', 'EBITDA (año 0 y años 1…7)', [cell(v=v) for v in EBITDA_EST])
+    fila('deuda_a', 'Deuda viva A al inicio del año', [cell(text='')] + [cell(v=20) if k == 1 else cell(formula=f"{c(COLS_EST[k-1], 'deuda_a')}-{c(COLS_EST[k-1], 'princ_a')}") for k in range(1, 8)])
+    fila('deuda_b', 'Deuda viva B al inicio del año', [cell(text='')] + [cell(v=15) if k == 1 else cell(formula=f"{c(COLS_EST[k-1], 'deuda_b')}-{c(COLS_EST[k-1], 'princ_b')}") for k in range(1, 8)])
+    fila('ratio', 'DFN/EBITDA para el margen: (deuda al inicio − caja 2) / EBITDA del año anterior', [cell(text='')] + [cell(formula=f"({c(COLS_EST[k], 'deuda_a')}+{c(COLS_EST[k], 'deuda_b')}-2)/{c(COLS_EST[k-1], 'ebitda')}") for k in range(1, 8)])
+    fila('margen', 'Margen de la rejilla (>3 → 2,75 %; 2,5–3 → 2,50 %; 2–2,5 → 2,25 %; ≤2 → 2,00 %)', [cell(text='')] + [cell(formula=f"IF({c(COLS_EST[k], 'ratio')}>3;0.0275;IF({c(COLS_EST[k], 'ratio')}>2.5;0.025;IF({c(COLS_EST[k], 'ratio')}>2;0.0225;0.02)))") for k in range(1, 8)])
+    fila('intereses', 'Intereses: A × (Euríbor + margen) + B × (Euríbor + margen + 0,50 %)', [cell(text='')] + [cell(formula=f"{c(COLS_EST[k], 'deuda_a')}*(0.021+{c(COLS_EST[k], 'margen')})+{c(COLS_EST[k], 'deuda_b')}*(0.021+{c(COLS_EST[k], 'margen')}+0.005)") for k in range(1, 8)])
+    fila('princ_a', f'Principal A lineal (20 / {plazo_a})', [cell(text='')] + [cell(formula=f"MIN({c(COLS_EST[k], 'deuda_a')};20/{plazo_a})") for k in range(1, 8)])
+    fila('princ_b', 'Principal B (bullet en el año 7)', [cell(text='')] + [cell(formula=c(COLS_EST[k], 'deuda_b')) if k == 7 else cell(v=0) for k in range(1, 8)])
+    fila('servicio', 'Servicio de deuda', [cell(text='')] + [cell(formula=f"{c(COLS_EST[k], 'intereses')}+{c(COLS_EST[k], 'princ_a')}+{c(COLS_EST[k], 'princ_b')}") for k in range(1, 8)])
+    fila('impuestos', 'Impuestos: 25 % × (EBITDA − D&A 1,5 − intereses)', [cell(text='')] + [cell(formula=f"0.25*({c(COLS_EST[k], 'ebitda')}-1.5-{c(COLS_EST[k], 'intereses')})") for k in range(1, 8)])
+    fila('cfads', 'CFADS: EBITDA − capex 2 − ΔNOF 0,5 − impuestos', [cell(text='')] + [cell(formula=f"{c(COLS_EST[k], 'ebitda')}-2-0.5-{c(COLS_EST[k], 'impuestos')}") for k in range(1, 8)])
+    fila('dscr', 'DSCR: CFADS / (intereses + principal A) (sin el bullet)', [cell(text='')] + [cell(formula=f"{c(COLS_EST[k], 'cfads')}/({c(COLS_EST[k], 'intereses')}+{c(COLS_EST[k], 'princ_a')})") for k in range(1, 8)])
+    fila('icr', 'ICR: EBITDA / intereses', [cell(text='')] + [cell(formula=f"{c(COLS_EST[k], 'ebitda')}/{c(COLS_EST[k], 'intereses')}") for k in range(1, 8)])
+    deuda = lambda col: f"({c(col, 'deuda_a')}+{c(col, 'deuda_b')})"
+    fila('raroc', 'RAROC: (intereses + 0,35/7 − (E+0,30 %)·D − 1 %·45 %·D − 0,30 %·D) × 75 % / (10 %·D)', [cell(text='')] + [cell(formula=f"({c(COLS_EST[k], 'intereses')}+0.35/7-(0.021+0.003)*{deuda(COLS_EST[k])}-0.01*0.45*{deuda(COLS_EST[k])}-0.003*{deuda(COLS_EST[k])})*(1-0.25)/(0.1*{deuda(COLS_EST[k])})") for k in range(1, 8)])
+    fila('flujo', 'Flujos del banco: −entregado en el año 0; servicio de deuda en los años 1…7', [cell(formula='-35*(1-0.01)')] + [cell(formula=c(COLS_EST[k], 'servicio')) for k in range(1, 8)])
+    return r, c
+
+r, c = bloque_estructura('estr', 7)
+for i, d, fo in [
+    ('estr_entregado', 'Estructura: entregado = 35 × (1 − 1 %)', '35*(1-0.01)'),
+    ('estr_intereses', 'Estructura: intereses totales', f"SUM([.E{r['intereses']}:.K{r['intereses']}])"),
+    ('estr_devuelto', 'Estructura: total devuelto (servicio de deuda)', f"SUM([.E{r['servicio']}:.K{r['servicio']}])"),
+    ('estr_dscr1', 'Estructura: DSCR año 1', c('E', 'dscr')),
+    ('estr_icr1', 'Estructura: ICR año 1', c('E', 'icr')),
+    ('estr_m1', 'Estructura: margen año 1', c('E', 'margen')),
+    ('estr_m3', 'Estructura: margen año 3', c('G', 'margen')),
+    ('estr_m5', 'Estructura: margen año 5', c('I', 'margen')),
+    ('estr_tir', 'Estructura: TIR del banco (IRR)', f"IRR([.D{r['flujo']}:.K{r['flujo']}])"),
+    ('estr_raroc1', 'Estructura: RAROC año 1', c('E', 'raroc')),
+    ('estr_dscr7', 'Estructura: DSCR año 7 (sin el bullet)', c('K', 'dscr')),
+]:
+    rows.append(cell(text=i) + cell(text=d) + cell(formula=fo))
+r6, c6 = bloque_estructura('estr6', 6)
+rows.append(cell(text='estr6_dscr1') + cell(text='Estructura con el tramo A a 6 años: DSCR año 1') + cell(formula=c6('E', 'dscr')))
+rows.append(cell(text='estr6_intereses') + cell(text='Estructura con el tramo A a 6 años: intereses totales') + cell(formula=f"SUM([.E{r6['intereses']}:.K{r6['intereses']}])"))
+
 body = ''.join(f'<table:table-row>{r}</table:table-row>' for r in rows)
 doc = f'''<?xml version="1.0" encoding="UTF-8"?>
 <office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2" office:version="1.2" office:mimetype="application/vnd.oasis.opendocument.spreadsheet">
