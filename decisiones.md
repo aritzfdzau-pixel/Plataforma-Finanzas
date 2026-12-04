@@ -809,3 +809,23 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   (constituciones)» y, por empresa, «Anuncio en el BORME» además de las dos acciones de D-053.
 - **Reutilización:** condiciones del aviso legal del BOE (citar la fuente, no alterar el
   contenido). Etiqueta (AGENTS §7): «datos abiertos (BOE – BORME)» con el rango de fechas.
+
+## D-055 · 2026-12-04 · Ajuste · Informe en todas las operaciones de Operativa
+- **Decisión (Aritz):** todas las operaciones de Operativa pueden sacar un informe.
+- **Qué lleva** (se construye solo, con lo que hay en pantalla al pulsar «Generar informe»):
+  - título, categoría, fecha y hora, etiqueta del dato si la hay (p. ej. referencia BCE) y la
+    descripción de la operación;
+  - **datos de entrada** visibles, por grupo, tal como se interpretan (porcentajes, importes con
+    su unidad, opciones con su texto, casillas Sí/No); los campos de varias líneas (movimientos,
+    tramos, divisas) van completos en un anexo;
+  - **resultados**, por grupo, con su valoración (semáforo en texto) y sus notas (rango, año
+    anterior, comentario) solo si alguna fila las tiene;
+  - convenciones (base, periodicidad, nominal/efectivo, comisiones), avisos, la tabla completa
+    (cuadro de amortización, tramos…) y, en Estados financieros, su análisis por reglas (D-042),
+    que pasa a formar parte de este informe único;
+  - aviso «Herramienta de estudio; resultados orientativos» y que se genera en el navegador.
+- **Formato:** el de D-042: en pantalla, «Imprimir o guardar en PDF» (texto oscuro sobre
+  blanco, tablas sin cortar filas) y «Descargar informe (.md)». Nada sale del navegador.
+- **Cálculo:** el informe no calcula nada: reúne lo que ya calcula y prueba cada operación. Hay
+  un test por operación con sus valores por defecto que comprueba que aparecen todos los campos
+  visibles y todos los resultados.
