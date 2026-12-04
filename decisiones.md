@@ -829,3 +829,52 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
 - **Cálculo:** el informe no calcula nada: reúne lo que ya calcula y prueba cada operación. Hay
   un test por operación con sus valores por defecto que comprueba que aparecen todos los campos
   visibles y todos los resultados.
+
+## D-056 · 2026-12-04 · Ajuste · Estructurador de financiación (Operativa → Empresas)
+- **Decisión (Aritz):** calculadora nueva «Estructurador de financiación: tramos, coberturas y
+  rentabilidad»: dimensiona los tramos, comprueba los covenants con semáforos, pone precio con
+  margin ratchet, añade el IRS y calcula la TIR y el RAROC del banco. Patrón P-033
+  (`operativa/lib/estructuracion.js`), operación `estructurador-financiacion` y ficha ES/EN
+  `conocimiento/empresas/estructuracion-financiaciones(.en).md`.
+- **Interfaz propia** (`web/js/ui/estructurador.js`, `interfaz: 'estructurador'`): flujo guiado
+  en 4 pasos con barra de progreso (① Empresa → ② Tramos → ③ Precio y coberturas → ④ Resultado),
+  recálculo en vivo, alerta roja en lenguaje natural, «✨ Proponer estructura», escenarios Base /
+  Pesimista / Optimista con ajustes editables, deslizador + número + ↺ + punto de «cambiado» en
+  cada dato, series «Igual todos los años / Año a año» con acciones rápidas, presets y curva del
+  Euríbor, tramos dinámicos (➕ tramo, ➕ RCF), rejilla editable, guardar en localStorage,
+  comparar dos escenarios, exportar/importar JSON, CSV e informe (D-055). En vista normal se ven
+  los 4 KPIs y el paso; en pantalla grande, además, el calendario con semáforos y 3 gráficas SVG.
+  La operación mantiene campos de formulario con los datos principales para la plantilla (D-050),
+  el informe (D-055) y los tests comunes.
+- **Decisiones de modelo** (todas editables en `defaults`):
+  - Importes en M€; tipos nominales anuales; interés sobre el saldo al inicio de cada periodo;
+    base 30/360 por defecto (Act/360 y Act/365 con días reales); periodicidad anual por defecto.
+  - **EBITDA:** el año 1 de la financiación usa el EBITDA del último cierre (10) y la proyección
+    10,5…13 cubre los años 2 a 7. Es la lectura que reproduce los números del enunciado (DSCR año
+    1 = 1,26x, margen 2,75 % / 2,50 % / 2,00 % en los años 1, 3 y 5). Se puede cambiar año a año.
+  - **Ratchet:** margen del año t con el DFN/EBITDA al cierre de t − 1 (año 1: deuda inicial menos
+    caja sobre EBITDA año 0); retardo 0 opcional. Con la rejilla por DSCR, siempre retardo 1.
+  - **DSCR** = CFADS / (intereses + principal sin el bullet): el bullet se refinancia; ese año se
+    muestra el DFN/EBITDA al vencimiento. Impuestos = t × (EBITDA − D&A − intereses), mínimo 0.
+  - **Deuda máxima** = mín(múltiplo × EBITDA año 0 + caja; VA de CFADS / DSCR mínimo − VA de los
+    intereses de los bullet + bullets), descontando al tipo medio de la estructura (37 M€ en el
+    ejemplo, limita el múltiplo).
+  - **Semáforos:** 🟢 holgura de más del 10 % sobre el límite, 🟡 cumple justo, 🔴 incumple.
+  - **TIR del banco:** flujos −entregado y servicio + comisiones periódicas; efectiva anual.
+  - **RAROC** = (intereses + comisión de apertura / plazo + comisiones periódicas − (Euríbor +
+    diferencial) × deuda − PD × LGD × deuda − opex × deuda) × (1 − impuesto) / (% capital × deuda
+    al inicio del año). El ingreso del swap (spread × nocional) se muestra aparte y no entra.
+  - **IRS:** nocional = % cubierto × deuda viva (o fijo); coste neto para el cliente = nocional ×
+    (tipo swap − Euríbor).
+  - **Proponer estructura:** alarga el plazo del primer tramo amortizable hasta el vencimiento del
+    bullet (o 15 años); si no basta, pasa importe del A al B de 0,5 en 0,5 M€.
+- **Parámetros del banco** (coste de fondos, PD, LGD, opex, capital, coste de capital): de ejemplo
+  y orientativos, no son los de ninguna entidad. ⚠️ Pendiente de verificar con la metodología de
+  cada banco.
+- **Verificación:** calendario y TIR en LibreOffice (`referencias.fods`, bloque `estr_*`):
+  entregado 34,65; devuelto 43,83; DSCR1 1,26x; ICR1 5,6x; TIR 5,02 %; RAROC1 15,4 %; con A a 6
+  años, DSCR1 1,14x.
+- **Idiomas:** la web no tiene conmutador ES/EN; la ficha tiene versión inglesa y la interfaz va
+  en español con el término inglés en las etiquetas clave (AGENTS §9).
+- **Privacidad:** los escenarios se guardan solo en el navegador (localStorage, con try/catch);
+  el JSON se exporta e importa en local. Nada se envía.

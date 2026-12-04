@@ -52,6 +52,12 @@ export async function pintarOperacion(contenedor, id, params = {}, { prefijo = '
     contenedor.append(h('p', { class: 'error' }, `Operación desconocida: ${id}`));
     return;
   }
+  // Operaciones con interfaz propia (D-056): mismo contrato de cálculo, otra forma de introducir los datos.
+  if (op.interfaz === 'estructurador') {
+    const { pintarEstructurador } = await import('./estructurador.js');
+    pintarEstructurador(contenedor, op, { prefijo, seccionInforme, descargarTexto });
+    return;
+  }
   const textos = {};
   for (const c of op.campos) textos[c.id] = params[c.id] ?? c.defecto ?? '';
 

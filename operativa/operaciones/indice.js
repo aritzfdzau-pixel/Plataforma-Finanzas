@@ -27,6 +27,7 @@ export const OPERACIONES = [
   'intereses-demora',
   'tipo-real',
   'coberturas-tramos',
+  'estructurador-financiacion',
 ];
 
 /**
