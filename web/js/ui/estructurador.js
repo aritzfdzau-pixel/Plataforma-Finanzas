@@ -130,7 +130,7 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
     const fijar = (v) => escribir(cfg, ruta, tipo === 'entero' ? Math.round(v) : v);
     rango.addEventListener('input', () => { fijar(Number(rango.value) / escala); pintar('rango'); cambio(); });
     num.addEventListener('input', () => {
-      const n = leerNumero(num.value.replace('%', '').replace(/x$/i, ''));
+      const n = leerNumero(num.value.replace(/%/g, '').replace(/x$/i, ''));
       error.hidden = Number.isFinite(n);
       if (!Number.isFinite(n)) return;
       fijar(n / escala); pintar('num'); cambio();
@@ -175,7 +175,7 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
       const celdas = valores.map((v, k) => {
         const inp = h('input', { type: 'text', inputmode: 'decimal', class: 'estr__num estr__num--celda', value: es(v * escala, esPct ? 4 : 2), 'aria-label': `${opciones.etiqueta}, año ${k + 1}` });
         inp.addEventListener('input', () => {
-          const x = leerNumero(inp.value.replace('%', ''));
+          const x = leerNumero(inp.value.replace(/%/g, ''));
           inp.classList.toggle('estr__num--error', !Number.isFinite(x));
           if (!Number.isFinite(x)) return;
           const actual = leer(cfg, ruta);
@@ -198,7 +198,7 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
           h('button', { type: 'button', class: 'button button--mini', onclick: () => aplicar(copiarATodos(leer(cfg, ruta), n)) }, 'Copiar el año 1 a todos'),
           h('span', { class: 'estr__crecer' }, 'Crecer', crecer, '% anual',
             h('button', { type: 'button', class: 'button button--mini', onclick: () => {
-              const x = leerNumero(crecer.value.replace('%', ''));
+              const x = leerNumero(crecer.value.replace(/%/g, ''));
               if (Number.isFinite(x)) aplicar(crecerSerie(leer(cfg, ruta), x / 100, n));
             } }, 'Aplicar')),
           h('button', { type: 'button', class: 'button button--mini', onclick: () => aplicar(desplazarSerie(leer(cfg, ruta), esPct ? 0.01 : opciones.salto ?? 1, n)) }, esPct ? '+100 pb' : `+${es(opciones.salto ?? 1)}`),
@@ -277,7 +277,7 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
     nombre.addEventListener('input', () => { t.nombre = nombre.value.trim() || t.id; cambio(); });
     const porcentajes = h('input', { type: 'text', class: 'estr__texto', value: (t.porcentajes ?? []).map((v) => es(v * 100)).join('; '), 'aria-label': `% del importe que se devuelve cada año, ${t.nombre}` });
     porcentajes.addEventListener('input', () => {
-      const v = porcentajes.value.split(/[;\s]+/).filter(Boolean).map((x) => leerNumero(x.replace('%', '')) / 100);
+      const v = porcentajes.value.split(/[;\s]+/).filter(Boolean).map((x) => leerNumero(x.replace(/%/g, '')) / 100);
       porcentajes.classList.toggle('estr__num--error', v.some((x) => !Number.isFinite(x)));
       if (v.some((x) => !Number.isFinite(x))) return;
       t.porcentajes = v; cambio();
@@ -381,7 +381,7 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
       });
       const margen = h('input', { type: 'text', inputmode: 'decimal', class: 'estr__num estr__num--celda', value: es(f.margen * 100, 4), 'aria-label': `Margen de la fila ${k + 1} en %` });
       margen.addEventListener('input', () => {
-        const v = leerNumero(margen.value.replace('%', ''));
+        const v = leerNumero(margen.value.replace(/%/g, ''));
         margen.classList.toggle('estr__num--error', !Number.isFinite(v));
         if (!Number.isFinite(v)) return;
         f.margen = v / 100; cambio();

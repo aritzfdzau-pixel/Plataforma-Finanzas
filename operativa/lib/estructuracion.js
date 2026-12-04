@@ -112,7 +112,7 @@ export function presetEuribor(preset, base, n) {
 
 /** Curva escrita a mano: «2,10; 2,25; 2,40» (en %) → serie año a año. */
 export function leerCurva(texto) {
-  const v = String(texto ?? '').split(/[\s;|]+/).filter(Boolean).map((t) => Number(t.replace('%', '').replace(/\./g, '').replace(',', '.')) / 100);
+  const v = String(texto ?? '').split(/[\s;|]+/).filter(Boolean).map((t) => Number(t.replace(/%/g, '').replace(/\./g, '').replace(/,/g, '.')) / 100);
   if (!v.length || v.some((x) => !Number.isFinite(x))) throw new Error('Escribe la curva en %, separada por «;» (p. ej. 2,10; 2,25; 2,40).');
   return { modo: 'anual', valor: v[0], valores: v };
 }

@@ -25,7 +25,7 @@ export function leerRejilla(texto) {
     const [u, mg] = l.split(/\s*[;\t]\s*/);
     const resto = /^(resto|-|>|∞)?$/i.test((u ?? '').trim());
     const umbral = resto ? null : leerNumero(u);
-    const margen = leerNumero(String(mg ?? '').replace('%', ''));
+    const margen = leerNumero(String(mg ?? '').replace(/%/g, ''));
     exigir(resto || Number.isFinite(umbral), `Rejilla, línea ${k + 1}: umbral no válido «${u}»`);
     exigir(Number.isFinite(margen), `Rejilla, línea ${k + 1}: margen no válido «${mg ?? ''}»`);
     filas.push({ umbral, margen: margen / 100 });
