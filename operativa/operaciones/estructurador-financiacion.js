@@ -97,7 +97,34 @@ export default {
     { id: 'costeCapital', etiqueta: 'Coste de capital objetivo', tipo: 'porcentaje', defecto: pc(defaults.banco.costeCapital), grupo: 'Banco' },
   ],
   calcular(v) {
-    const r = calcularEstructura(configDesdeCampos(v));
+    return resultadoOperacion(calcularEstructura(configDesdeCampos(v)));
+  },
+};
+
+/** Textos de los campos del formulario a partir de una configuración completa (informe, plantilla). */
+export function textosDesdeConfig(cfg) {
+  const v1 = (s) => (s.modo === 'anual' && s.valores?.length ? s.valores[0] : s.valor);
+  const [A, B] = [cfg.tramos[0], cfg.tramos[1] ?? cfg.tramos[0]];
+  const perfil = (t) => (['lineal', 'frances', 'bullet'].includes(t.perfil) ? t.perfil : 'lineal');
+  const n = Math.max(cfg.empresa.anios, ...cfg.tramos.map((t) => Number(t.inicio || 0) + Number(t.plazo || 0)));
+  const serieEbitda = cfg.empresa.ebitda.modo === 'anual' && cfg.empresa.ebitda.valores.length
+    ? cfg.empresa.ebitda.valores : Array(n).fill(cfg.empresa.ebitda.valor);
+  return {
+    escenario: cfg.escenario, ebitda0: es(cfg.empresa.ebitda0), ebitda: serieEbitda.map((x) => es(x)).join('; '),
+    capex: es(v1(cfg.empresa.capex)), anof: es(v1(cfg.empresa.anof)), da: es(v1(cfg.empresa.da)), impuesto: pc(cfg.empresa.impuesto), caja: es(v1(cfg.empresa.caja)),
+    importeA: es(A.importe), plazoA: String(A.plazo), perfilA: perfil(A),
+    importeB: es(B.importe), plazoB: String(B.plazo), perfilB: perfil(B), margenB: pc(B.margenAdicional), comision: pc(cfg.comisiones.apertura),
+    dfnMax: es(v1(cfg.covenants.dfnEbitda)), dscrMin: es(v1(cfg.covenants.dscr)), icrMin: es(v1(cfg.covenants.icr)),
+    euribor: pc(v1(cfg.precio.euribor)),
+    rejilla: cfg.precio.rejilla.filas.map((f) => `${Number.isFinite(f.umbral) ? es(f.umbral) : 'resto'}; ${pc(f.margen)}`).join('\n'),
+    cobertura: pc(cfg.irs.cobertura), tipoSwap: pc(v1(cfg.irs.tipoSwap)), spread: pc(cfg.irs.spread),
+    costeFondos: pc(v1(cfg.banco.costeFondos)), pd: pc(v1(cfg.banco.pd)), lgd: pc(cfg.banco.lgd), opex: pc(cfg.banco.opex),
+    capital: pc(cfg.banco.capital), costeCapital: pc(cfg.banco.costeCapital),
+  };
+}
+
+/** Resultado en el formato común de Operativa a partir del cálculo completo (también lo usa la interfaz propia). */
+export function resultadoOperacion(r) {
     const k = r.kpis; const a1 = r.anios[0];
     const minDscr = r.anios.filter((a) => Number.isFinite(a.dscr)).reduce((p, a) => (!p || a.dscr < p.dscr ? a : p), null);
     return {
@@ -118,12 +145,11 @@ export default {
       ],
       convenciones: {
         base: r.cfg.calculo.base === '30/360' ? '30/360 (periodos iguales); interés sobre el saldo al inicio de cada periodo' : `${r.cfg.calculo.base}; interés sobre el saldo al inicio de cada periodo`,
-        periodicidad: 'Anual (editable: semestral o trimestral en el estructurador)',
+        periodicidad: { 1: 'Anual', 2: 'Semestral', 4: 'Trimestral' }[r.m] ?? 'Anual',
         nominalEfectivo: 'Tipos nominales anuales (Euríbor + margen); TIR del banco efectiva anual',
         comisiones: `Apertura ${es(r.cfg.comisiones.apertura * 100)} % descontada del importe entregado; en el RAROC se reparte entre los años del plazo`,
       },
       avisos: [...r.alertas.map((x) => x.texto), ...r.avisos, ...r.resumen],
       tabla: tablaCalendario(r),
     };
-  },
-};
+}

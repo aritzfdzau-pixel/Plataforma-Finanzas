@@ -188,6 +188,11 @@ Piezas de la interfaz genérica (fase 7, D-033):
 - **Informe:** una operación puede devolver `informe` (resumen, conclusión, tablas por bloque y
   aviso); la interfaz lo muestra con «Generar informe» y permite descargarlo en Markdown o
   imprimirlo, siempre en el navegador (D-042).
+- **Interfaz propia:** `interfaz: 'estructurador'` hace que Operativa pinte
+  `web/js/ui/estructurador.js` (flujo en 4 pasos, D-056) en vez del formulario genérico. La
+  operación conserva sus `campos` y su `calcular` (plantilla, informe y tests comunes) y la
+  interfaz trabaja con la configuración completa de `operativa/lib/estructuracion.js` (`defaults`).
+  Los tamaños dinámicos se ponen por CSSOM (`el.style.setProperty`): la CSP no admite `style=` en línea.
 - Una división por cero no rompe la operación: el ratio afectado muestra "no calculable" o
   "no significativo" y un aviso que lo explica.
 
