@@ -183,6 +183,68 @@
       "ultima_revision": "2026-11-25"
     },
     {
+      "ruta": "conocimiento/empresas/estructuracion-financiaciones.en.md",
+      "titulo": "Loan structuring: tranches, covenants and bank returns",
+      "idioma": "en",
+      "traduccion": "estructuracion-financiaciones.md",
+      "categoria": "empresas",
+      "etiquetas": [
+        "structuring",
+        "corporate-finance",
+        "tranches",
+        "bullet",
+        "covenants",
+        "dscr",
+        "icr",
+        "net-debt-ebitda",
+        "cfads",
+        "margin-ratchet",
+        "irs",
+        "swap",
+        "raroc",
+        "irr",
+        "debt-capacity"
+      ],
+      "operaciones": [],
+      "patrones": [
+        "P-004",
+        "P-033"
+      ],
+      "ultima_revision": "2026-12-04"
+    },
+    {
+      "ruta": "conocimiento/empresas/estructuracion-financiaciones.md",
+      "titulo": "Estructuración de financiaciones: tramos, coberturas y rentabilidad",
+      "idioma": "es",
+      "traduccion": "estructuracion-financiaciones.en.md",
+      "categoria": "empresas",
+      "etiquetas": [
+        "estructuracion",
+        "financiacion-corporativa",
+        "tramos",
+        "bullet",
+        "covenants",
+        "dscr",
+        "icr",
+        "dfn-ebitda",
+        "cfads",
+        "margin-ratchet",
+        "irs",
+        "swap",
+        "raroc",
+        "tir",
+        "deuda-maxima"
+      ],
+      "operaciones": [
+        "estructurador-financiacion"
+      ],
+      "patrones": [
+        "P-004",
+        "P-033"
+      ],
+      "ultima_revision": "2026-12-04"
+    },
+    {
       "ruta": "conocimiento/empresas/factoring.md",
       "titulo": "Factoring: coste efectivo, con y sin recurso",
       "idioma": "es",
@@ -789,6 +851,31 @@
         "circulante",
         "anticipo",
         "coste-efectivo"
+      ]
+    },
+    {
+      "id": "estructurador-financiacion",
+      "titulo": "Estructurador de financiación: tramos, coberturas y rentabilidad",
+      "tituloIngles": "Loan structuring: tranches, covenants and bank returns",
+      "resumen": "Dimensiona los tramos, comprueba DSCR, ICR y DFN/EBITDA con semáforos, pone precio con margin ratchet, añade el IRS y calcula la TIR y el RAROC del banco. Flujo guiado en 4 pasos con el caso de ejemplo.",
+      "categoria": "empresas",
+      "ficha": "conocimiento/empresas/estructuracion-financiaciones.md",
+      "etiquetas": [
+        "estructuracion",
+        "financiacion-corporativa",
+        "tramos",
+        "bullet",
+        "covenants",
+        "dscr",
+        "icr",
+        "dfn-ebitda",
+        "cfads",
+        "margin-ratchet",
+        "irs",
+        "swap",
+        "raroc",
+        "tir",
+        "deuda-maxima"
       ]
     },
     {
@@ -1543,6 +1630,23 @@
       ],
       "operaciones": [
         "coberturas-tramos"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-033",
+      "nombre": "Estructuración de una financiación: calendario por tramos (lineal, francés, bullet, personalizado; carencia; RCF), margin ratchet con retardo, CFADS, DSCR/ICR/DFN-EBITDA con semáforos, IRS, TIR y RAROC del banco, deuda máxima y propuesta automática",
+      "funciones": [
+        "calcularEstructura",
+        "margenRejilla",
+        "semaforoCovenant",
+        "calcularDeudaMaxima",
+        "proponerEstructura",
+        "valoresSerie"
+      ],
+      "operaciones": [
+        "estructurador-financiacion"
       ],
       "otros": [],
       "estado": "Estable"

@@ -41,8 +41,9 @@ pasen los tests de todas las operaciones que lo usan.
 | P-030 | Tipo forward implícito y liquidación de un FRA | `forwardImplicito`, `liquidacionFra` | `operativa/tests/finanzas.test.js` | forward-tipos | Estable |
 | P-031 | Tipo de interés real (ecuación de Fisher) | `tipoReal` | `operativa/tests/finanzas.test.js` | tipo-real | Estable |
 | P-032 | Cobertura de un tramo: garantía admisible con recorte y colchón por tipo de cambio (lognormal, volatilidad histórica) | `coberturaTramo`, `factorAdversoCambio` | `operativa/tests/finanzas.test.js` | coberturas-tramos | Estable |
+| P-033 | Estructuración de una financiación: calendario por tramos (lineal, francés, bullet, personalizado; carencia; RCF), margin ratchet con retardo, CFADS, DSCR/ICR/DFN-EBITDA con semáforos, IRS, TIR y RAROC del banco, deuda máxima y propuesta automática | `calcularEstructura`, `margenRejilla`, `semaforoCovenant`, `calcularDeudaMaxima`, `proponerEstructura`, `valoresSerie` | `operativa/tests/estructuracion.test.js` | estructurador-financiacion | Estable |
 
-Las funciones P-001 a P-009 y P-011 a P-032 viven en `operativa/lib/finanzas.js`; P-010, en `scripts/bce.js` (lo usa la tarea programada). Los tests comparan con valores
+Las funciones P-001 a P-009 y P-011 a P-032 viven en `operativa/lib/finanzas.js`; P-033, en `operativa/lib/estructuracion.js`; P-010, en `scripts/bce.js` (lo usa la tarea programada). Los tests comparan con valores
 calculados por **LibreOffice Calc** (`operativa/tests/referencias/referencias.fods`, con las
 fórmulas visibles; resultados en `referencias.json`). Cualquier hoja de cálculo (Google Sheets,
 Excel) puede abrir el `.fods` para comprobarlos.
