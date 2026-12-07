@@ -943,6 +943,90 @@
   "estr6_intereses": {
    "descripcion": "Estructura con el tramo A a 6 años: intereses totales",
    "valor": 8.325
+  },
+  "estrS_fila_ebitda": {
+   "descripcion": "EBITDA (año 0 y años 1…7 × 0.9)",
+   "valor": 10.0
+  },
+  "estrS_fila_deuda_a": {
+   "descripcion": "Deuda viva A al inicio del año",
+   "valor": 20.0
+  },
+  "estrS_fila_deuda_b": {
+   "descripcion": "Deuda viva B al inicio del año",
+   "valor": 15.0
+  },
+  "estrS_fila_ratio": {
+   "descripcion": "DFN/EBITDA para el margen: (deuda al inicio − caja 2) / EBITDA del año anterior",
+   "valor": 3.3
+  },
+  "estrS_fila_margen": {
+   "descripcion": "Margen de la rejilla (>3 → 2,75 %; 2,5–3 → 2,50 %; 2–2,5 → 2,25 %; ≤2 → 2,00 %)",
+   "valor": 0.0275
+  },
+  "estrS_fila_intereses": {
+   "descripcion": "Intereses: A × (Euríbor + margen) + B × (Euríbor + margen + 0,50 %)",
+   "valor": 2.1225
+  },
+  "estrS_fila_princ_a": {
+   "descripcion": "Principal A lineal (20 / 7)",
+   "valor": 2.85714285714286
+  },
+  "estrS_fila_princ_b": {
+   "descripcion": "Principal B (bullet en el año 7)",
+   "valor": 0.0
+  },
+  "estrS_fila_servicio": {
+   "descripcion": "Servicio de deuda",
+   "valor": 4.97964285714286
+  },
+  "estrS_fila_impuestos": {
+   "descripcion": "Impuestos: 25 % × (EBITDA − D&A 1,5 − intereses)",
+   "valor": 1.344375
+  },
+  "estrS_fila_cfads": {
+   "descripcion": "CFADS: EBITDA − capex 2 − ΔNOF 0,5 − impuestos",
+   "valor": 5.155625
+  },
+  "estrS_fila_dscr": {
+   "descripcion": "DSCR: CFADS / (intereses + principal A) (sin el bullet)",
+   "valor": 1.03534031413613
+  },
+  "estrS_fila_icr": {
+   "descripcion": "ICR: EBITDA / intereses",
+   "valor": 4.24028268551237
+  },
+  "estrS_fila_raroc": {
+   "descripcion": "RAROC: (intereses + 0,35/7 − (E+0,30 %)·D − 1 %·45 %·D − 0,30 %·D) × 75 % / (10 %·D)",
+   "valor": 0.154285714285714
+  },
+  "estrS_fila_flujo": {
+   "descripcion": "Flujos del banco: −entregado en el año 0; servicio de deuda en los años 1…7",
+   "valor": -34.65
+  },
+  "estrS_dscrmin": {
+   "descripcion": "Sensibilidad EBITDA −10 % y Euríbor +1 p.p.: DSCR mínimo",
+   "valor": 1.03534031413613
+  },
+  "estrS_tir": {
+   "descripcion": "Sensibilidad EBITDA −10 % y Euríbor +1 p.p.: TIR del banco",
+   "valor": 0.0605952596000151
+  },
+  "estrS_raroc1": {
+   "descripcion": "Sensibilidad EBITDA −10 % y Euríbor +1 p.p.: RAROC año 1",
+   "valor": 0.154285714285714
+  },
+  "ruptura_ebitda": {
+   "descripcion": "Ruptura: caída del EBITDA del año 1 con la que el DSCR del año 1 es 1,20x",
+   "valor": 0.035007142857143
+  },
+  "ruptura_euribor": {
+   "descripcion": "Ruptura: subida del Euríbor con la que el DSCR del año 1 es 1,20x",
+   "valor": 0.00789634801288937
+  },
+  "ruptura_capex": {
+   "descripcion": "Ruptura: subida del capex con la que el DSCR del año 1 es 1,20x",
+   "valor": 0.131276785714286
   }
  }
 }

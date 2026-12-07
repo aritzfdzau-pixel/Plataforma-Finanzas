@@ -252,7 +252,8 @@ for i, d, fo in [
 EBITDA_EST = [10, 10, 10.5, 11, 11.5, 12, 12.5, 13]  # año 0 y años 1…7
 COLS_EST = 'DEFGHIJK'
 
-def bloque_estructura(pre, plazo_a):
+def bloque_estructura(pre, plazo_a, f_ebitda=1, d_eur=0):
+    eur = 0.021 + d_eur
     base = len(rows) + 1
     nombres = ['ebitda', 'deuda_a', 'deuda_b', 'ratio', 'margen', 'intereses', 'princ_a', 'princ_b',
                'servicio', 'impuestos', 'cfads', 'dscr', 'icr', 'raroc', 'flujo']
@@ -260,12 +261,12 @@ def bloque_estructura(pre, plazo_a):
     c = lambda col, k: f'[.{col}{r[k]}]'
     def fila(k, desc, celdas):
         rows.append(cell(text=f'{pre}_fila_{k}') + cell(text=desc) + cell(text='') + ''.join(celdas))
-    fila('ebitda', 'EBITDA (año 0 y años 1…7)', [cell(v=v) for v in EBITDA_EST])
+    fila('ebitda', 'EBITDA (año 0 y años 1…7)' if f_ebitda == 1 else f'EBITDA (año 0 y años 1…7 × {f_ebitda})', [cell(v=v if k == 0 else v * f_ebitda) for k, v in enumerate(EBITDA_EST)])
     fila('deuda_a', 'Deuda viva A al inicio del año', [cell(text='')] + [cell(v=20) if k == 1 else cell(formula=f"{c(COLS_EST[k-1], 'deuda_a')}-{c(COLS_EST[k-1], 'princ_a')}") for k in range(1, 8)])
     fila('deuda_b', 'Deuda viva B al inicio del año', [cell(text='')] + [cell(v=15) if k == 1 else cell(formula=f"{c(COLS_EST[k-1], 'deuda_b')}-{c(COLS_EST[k-1], 'princ_b')}") for k in range(1, 8)])
     fila('ratio', 'DFN/EBITDA para el margen: (deuda al inicio − caja 2) / EBITDA del año anterior', [cell(text='')] + [cell(formula=f"({c(COLS_EST[k], 'deuda_a')}+{c(COLS_EST[k], 'deuda_b')}-2)/{c(COLS_EST[k-1], 'ebitda')}") for k in range(1, 8)])
     fila('margen', 'Margen de la rejilla (>3 → 2,75 %; 2,5–3 → 2,50 %; 2–2,5 → 2,25 %; ≤2 → 2,00 %)', [cell(text='')] + [cell(formula=f"IF({c(COLS_EST[k], 'ratio')}>3;0.0275;IF({c(COLS_EST[k], 'ratio')}>2.5;0.025;IF({c(COLS_EST[k], 'ratio')}>2;0.0225;0.02)))") for k in range(1, 8)])
-    fila('intereses', 'Intereses: A × (Euríbor + margen) + B × (Euríbor + margen + 0,50 %)', [cell(text='')] + [cell(formula=f"{c(COLS_EST[k], 'deuda_a')}*(0.021+{c(COLS_EST[k], 'margen')})+{c(COLS_EST[k], 'deuda_b')}*(0.021+{c(COLS_EST[k], 'margen')}+0.005)") for k in range(1, 8)])
+    fila('intereses', 'Intereses: A × (Euríbor + margen) + B × (Euríbor + margen + 0,50 %)', [cell(text='')] + [cell(formula=f"{c(COLS_EST[k], 'deuda_a')}*({eur}+{c(COLS_EST[k], 'margen')})+{c(COLS_EST[k], 'deuda_b')}*({eur}+{c(COLS_EST[k], 'margen')}+0.005)") for k in range(1, 8)])
     fila('princ_a', f'Principal A lineal (20 / {plazo_a})', [cell(text='')] + [cell(formula=f"MIN({c(COLS_EST[k], 'deuda_a')};20/{plazo_a})") for k in range(1, 8)])
     fila('princ_b', 'Principal B (bullet en el año 7)', [cell(text='')] + [cell(formula=c(COLS_EST[k], 'deuda_b')) if k == 7 else cell(v=0) for k in range(1, 8)])
     fila('servicio', 'Servicio de deuda', [cell(text='')] + [cell(formula=f"{c(COLS_EST[k], 'intereses')}+{c(COLS_EST[k], 'princ_a')}+{c(COLS_EST[k], 'princ_b')}") for k in range(1, 8)])
@@ -274,7 +275,7 @@ def bloque_estructura(pre, plazo_a):
     fila('dscr', 'DSCR: CFADS / (intereses + principal A) (sin el bullet)', [cell(text='')] + [cell(formula=f"{c(COLS_EST[k], 'cfads')}/({c(COLS_EST[k], 'intereses')}+{c(COLS_EST[k], 'princ_a')})") for k in range(1, 8)])
     fila('icr', 'ICR: EBITDA / intereses', [cell(text='')] + [cell(formula=f"{c(COLS_EST[k], 'ebitda')}/{c(COLS_EST[k], 'intereses')}") for k in range(1, 8)])
     deuda = lambda col: f"({c(col, 'deuda_a')}+{c(col, 'deuda_b')})"
-    fila('raroc', 'RAROC: (intereses + 0,35/7 − (E+0,30 %)·D − 1 %·45 %·D − 0,30 %·D) × 75 % / (10 %·D)', [cell(text='')] + [cell(formula=f"({c(COLS_EST[k], 'intereses')}+0.35/7-(0.021+0.003)*{deuda(COLS_EST[k])}-0.01*0.45*{deuda(COLS_EST[k])}-0.003*{deuda(COLS_EST[k])})*(1-0.25)/(0.1*{deuda(COLS_EST[k])})") for k in range(1, 8)])
+    fila('raroc', 'RAROC: (intereses + 0,35/7 − (E+0,30 %)·D − 1 %·45 %·D − 0,30 %·D) × 75 % / (10 %·D)', [cell(text='')] + [cell(formula=f"({c(COLS_EST[k], 'intereses')}+0.35/7-({eur}+0.003)*{deuda(COLS_EST[k])}-0.01*0.45*{deuda(COLS_EST[k])}-0.003*{deuda(COLS_EST[k])})*(1-0.25)/(0.1*{deuda(COLS_EST[k])})") for k in range(1, 8)])
     fila('flujo', 'Flujos del banco: −entregado en el año 0; servicio de deuda en los años 1…7', [cell(formula='-35*(1-0.01)')] + [cell(formula=c(COLS_EST[k], 'servicio')) for k in range(1, 8)])
     return r, c
 
@@ -296,6 +297,22 @@ for i, d, fo in [
 r6, c6 = bloque_estructura('estr6', 6)
 rows.append(cell(text='estr6_dscr1') + cell(text='Estructura con el tramo A a 6 años: DSCR año 1') + cell(formula=c6('E', 'dscr')))
 rows.append(cell(text='estr6_intereses') + cell(text='Estructura con el tramo A a 6 años: intereses totales') + cell(formula=f"SUM([.E{r6['intereses']}:.K{r6['intereses']}])"))
+
+# Sensibilidad (D-057): EBITDA de los años 1…7 −10 % y Euríbor +1 p.p.
+rS, cS = bloque_estructura('estrS', 7, 0.9, 0.01)
+for i, d, fo in [
+    ('estrS_dscrmin', 'Sensibilidad EBITDA −10 % y Euríbor +1 p.p.: DSCR mínimo', f"MIN([.E{rS['dscr']}:.K{rS['dscr']}])"),
+    ('estrS_tir', 'Sensibilidad EBITDA −10 % y Euríbor +1 p.p.: TIR del banco', f"IRR([.D{rS['flujo']}:.K{rS['flujo']}])"),
+    ('estrS_raroc1', 'Sensibilidad EBITDA −10 % y Euríbor +1 p.p.: RAROC año 1', cS('E', 'raroc')),
+]:
+    rows.append(cell(text=i) + cell(text=d) + cell(formula=fo))
+# Punto de ruptura despejado del DSCR del año 1 = 1,20 (el año 1 es el más ajustado):
+# CFADS1 = E1 − 2,5 − 0,25·(E1 − 1,5 − I1) = 1,20·(I1 + 20/7)
+rows.append(cell(text='ruptura_ebitda') + cell(text='Ruptura: caída del EBITDA del año 1 con la que el DSCR del año 1 es 1,20x') + cell(formula=f"1-((1.2*({c('E', 'intereses')}+20/7)+2.125-0.25*{c('E', 'intereses')})/0.75)/10"))
+# Con E1 = 10: CFADS1 = 5,375 + 0,25·I1 = 1,20·(I1 + 20/7) → I1 = (5,375 − 1,2·20/7)/0,95; I1 = 35·e + 20·m + 15·(m + 0,5 %)
+rows.append(cell(text='ruptura_euribor') + cell(text='Ruptura: subida del Euríbor con la que el DSCR del año 1 es 1,20x') + cell(formula=f"((5.375-1.2*20/7)/0.95-20*{c('E', 'margen')}-15*({c('E', 'margen')}+0.005))/35-0.021"))
+# Capex: CFADS1 = 10 − capex − 0,5 − impuestos1 = 1,20·(I1 + 20/7)
+rows.append(cell(text='ruptura_capex') + cell(text='Ruptura: subida del capex con la que el DSCR del año 1 es 1,20x') + cell(formula=f"(10-0.5-{c('E', 'impuestos')}-1.2*({c('E', 'intereses')}+20/7))/2-1"))
 
 body = ''.join(f'<table:table-row>{r}</table:table-row>' for r in rows)
 doc = f'''<?xml version="1.0" encoding="UTF-8"?>

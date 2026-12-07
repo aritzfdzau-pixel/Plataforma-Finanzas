@@ -3,11 +3,11 @@ titulo: "Loan structuring: tranches, covenants and bank returns"
 idioma: en
 traduccion: "estructuracion-financiaciones.md"
 categoria: empresas
-etiquetas: [structuring, corporate-finance, tranches, bullet, covenants, dscr, icr, net-debt-ebitda, cfads, margin-ratchet, irs, swap, raroc, irr, debt-capacity]
+etiquetas: [structuring, corporate-finance, tranches, bullet, covenants, dscr, icr, net-debt-ebitda, cfads, margin-ratchet, irs, swap, raroc, irr, debt-capacity, sensitivity, tornado, break-even]
 operaciones: []
 patrones: [P-004, P-033]
 fecha_creacion: 2026-12-04
-ultima_revision: 2026-12-04
+ultima_revision: 2026-12-07
 fuentes: ["General corporate finance and project finance textbooks (debt capacity, DSCR, CFADS)", "Basel Committee on Banking Supervision: capital framework and expected loss (PD × LGD × EAD)", "Public Loan Market Association material on syndicated loans (tranches and covenants), not copied"]
 ---
 
@@ -55,6 +55,11 @@ Key terms:
 4. **Result.** Year-by-year schedule, covenant traffic lights (green: more than 10 % headroom;
    amber: just met; red: breached), bank IRR and RAROC.
 
+5. **Sensitivity.** The whole structure is recalculated moving one assumption at a time: a
+   **tornado** chart (impact of each variable on min DSCR, min ICR, IRR or year-1 RAROC), a
+   **two-way table** (e.g. EBITDA × Euribor, with traffic lights) and the **break-even point**
+   (how far EBITDA can fall, or Euribor or capex rise, before a covenant is breached).
+
 Conventions: annual periods by default (semi-annual or quarterly available), 30/360 by default
 (Act/360 and Act/365 with actual days), nominal annual rates, effective annual IRR, upfront fee
 deducted from the amount delivered and spread over the tenor in RAROC.
@@ -78,7 +83,8 @@ With the [Loan structurer](#op=estructurador-financiacion) and the invented base
 linear over 7 years, B 15 M€ bullet at +0.50 %, 1 % upfront fee, Euribor 2.10 %): the company
 receives **34.65 M€** and repays **43.83 M€**; the tightest covenant is the year-1 DSCR
 (1.26x vs 1.20x); the bank earns an **IRR of 5.02 %** and a year-1 **RAROC of 15.4 %**. With
-tranche A at 6 years the year-1 DSCR falls to **1.14x** (breach). Figures produced by the
+tranche A at 6 years the year-1 DSCR falls to **1.14x** (breach). EBITDA can fall **3.5 %**, Euribor rise
+**0.79 pp** or capex rise **13.1 %** before the year-1 DSCR breaches. Figures produced by the
 calculator and checked against LibreOffice Calc.
 
 ## Pros and cons

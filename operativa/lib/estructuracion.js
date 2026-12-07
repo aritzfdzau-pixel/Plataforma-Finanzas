@@ -54,6 +54,16 @@ export const defaults = Object.freeze({
     pesimista: { crecimientoEbitda: 0, choqueEuribor: 0.015 },
     optimista: { crecimientoEbitda: 0.08, choqueEuribor: 0 },
   },
+  // Análisis de sensibilidad (D-057): pasos del tornado y ejes de la tabla de dos variables.
+  sensibilidad: {
+    metrica: 'dscrMin',
+    pasos: { ebitda: 0.1, euribor: 0.01, capex: 0.2, margen: 0.0025, plazoA: 1, costeFondos: 0.0025, pd: 0.5 },
+    tabla: {
+      metrica: 'dscrMin',
+      filas: 'ebitda', valoresFilas: [-0.2, -0.15, -0.1, -0.05, 0, 0.05, 0.1],
+      columnas: 'euribor', valoresColumnas: [-0.01, 0, 0.01, 0.02],
+    },
+  },
 });
 
 /** Rejilla de ejemplo cuando el ratio que activa el margen es el DSCR (margen de la primera fila con DSCR ≥ umbral). */
@@ -160,8 +170,12 @@ export function supuestosEscenario(cfg, n) {
   const ebitda = esc && Number.isFinite(esc.crecimientoEbitda)
     ? Array.from({ length: n }, (_, k) => cfg.empresa.ebitda0 * (1 + esc.crecimientoEbitda) ** (k + 1 - (esc.crecimientoEbitda === 0 ? 1 : 0)))
     : valoresSerie(cfg.empresa.ebitda, n);
-  const choque = esc?.choqueEuribor ?? 0;
-  return { ebitda, euribor: valoresSerie(cfg.precio.euribor, n).map((v) => v + choque), choqueEuribor: choque };
+  // Choques del análisis de sensibilidad (D-057), encima del escenario: EBITDA × (1 + x) en los
+  // años de la financiación (el año 0 es el último cierre y no cambia) y Euríbor + x.
+  const ch = cfg.choques ?? {};
+  const fEbitda = 1 + (Number(ch.ebitda) || 0);
+  const choque = (esc?.choqueEuribor ?? 0) + (Number(ch.euribor) || 0);
+  return { ebitda: ebitda.map((v) => v * fEbitda), euribor: valoresSerie(cfg.precio.euribor, n).map((v) => v + choque), choqueEuribor: choque };
 }
 
 // ------------------------------------------------------------------------------------------
@@ -494,6 +508,139 @@ export function proponerEstructura(entrada) {
     }
   }
   return { cfg: normalizarConfig(entrada), cambiado: false, mensaje: 'No he encontrado una estructura que cumpla solo con plazo y reparto A/B: reduce el importe total o revisa el EBITDA y el capex.' };
+}
+
+// ------------------------------------------------------------------------------------------
+// Análisis de sensibilidad (D-057): tornado, tabla de dos variables y punto de ruptura.
+// No hay fórmulas nuevas: cada punto es un calcularEstructura con un supuesto movido.
+// ------------------------------------------------------------------------------------------
+/** Variables que se pueden mover. unidad: 'rel' (± % del valor), 'pb' (± puntos), 'anios'. */
+export const VARIABLES_SENSIBILIDAD = Object.freeze([
+  { id: 'ebitda', nombre: 'EBITDA', unidad: 'rel' },
+  { id: 'euribor', nombre: 'Euríbor', unidad: 'pb' },
+  { id: 'capex', nombre: 'Capex', unidad: 'rel' },
+  { id: 'margen', nombre: 'Margen de la rejilla', unidad: 'pb' },
+  { id: 'plazoA', nombre: 'Plazo del tramo A', unidad: 'anios' },
+  { id: 'costeFondos', nombre: 'Coste de fondos del banco', unidad: 'pb' },
+  { id: 'pd', nombre: 'PD', unidad: 'rel' },
+]);
+/** Resultados que se miden. `sentido`: 'mas' = mejor cuanto más alto. */
+export const METRICAS_SENSIBILIDAD = Object.freeze({
+  dscrMin: { nombre: 'DSCR mínimo', formato: 'veces' },
+  icrMin: { nombre: 'ICR mínimo', formato: 'veces' },
+  tir: { nombre: 'TIR del banco', formato: 'pct' },
+  raroc1: { nombre: 'RAROC año 1', formato: 'pct' },
+});
+
+const escalarSerie = (s, f) => ({ ...s, valor: Number(s.valor) * f, valores: (s.valores ?? []).map((v) => Number(v) * f) });
+const ORDEN_SEMAFORO = { incumple: 0, justo: 1, ok: 2 };
+const peorSemaforo = (lista) => lista.filter(Boolean).sort((a, b) => ORDEN_SEMAFORO[a] - ORDEN_SEMAFORO[b])[0] ?? null;
+
+/** Configuración con un supuesto movido `d` (no cambia la de entrada). */
+export function aplicarChoque(entrada, id, d) {
+  const c = normalizarConfig(entrada);
+  if (!d) return c;
+  c.choques = { ebitda: 0, euribor: 0, ...(c.choques ?? {}) };
+  const n = aniosFinanciacion(c);
+  if (id === 'ebitda') c.choques.ebitda = (1 + c.choques.ebitda) * (1 + d) - 1;
+  else if (id === 'euribor') c.choques.euribor += d;
+  else if (id === 'capex') c.empresa.capex = escalarSerie(c.empresa.capex, Math.max(0, 1 + d));
+  else if (id === 'margen') c.precio.rejilla.filas = c.precio.rejilla.filas.map((f) => ({ ...f, margen: f.margen + d }));
+  else if (id === 'plazoA') {
+    const t = c.tramos.find((x) => x.tipo !== 'rcf' && x.perfil !== 'bullet');
+    if (t) t.plazo = Math.min(PLAZO_MAXIMO, Math.max(1, Math.round(t.plazo + d)));
+  } else if (id === 'costeFondos') c.banco.costeFondos = desplazarSerie(c.banco.costeFondos, d, n);
+  else if (id === 'pd') c.banco.pd = escalarSerie(c.banco.pd, Math.max(0, 1 + d));
+  else throw new Error(`Variable de sensibilidad desconocida: ${id}`);
+  return c;
+}
+
+/** Valor de una métrica y su semáforo (el peor año en DSCR e ICR; frente al coste de capital en RAROC). */
+export function medirMetrica(res, metrica) {
+  const finitos = (k) => res.anios.map((a) => a[k]).filter(Number.isFinite);
+  if (metrica === 'dscrMin' || metrica === 'icrMin') {
+    const k = metrica === 'dscrMin' ? 'dscr' : 'icr';
+    const v = finitos(k);
+    return { valor: v.length ? Math.min(...v) : null, semaforo: peorSemaforo(res.anios.map((a) => a.semaforos[k])) };
+  }
+  if (metrica === 'tir') return { valor: res.kpis.tirBanco, semaforo: null };
+  if (metrica === 'raroc1') return { valor: res.kpis.raroc1, semaforo: res.kpis.semaforoRaroc };
+  throw new Error(`Métrica desconocida: ${metrica}`);
+}
+
+/**
+ * Tornado: la métrica con cada variable movida −paso y +paso, ordenado de más a menos impacto.
+ * @returns {{ metrica, base, filas: [{ id, nombre, unidad, paso, abajo, arriba, rango }] }}
+ */
+export function sensibilidadTornado(entrada, { metrica = 'dscrMin', pasos = {} } = {}) {
+  const cfg = normalizarConfig(entrada);
+  const base = medirMetrica(calcularEstructura(cfg), metrica);
+  const filas = [];
+  for (const v of VARIABLES_SENSIBILIDAD) {
+    const paso = Number(pasos[v.id]);
+    if (!(paso > 0)) continue;
+    const abajo = medirMetrica(calcularEstructura(aplicarChoque(cfg, v.id, -paso)), metrica);
+    const arriba = medirMetrica(calcularEstructura(aplicarChoque(cfg, v.id, paso)), metrica);
+    const vals = [base.valor, abajo.valor, arriba.valor].filter(Number.isFinite);
+    const bruto = vals.length > 1 ? Math.max(...vals) - Math.min(...vals) : 0; // también si las dos van al mismo lado
+    const rango = bruto < 1e-10 ? 0 : bruto; // p. ej. el Euríbor en el RAROC: sube igual el interés y el coste de fondos
+    filas.push({ ...v, paso, abajo, arriba, rango });
+  }
+  filas.sort((a, b) => b.rango - a.rango);
+  return { metrica, base, filas };
+}
+
+/** Tabla de dos variables: la métrica en cada combinación de choques (filas × columnas). */
+export function tablaSensibilidad(entrada, { metrica = 'dscrMin', filas = 'ebitda', valoresFilas = [], columnas = 'euribor', valoresColumnas = [] } = {}) {
+  const cfg = normalizarConfig(entrada);
+  if (filas === columnas) throw new Error('Elige dos variables distintas para la tabla.');
+  return {
+    metrica, filas, columnas, valoresFilas, valoresColumnas,
+    celdas: valoresFilas.map((df) => valoresColumnas.map((dc) => medirMetrica(calcularEstructura(aplicarChoque(aplicarChoque(cfg, filas, df), columnas, dc)), metrica))),
+  };
+}
+
+/** Variables del punto de ruptura: sentido del choque que empeora y choque máximo que se prueba. */
+export const RUPTURAS = Object.freeze([
+  { id: 'ebitda', signo: -1, maximo: 0.99 },
+  { id: 'euribor', signo: 1, maximo: 0.2 },
+  { id: 'capex', signo: 1, maximo: 10 },
+]);
+const NOMBRE_COVENANT_LARGO = { dscr: 'el DSCR', icr: 'el ICR', dfnEbitda: 'el DFN/EBITDA' };
+
+/**
+ * Punto de ruptura: cuánto puede empeorar una variable antes de incumplir algún covenant activo
+ * (bisección sobre el choque; el resultado es el último choque que todavía cumple).
+ * @returns {{ id, estado: 'ruptura'|'yaIncumple'|'sinRuptura'|'sinCovenants', choque, alerta, texto }}
+ */
+export function puntoRuptura(entrada, id) {
+  const cfg = normalizarConfig(entrada);
+  const def = RUPTURAS.find((r) => r.id === id);
+  if (!def) throw new Error(`Sin punto de ruptura para ${id}`);
+  const nombre = { ebitda: 'El EBITDA', euribor: 'El Euríbor', capex: 'El capex' }[id];
+  if (!['dfnEbitda', 'dscr', 'icr'].some((k) => cfg.covenants[k]?.activo)) return { id, estado: 'sinCovenants', choque: null, alerta: null, texto: 'No hay covenants activos.' };
+  const prueba = (m) => calcularEstructura(aplicarChoque(cfg, id, def.signo * m));
+  const base = prueba(0);
+  if (base.alertas.length) return { id, estado: 'yaIncumple', choque: 0, alerta: base.alertas[0], texto: `La estructura ya incumple sin mover ${nombre.replace(/^El /, 'el ')}.` };
+  const extremo = prueba(def.maximo);
+  if (!extremo.alertas.length) {
+    const lim = id === 'euribor' ? `${numero(def.maximo * 100, 0)} p.p.` : `un ${numero(def.maximo * 100, 0)} %`;
+    return { id, estado: 'sinRuptura', choque: def.maximo, alerta: null, texto: `${nombre} puede ${def.signo < 0 ? 'caer' : 'subir'} ${lim} sin que se incumpla ningún covenant.` };
+  }
+  let lo = 0; let hi = def.maximo; let resHi = extremo;
+  for (let k = 0; k < 50 && hi - lo > 1e-6; k++) {
+    const mid = (lo + hi) / 2;
+    const r = prueba(mid);
+    if (r.alertas.length) { hi = mid; resHi = r; } else lo = mid;
+  }
+  const alerta = resHi.alertas[0];
+  const cuanto = id === 'euribor' ? `${numero(lo * 100, 2)} p.p. (${numero(lo * 10000, 0)} pb)` : `un ${numero(lo * 100, 1)} %`;
+  const limite = { dscr: 'mínimo', icr: 'mínimo', dfnEbitda: 'máximo' }[alerta.covenant];
+  const a = resHi.anios.find((x) => x.anio === alerta.anio);
+  return {
+    id, estado: 'ruptura', choque: def.signo * lo, alerta,
+    texto: `${nombre} puede ${def.signo < 0 ? 'caer' : 'subir'} ${cuanto} antes de incumplir: a partir de ahí falla ${NOMBRE_COVENANT_LARGO[alerta.covenant]} del año ${alerta.anio} (${limite} ${x(a.limites[alerta.covenant])}).`,
+  };
 }
 
 /** Calendario como tabla (formato de las tablas de Operativa: columnas con id, etiqueta y formato). */

@@ -878,3 +878,29 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   en español con el término inglés en las etiquetas clave (AGENTS §9).
 - **Privacidad:** los escenarios se guardan solo en el navegador (localStorage, con try/catch);
   el JSON se exporta e importa en local. Nada se envía.
+
+## D-057 · 2026-12-07 · Ajuste · Análisis de sensibilidad en el estructurador
+- **Decisión (Aritz):** el estructurador (D-056) incluye las tres herramientas de sensibilidad:
+  tornado, tabla de dos variables y punto de ruptura.
+- **Cálculo:** no hay fórmulas nuevas. Cada punto es un `calcularEstructura` con un supuesto
+  movido (`aplicarChoque`, P-033), encima del escenario elegido (Base, Pesimista u Optimista).
+  - Variables: EBITDA (± % de los años de la financiación; el año 0, último cierre, no cambia),
+    Euríbor (± pb, antes del suelo), capex (± %), margen de la rejilla (± pb en todas las filas),
+    plazo del primer tramo amortizable (± años), coste de fondos (± pb) y PD (± %).
+  - Resultados: DSCR mínimo e ICR mínimo (semáforo = el peor año), TIR del banco y RAROC del año
+    1 (semáforo frente al coste de capital).
+  - **Tornado:** −paso y +paso de cada variable, ordenado por la distancia entre el valor más alto
+    y el más bajo de {bajada, base, subida}. Pasos por defecto: EBITDA ±10 %, Euríbor ±100 pb,
+    capex ±20 %, margen ±25 pb, plazo ±1 año, coste de fondos ±25 pb, PD ±50 %; editables (0 =
+    fuera del tornado).
+  - **Tabla de dos variables:** por defecto EBITDA (−20 %…+10 %) × Euríbor (−100…+200 pb) con el
+    DSCR mínimo; variables, valores (hasta 12 por eje) y resultado editables; exportable a CSV.
+  - **Punto de ruptura:** bisección sobre el choque hasta que algún covenant activo incumple
+    (EBITDA a la baja hasta −99 %; Euríbor al alza hasta +20 p.p.; capex al alza hasta +1.000 %).
+    Da el último choque que todavía cumple y el covenant y año que fallan primero.
+- **Dónde se ve:** el punto de ruptura, en ④ Resultado; las tres herramientas, en pantalla grande
+  (sección «🎯 Análisis de sensibilidad»). Se recalcula con 150 ms de retardo para no frenar los
+  deslizadores. Los ajustes viven en `defaults.sensibilidad` y se guardan con el escenario.
+- **Verificación:** LibreOffice (`referencias.fods`): bloque con EBITDA −10 % y Euríbor +1 p.p.
+  (DSCR mínimo 1,035x, TIR y RAROC) y el punto de ruptura despejado del DSCR del año 1 = 1,20x
+  (EBITDA −3,5007 %, Euríbor +0,7896 p.p., capex +13,128 %). El motor coincide a 1e-5.
