@@ -243,3 +243,23 @@ test('sensibilidad: tornado ordenado por impacto y choques de cada variable', ()
   assert.throws(() => aplicarChoque(defaults, 'otra', 0.1), /desconocida/);
   assert.throws(() => medirMetrica(calcularEstructura(defaults), 'otra'), /desconocida/);
 });
+
+test('operación «Análisis de sensibilidad» con los campos por defecto: punto de ruptura de LibreOffice', async () => {
+  const { default: op } = await import('../operaciones/sensibilidad-financiacion.js');
+  const { leerCampos } = await import('../../web/js/lib/campos.js');
+  const { valores, errores } = leerCampos(op.campos, {});
+  assert.deepEqual(errores, {});
+  const r = op.calcular(valores);
+  const v = (id) => r.resultados.find((x) => x.id === id).valor;
+  cerca(v('ruptura_ebitda'), ref('ruptura_ebitda'), 1e-5);
+  cerca(v('ruptura_euribor'), ref('ruptura_euribor'), 1e-5);
+  cerca(v('ruptura_capex'), ref('ruptura_capex'), 1e-5);
+  cerca(v('base'), ref('estr_dscr1'));
+  // Tabla EBITDA × Euríbor: fila −10 % (3.ª), columna +100 pb (3.ª) = referencia de LibreOffice.
+  cerca(r.tabla.filas[2].c2, ref('estrS_dscrmin'));
+  assert.equal(r.tabla.filas[2].fila, '−10 %'); assert.equal(r.tabla.columnas[3].etiqueta, '+100 pb');
+  // Valores en la unidad de cada variable: 10 (%) → 0,10; 100 (pb) → 0,01.
+  const cfgTexto = { valoresFilas: '-10', filasTabla: 'ebitda', valoresColumnas: '100', columnasTabla: 'euribor' };
+  const l = leerCampos(op.campos, cfgTexto);
+  cerca(op.calcular(l.valores).tabla.filas[0].c0, ref('estrS_dscrmin'));
+});

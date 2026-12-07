@@ -28,6 +28,7 @@ export const OPERACIONES = [
   'tipo-real',
   'coberturas-tramos',
   'estructurador-financiacion',
+  'sensibilidad-financiacion',
 ];
 
 /**

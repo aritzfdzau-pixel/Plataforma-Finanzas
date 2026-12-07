@@ -154,6 +154,7 @@ punto de ruptura, despejado del DSCR del año 1 = 1,20x).
 
 ## Operaciones relacionadas
 - [Estructurador de financiación: tramos, coberturas y rentabilidad](#op=estructurador-financiacion)
+- [Análisis de sensibilidad de una financiación](#op=sensibilidad-financiacion) (solo la sensibilidad, como operación propia)
 - [Préstamo: cuadro de amortización](#op=prestamo-amortizacion)
 - [Análisis de estados financieros](#op=analisis-estados-financieros)
 - [Escenario de Euríbor](#op=escenario-euribor)
