@@ -937,7 +937,7 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
       try {
         if (f.size > MAX_BYTES_EXTRACTO) throw new Error('El archivo supera 5 MB.');
         const bytes = new Uint8Array(await f.arrayBuffer());
-        const avisos = []; let resumen;
+        const avisos = []; let resumen; let listaCambios = [];
         if (/\.json$/i.test(f.name) || bytes[0] === 0x7b) {
           let datos;
           try { datos = JSON.parse(new TextDecoder('utf-8').decode(bytes)); } catch { throw new Error('El JSON no se puede leer: ¿es una exportación del estructurador?'); }
@@ -951,14 +951,25 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
             if (errores[id]) avisos.push(`⚠️ ${op.campos.find((c) => c.id === id).etiqueta}: ${errores[id]}. Se mantiene el valor actual.`);
           }
           if (!validos.length) throw new Error('Ningún campo del archivo tiene un valor válido.');
+          const antes = op.textosDe(cfg);
           cfg = op.aplicarCampos(cfg, valores, validos);
-          resumen = `${validos.length} de ${op.campos.length} campos leídos de «${f.name}»; el resto se mantiene como estaba.`;
+          const despues = op.textosDe(cfg);
+          const cambiados = validos.filter((id) => String(antes[id] ?? '').trim() !== String(despues[id] ?? '').trim());
+          const campo = (id) => op.campos.find((c) => c.id === id);
+          const corto = (id, t) => (['serie', 'lineas'].includes(campo(id).tipo) ? String(t).split(/\r?\n|;\s*/).filter(Boolean).join(' · ') : t);
+          resumen = cambiados.length
+            ? `${cambiados.length} ${cambiados.length === 1 ? 'dato cambiado' : 'datos cambiados'} desde «${f.name}» (${validos.length} campos leídos; lo que no trae el archivo se mantiene):`
+            : `«${f.name}» se ha leído (${validos.length} campos), pero trae los mismos valores que ya había: no ha cambiado nada.`;
+          if (!cambiados.length) avisos.push('⚠️ Si lo has editado en Excel, guárdalo (Ctrl+S) antes de subirlo y sube ese mismo archivo.');
+          listaCambios = cambiados.map((id) => `${campo(id).etiqueta}: ${corto(id, antes[id])} → ${corto(id, despues[id])}`);
           // La lista de campos que no vienen es larga aquí; el resumen ya dice que se mantienen.
           avisos.push(...d.avisos.filter((a) => !/en el archivo: se mantiene su valor actual/.test(a)));
         }
         mensajePropuesta = '';
         repintar();
-        mensaje.append(h('p', {}, `✓ ${resumen}`), avisos.length ? h('ul', { class: 'avisos' }, avisos.map((a) => h('li', {}, a))) : '');
+        mensaje.append(h('p', {}, `${listaCambios.length || /^Config/.test(resumen) ? '✓' : 'ℹ️'} ${resumen}`),
+          ...[listaCambios.length ? h('ul', { class: 'importar__cambios' }, listaCambios.map((a) => h('li', {}, a))) : null,
+            avisos.length ? h('ul', { class: 'avisos' }, avisos.map((a) => h('li', {}, a))) : null].filter(Boolean));
       } catch (e) {
         mensaje.append(h('p', { class: 'error' }, e.message));
       }

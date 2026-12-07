@@ -12,7 +12,8 @@ const operativa = readFileSync(new URL('../web/js/ui/operativa.js', import.meta.
 test('estructurador: la operación declara su interfaz y Operativa la carga', () => {
   assert.equal(op.interfaz, 'estructurador');
   assert.match(operativa, /op\.interfaz === 'estructurador'/);
-  assert.match(operativa, /import\('\.\/estructurador\.js'\)/);
+  // Con la versión publicada para no servir una copia vieja de la caché (D-046, D-060).
+  assert.match(operativa, /import\(`\.\/estructurador\.js\$\{sufijoVersion\(version\)\}`\)/);
   assert.match(ui, /export function pintarEstructurador\(/);
 });
 

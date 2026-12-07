@@ -1,6 +1,6 @@
 // Zona de Operativa: listado por categoría y formulario genérico de cada operación.
 import { h, vaciar, chipCategoria } from './dom.js';
-import { cargarOperacion } from '../../../operativa/operaciones/indice.js';
+import { cargarOperacion, sufijoVersion } from '../../../operativa/operaciones/indice.js';
 import { AVISO_ESTUDIO } from '../../../operativa/operaciones/_comun.js';
 import { leerCampo, campoVisible } from '../lib/campos.js';
 import { formatear, leerNumero, esMilesConPunto, numero, sentidoVariacion } from '../lib/formato.js';
@@ -46,15 +46,17 @@ export function pintarListado(contenedor, operaciones, filtro = '') {
 export async function pintarOperacion(contenedor, id, params = {}, { prefijo = 'campo', importar = true } = {}) {
   vaciar(contenedor);
   let op;
+  const version = document.querySelector('meta[name="version"]')?.getAttribute('content');
   try {
-    op = await cargarOperacion(id, document.querySelector('meta[name="version"]')?.getAttribute('content'));
+    op = await cargarOperacion(id, version);
   } catch {
     contenedor.append(h('p', { class: 'error' }, `Operación desconocida: ${id}`));
     return;
   }
   // Operaciones con interfaz propia (D-056): mismo contrato de cálculo, otra forma de introducir los datos.
   if (op.interfaz === 'estructurador' || op.interfaz === 'sensibilidad') {
-    const { pintarEstructurador } = await import('./estructurador.js');
+    // Con la versión publicada, como la operación (D-046): sin ella el navegador puede servir una copia vieja.
+    const { pintarEstructurador } = await import(`./estructurador.js${sufijoVersion(version)}`);
     pintarEstructurador(contenedor, op, { prefijo, seccionInforme, descargarTexto, modo: op.interfaz });
     return;
   }
