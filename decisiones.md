@@ -904,3 +904,24 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
 - **Verificación:** LibreOffice (`referencias.fods`): bloque con EBITDA −10 % y Euríbor +1 p.p.
   (DSCR mínimo 1,035x, TIR y RAROC) y el punto de ruptura despejado del DSCR del año 1 = 1,20x
   (EBITDA −3,5007 %, Euríbor +0,7896 p.p., capex +13,128 %). El motor coincide a 1e-5.
+
+## D-058 · 2026-12-07 · Ajuste · Análisis de sensibilidad como operación propia
+- **Decisión (Aritz):** el análisis de sensibilidad del estructurador (D-057) tiene también su
+  propio apartado en Operativa → Empresas, donde se introducen los datos y solo se hace el
+  análisis: «Análisis de sensibilidad de una financiación: tornado, tabla y punto de ruptura»
+  (`sensibilidad-financiacion`, ficha ES/EN `conocimiento/empresas/sensibilidad-financiaciones(.en).md`).
+- **Se mantiene en el estructurador**, porque allí se ve junto al calendario y las gráficas. Los
+  dos se enlazan: «🎯 Abrir solo el análisis de sensibilidad con estos datos» y «📐 Abrir en el
+  estructurador completo» pasan la configuración por `sessionStorage` (misma pestaña, con
+  try/catch; si no se puede, se abre con el ejemplo).
+- **Interfaz:** `interfaz: 'sensibilidad'` reutiliza `web/js/ui/estructurador.js` en modo «solo
+  sensibilidad»: sin pasos ni KPIs; los datos de la financiación en tres bloques plegables
+  (Empresa, Tramos y covenants, Precio y banco), el escenario y la alerta del caso base arriba, y
+  el análisis (punto de ruptura, tornado, tabla) siempre a la vista, con informe (D-055).
+- **Cálculo:** el mismo motor (P-033, D-057); no hay fórmulas nuevas. La operación tiene los
+  campos de datos del estructurador más los de la sensibilidad (resultado del tornado, pasos de
+  cada variable, variables y valores de la tabla en la unidad de cada variable: %, pb o años),
+  para la plantilla (D-050), el informe y los tests comunes. Test: los campos por defecto dan el
+  punto de ruptura y la celda EBITDA −10 % × Euríbor +100 pb de LibreOffice.
+- **Corrección:** la sección de sensibilidad pintaba «null» bajo el informe (append de un
+  elemento vacío); ahora se filtran los vacíos.

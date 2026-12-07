@@ -353,6 +353,58 @@
       "ultima_revision": "2026-11-27"
     },
     {
+      "ruta": "conocimiento/empresas/sensibilidad-financiaciones.en.md",
+      "titulo": "Loan sensitivity analysis: tornado, two-way table and break-even",
+      "idioma": "en",
+      "traduccion": "sensibilidad-financiaciones.md",
+      "categoria": "empresas",
+      "etiquetas": [
+        "sensitivity",
+        "tornado",
+        "break-even",
+        "two-way-table",
+        "scenarios",
+        "dscr",
+        "icr",
+        "covenants",
+        "raroc",
+        "irr",
+        "corporate-finance"
+      ],
+      "operaciones": [],
+      "patrones": [
+        "P-033"
+      ],
+      "ultima_revision": "2026-12-07"
+    },
+    {
+      "ruta": "conocimiento/empresas/sensibilidad-financiaciones.md",
+      "titulo": "Análisis de sensibilidad de una financiación: tornado, tabla y punto de ruptura",
+      "idioma": "es",
+      "traduccion": "sensibilidad-financiaciones.en.md",
+      "categoria": "empresas",
+      "etiquetas": [
+        "sensibilidad",
+        "tornado",
+        "punto-de-ruptura",
+        "tabla-de-dos-variables",
+        "escenarios",
+        "dscr",
+        "icr",
+        "covenants",
+        "raroc",
+        "tir",
+        "financiacion-corporativa"
+      ],
+      "operaciones": [
+        "sensibilidad-financiacion"
+      ],
+      "patrones": [
+        "P-033"
+      ],
+      "ultima_revision": "2026-12-07"
+    },
+    {
       "ruta": "conocimiento/empresas/tin-tae.md",
       "titulo": "TIN y TAE",
       "idioma": "es",
@@ -955,6 +1007,27 @@
         "rentabilidad",
         "solvencia",
         "riesgo-de-credito"
+      ]
+    },
+    {
+      "id": "sensibilidad-financiacion",
+      "titulo": "Análisis de sensibilidad de una financiación: tornado, tabla y punto de ruptura",
+      "tituloIngles": "Loan sensitivity analysis: tornado, two-way table and break-even",
+      "resumen": "Introduce los datos de una financiación y obtén solo su sensibilidad: cuánto puede caer el EBITDA o subir el Euríbor o el capex antes de incumplir, qué variable mueve más el DSCR, la TIR o el RAROC, y una tabla de dos variables con semáforos.",
+      "categoria": "empresas",
+      "ficha": "conocimiento/empresas/sensibilidad-financiaciones.md",
+      "etiquetas": [
+        "sensibilidad",
+        "tornado",
+        "punto-de-ruptura",
+        "tabla-de-dos-variables",
+        "escenarios",
+        "dscr",
+        "icr",
+        "covenants",
+        "raroc",
+        "tir",
+        "financiacion-corporativa"
       ]
     },
     {

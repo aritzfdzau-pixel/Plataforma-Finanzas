@@ -9,6 +9,7 @@ import { tablaACsv } from '../lib/csv.js';
 import { fechaEs } from '../lib/divisas.js';
 import { AVISO_ESTUDIO } from '../../../operativa/operaciones/_comun.js';
 import { textosDesdeConfig, resultadoOperacion } from '../../../operativa/operaciones/estructurador-financiacion.js';
+import { textosSensibilidadDesdeConfig, resultadoSensibilidad } from '../../../operativa/operaciones/sensibilidad-financiacion.js';
 import {
   defaults, clonar, normalizarConfig, valoresSerie, copiarATodos, crecerSerie, desplazarSerie,
   PRESETS_EURIBOR, presetEuribor, leerCurva, REJILLA_DSCR, PLAZO_MAXIMO, aniosFinanciacion,
@@ -18,6 +19,10 @@ import {
 import { cargarHistoricos } from './historicos.js';
 
 const CLAVE_GUARDADOS = 'estructurador:escenarios';
+// Pasar la configuración entre el estructurador y el análisis de sensibilidad (misma pestaña).
+const CLAVE_TRANSFERIR = 'estructurador:transferir';
+const OP_ESTRUCTURADOR = 'estructurador-financiacion';
+const OP_SENSIBILIDAD = 'sensibilidad-financiacion';
 const MAX_BYTES_JSON = 200 * 1024;
 const PASOS = ['Empresa', 'Tramos', 'Precio y coberturas', 'Resultado'];
 const SEMAFORO = { ok: '🟢', justo: '🟡', incumple: '🔴' };
@@ -78,9 +83,14 @@ function escribirGuardados(o) {
  * @param {object} op  definición de la operación (estructurador-financiacion)
  * @param {object} ayudas  { prefijo, seccionInforme, descargarTexto } de operativa.js
  */
-export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccionInforme, descargarTexto }) {
+export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccionInforme, descargarTexto, modo = 'estructurador' }) {
+  // modo 'sensibilidad' (D-058): solo los datos de la financiación y el análisis de sensibilidad.
+  const soloSens = modo === 'sensibilidad';
   const pre = `${prefijo}-estr`;
   let cfg = clonar(defaults);
+  const recibida = (() => { try { const t = sessionStorage.getItem(CLAVE_TRANSFERIR); sessionStorage.removeItem(CLAVE_TRANSFERIR); return t ? normalizarConfig(JSON.parse(t)) : null; } catch { return null; } })();
+  if (recibida) cfg = recibida; // sin almacenamiento o JSON dañado: se queda el ejemplo
+  const abiertos = [true, false, false]; // bloques de datos desplegados en el modo sensibilidad
   let paso = 0;
   let res = null;
   let mensajePropuesta = '';
@@ -516,6 +526,7 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
   function pintarDetalle() {
     vaciar(zonaDetalle);
     if (res.error) return;
+    if (soloSens) { zonaDetalle.append(zonaSens); return; }
     const t = tablaCalendario(res);
     const celda = (a, clave, valor, d = 2) => h('td', {}, `${sem(a.semaforos[clave])}${veces(valor, d)}`);
     const tabla = h('div', { class: 'tabla-scroll' }, h('table', { class: 'tabla-num estr__calendario' },
@@ -610,7 +621,7 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
       sc.tabla[claveValores(eje)] = valoresPorDefecto(valor);
       pintarSensibilidad();
     };
-    vaciar(zonaSens).append(
+    vaciar(zonaSens).append(...[
       h('h4', {}, '🎯 Análisis de sensibilidad'),
       h('p', { class: 'campo__ayuda' }, 'Cada punto recalcula toda la estructura con un supuesto movido (sobre el escenario elegido). El EBITDA se mueve en los años de la financiación; el del año 0 (último cierre) no cambia.'),
       h('h5', {}, 'Punto de ruptura'), listaRupturas(),
@@ -624,7 +635,17 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
         campoValores('sensibilidad.tabla.valoresFilas', sc.tabla.filas, 'Valores de las filas'),
         seleccion('sensibilidad.tabla.columnas', 'Columnas', opcionesVar, { alCambiar: cambiarEje('columnas') }),
         campoValores('sensibilidad.tabla.valoresColumnas', sc.tabla.columnas, 'Valores de las columnas')),
-      tabla.error ? h('p', { class: 'error' }, tabla.error) : tablaDosVariables(tabla));
+      tabla.error ? h('p', { class: 'error' }, tabla.error) : tablaDosVariables(tabla),
+      soloSens && seccionInforme ? seccionInforme({ op, textos: textosSensibilidadDesdeConfig(cfg), prefijo: pre }, resultadoSensibilidad(cfg)) : null,
+      soloSens ? null : h('p', { class: 'estr__acciones' }, botonTransferir(OP_SENSIBILIDAD, '🎯 Abrir solo el análisis de sensibilidad con estos datos →')),
+    ].filter(Boolean)); // append() pintaría «null» como texto
+  }
+  /** Abre la otra operación con la configuración actual (sessionStorage; si no se puede, con el ejemplo). */
+  function botonTransferir(destino, texto) {
+    return h('button', { type: 'button', class: 'button', onclick: () => {
+      try { sessionStorage.setItem(CLAVE_TRANSFERIR, JSON.stringify(cfg)); } catch { /* sin almacenamiento */ }
+      location.hash = `#op=${destino}`;
+    } }, texto);
   }
   function valoresPorDefecto(id) {
     const d = defaults.sensibilidad.tabla;
@@ -782,10 +803,11 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
   const PINTA_PASO = [paso1, paso2, paso3, paso4];
   const VIVO_PASO = [vivoPaso1, vivoPaso2, vivoPaso3, vivoPaso4];
   function pintarSalidas() {
-    pintarAlerta(); pintarKpis(); pintarDetalle(); programarSensibilidad();
+    pintarAlerta(); if (!soloSens) pintarKpis(); pintarDetalle(); programarSensibilidad();
     if (vivo) { vaciar(vivo); if (!res.error) vivo.append(...VIVO_PASO[paso]()); }
   }
   function pintarTodo() {
+    if (soloSens) { pintarTodoSens(); return; }
     pintarProgreso(); pintarEscenarios(); pintarGuardar();
     vaciar(zonaPaso).append(
       h('h4', { class: 'estr__paso-titulo' }, `${'①②③④'[paso]} ${PASOS[paso]}`),
@@ -793,6 +815,21 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
       h('p', { class: 'estr__nav' },
         paso > 0 ? h('button', { type: 'button', class: 'button', onclick: () => { paso--; pintarTodo(); } }, `← ${PASOS[paso - 1]}`) : h('span'),
         paso < PASOS.length - 1 ? h('button', { type: 'button', class: 'button button--acento', onclick: () => { paso++; pintarTodo(); } }, `${PASOS[paso + 1]} →`) : null));
+    pintarSalidas();
+  }
+
+  function pintarTodoSens() {
+    pintarEscenarios(); pintarGuardar();
+    const bloque = (k, titulo, contenido) => {
+      const d = h('details', { class: 'estr__bloque', open: abiertos[k] }, h('summary', {}, titulo), h('div', { class: 'estr__paso' }, ...contenido.filter(Boolean)));
+      d.addEventListener('toggle', () => { abiertos[k] = d.open; });
+      return d;
+    };
+    vaciar(zonaPaso).append(
+      h('h4', { class: 'estr__paso-titulo' }, 'Datos de la financiación'),
+      h('p', { class: 'campo__ayuda' }, 'Mismo modelo que el estructurador. Cambia los datos y el análisis se recalcula solo.'),
+      bloque(0, '① Empresa', paso1()), bloque(1, '② Tramos y covenants', paso2()), bloque(2, '③ Precio, coberturas y banco', paso3()));
+    vivo = null; // en este modo no hay salidas por paso
     pintarSalidas();
   }
 
@@ -887,10 +924,12 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
       h('p', { class: 'op__resumen' }, op.resumen),
       h('p', { class: 'op__acciones' },
         h('a', { href: `#ficha=${encodeURIComponent(op.ficha)}` }, '📘 Ver teoría'), ' · ',
-        h('button', { type: 'button', class: 'button button--mini', onclick: () => { cfg = clonar(defaults); mensajePropuesta = ''; paso = 0; repintar(); } }, '↺ Restablecer ejemplo'))),
+        h('button', { type: 'button', class: 'button button--mini', onclick: () => { cfg = clonar(defaults); mensajePropuesta = ''; paso = 0; repintar(); } }, '↺ Restablecer ejemplo'),
+        soloSens ? ' · ' : null, soloSens ? botonTransferir(OP_ESTRUCTURADOR, '📐 Abrir en el estructurador completo') : null)),
     h('p', { class: 'aviso' }, AVISO_ESTUDIO),
     raiz);
-  raiz.append(zonaProgreso, zonaEscenario, zonaAlerta, zonaKpis,
+  if (soloSens) raiz.classList.add('estr--sens');
+  raiz.append(...(soloSens ? [zonaEscenario, zonaAlerta] : [zonaProgreso, zonaEscenario, zonaAlerta, zonaKpis]),
     h('div', { class: 'estr__cuerpo' }, zonaPaso, zonaDetalle), zonaGuardar);
   repintar();
 
@@ -903,6 +942,6 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
       const ult = se?.puntos?.at(-1);
       if (ult && Number.isFinite(ult[1])) datos[plazo] = { fecha: ult[0], valor: ult[1] / 100 };
     }
-    if (Object.keys(datos).length) { euriborDatos = datos; if (paso === 2) pintarTodo(); }
+    if (Object.keys(datos).length) { euriborDatos = datos; if (paso === 2 || soloSens) pintarTodo(); }
   }).catch(() => {});
 }
