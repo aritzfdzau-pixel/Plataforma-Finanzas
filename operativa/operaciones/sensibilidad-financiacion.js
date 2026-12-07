@@ -7,7 +7,7 @@ import {
   defaults, normalizarConfig, VARIABLES_SENSIBILIDAD, METRICAS_SENSIBILIDAD, RUPTURAS,
   sensibilidadTornado, tablaSensibilidad, puntoRuptura, calcularEstructura,
 } from '../lib/estructuracion.js';
-import estructurador, { configDesdeCampos, textosDesdeConfig } from './estructurador-financiacion.js';
+import estructurador, { configDesdeCampos, textosDesdeConfig, aplicarCamposAConfig } from './estructurador-financiacion.js';
 import { numero } from '../../web/js/lib/formato.js';
 
 const es = (v, d = 2) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: d, useGrouping: false }).format(v);
@@ -51,6 +51,23 @@ export function configSensibilidadDesdeCampos(v) {
       valoresColumnas: v.valoresColumnas.map((x) => x / ESCALA[unidadDe(v.columnasTabla)]),
     },
   };
+  return c;
+}
+
+/** Aplica a la configuración solo los campos indicados (datos de la financiación y de la sensibilidad). */
+export function aplicarCamposSensibilidadAConfig(entrada, v, ids) {
+  const c = aplicarCamposAConfig(entrada, v, ids);
+  const hay = new Set(ids);
+  const s = c.sensibilidad;
+  if (hay.has('metrica')) s.metrica = v.metrica;
+  for (const x of VARIABLES_SENSIBILIDAD) if (hay.has(`paso_${x.id}`)) s.pasos[x.id] = Math.abs(Number(v[`paso_${x.id}`])) / ESCALA[x.unidad];
+  if (hay.has('metricaTabla')) s.tabla.metrica = v.metricaTabla;
+  if (hay.has('filasTabla')) s.tabla.filas = v.filasTabla;
+  if (hay.has('columnasTabla')) s.tabla.columnas = v.columnasTabla;
+  // Los valores se leen en la unidad de la variable del eje (la importada o la actual).
+  if (hay.has('valoresFilas')) s.tabla.valoresFilas = v.valoresFilas.map((x) => x / ESCALA[unidadDe(s.tabla.filas)]);
+  if (hay.has('valoresColumnas')) s.tabla.valoresColumnas = v.valoresColumnas.map((x) => x / ESCALA[unidadDe(s.tabla.columnas)]);
+  if (s.tabla.filas === s.tabla.columnas) throw new Error('La tabla necesita dos variables distintas en filas y columnas.');
   return c;
 }
 
@@ -128,6 +145,8 @@ export default {
   ficha: 'conocimiento/empresas/sensibilidad-financiaciones.md',
   resumen: 'Introduce los datos de una financiación y obtén solo su sensibilidad: cuánto puede caer el EBITDA o subir el Euríbor o el capex antes de incumplir, qué variable mueve más el DSCR, la TIR o el RAROC, y una tabla de dos variables con semáforos.',
   interfaz: 'sensibilidad',
+  textosDe: (cfg) => textosSensibilidadDesdeConfig(cfg),
+  aplicarCampos: (cfg, v, ids) => aplicarCamposSensibilidadAConfig(cfg, v, ids),
   campos: [...estructurador.campos, ...CAMPOS_SENSIBILIDAD],
   calcular(v) {
     return resultadoSensibilidad(configSensibilidadDesdeCampos(v));

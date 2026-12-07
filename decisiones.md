@@ -925,3 +925,19 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   punto de ruptura y la celda EBITDA −10 % × Euríbor +100 pb de LibreOffice.
 - **Corrección:** la sección de sensibilidad pintaba «null» bajo el informe (append de un
   elemento vacío); ahora se filtran los vacíos.
+
+## D-059 · 2026-12-07 · Ajuste · Importar datos desde un archivo en el estructurador y en la sensibilidad
+
+- **Qué:** las dos interfaces propias (D-056, D-058) tienen arriba un bloque plegable «📥 Importar
+  datos desde un archivo (Excel, CSV o JSON)», con «Descargar plantilla con los datos actuales
+  (CSV)» y «Exportar todo (JSON)».
+- **Excel/CSV:** se lee con el importador genérico (D-050): la plantilla «Campo;Descripción;Valor»
+  o una hoja propia con el nombre de cada campo. **Solo se aplican los campos que trae el
+  archivo** sobre la configuración actual (`op.aplicarCampos(cfg, valores, ids)`). Así no se
+  pierden tramos extra, series año a año ni el IRS, que los campos del adaptador no recogen. Un
+  campo con un valor no válido se avisa y conserva el valor actual. En la sensibilidad, los pasos
+  y los valores de la tabla se leen en la unidad de cada variable (%, pb, años).
+- **JSON:** la exportación del estructurador trae la configuración completa y la sustituye entera.
+- **Privacidad:** el archivo se lee en el navegador (máx. 5 MB) y no se envía ni se guarda.
+- **Tests:** la plantilla con los datos actuales devuelve los mismos KPIs; importar `importeA` y el
+  DSCR conserva un tramo C y un capex año a año; en la sensibilidad, los pb y los % se convierten.
