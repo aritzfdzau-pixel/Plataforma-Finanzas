@@ -203,14 +203,17 @@
         "swap",
         "raroc",
         "irr",
-        "debt-capacity"
+        "debt-capacity",
+        "sensitivity",
+        "tornado",
+        "break-even"
       ],
       "operaciones": [],
       "patrones": [
         "P-004",
         "P-033"
       ],
-      "ultima_revision": "2026-12-04"
+      "ultima_revision": "2026-12-07"
     },
     {
       "ruta": "conocimiento/empresas/estructuracion-financiaciones.md",
@@ -233,7 +236,10 @@
         "swap",
         "raroc",
         "tir",
-        "deuda-maxima"
+        "deuda-maxima",
+        "sensibilidad",
+        "tornado",
+        "punto-de-ruptura"
       ],
       "operaciones": [
         "estructurador-financiacion"
@@ -242,7 +248,7 @@
         "P-004",
         "P-033"
       ],
-      "ultima_revision": "2026-12-04"
+      "ultima_revision": "2026-12-07"
     },
     {
       "ruta": "conocimiento/empresas/factoring.md",
@@ -875,7 +881,10 @@
         "swap",
         "raroc",
         "tir",
-        "deuda-maxima"
+        "deuda-maxima",
+        "sensibilidad",
+        "tornado",
+        "punto-de-ruptura"
       ]
     },
     {

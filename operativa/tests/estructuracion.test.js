@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import {
   defaults, clonar, calcularEstructura, proponerEstructura, normalizarConfig, valoresSerie, copiarATodos, crecerSerie,
   desplazarSerie, presetEuribor, leerCurva, margenRejilla, semaforoCovenant, fraccionesPeriodo, validarConfig, tablaCalendario,
+  aplicarChoque, medirMetrica, sensibilidadTornado, tablaSensibilidad, puntoRuptura, RUPTURAS, VARIABLES_SENSIBILIDAD,
 } from '../lib/estructuracion.js';
 
 const REF = JSON.parse(readFileSync(new URL('./referencias/referencias.json', import.meta.url), 'utf8')).valores;
@@ -168,4 +169,77 @@ test('tabla del calendario para CSV: una fila por año y columnas por tramo', ()
   const t = tablaCalendario(calcularEstructura(defaults));
   assert.equal(t.filas.length, 7);
   assert.ok(t.columnas.some((c) => c.id === 'deuda_A') && t.columnas.some((c) => c.id === 'deuda_B'));
+});
+
+// ---------------------------------------------------------------------------------------------
+// Análisis de sensibilidad (D-057)
+// ---------------------------------------------------------------------------------------------
+test('sensibilidad: EBITDA −10 % y Euríbor +1 p.p. coincide con LibreOffice', () => {
+  const r = calcularEstructura(aplicarChoque(aplicarChoque(defaults, 'ebitda', -0.1), 'euribor', 0.01));
+  cerca(medirMetrica(r, 'dscrMin').valor, ref('estrS_dscrmin'));
+  cerca(r.kpis.tirBanco, ref('estrS_tir'), 1e-8);
+  cerca(r.kpis.raroc1, ref('estrS_raroc1'));
+  // El año 0 (último cierre) no se mueve: el margen del año 1 sigue saliendo de 33 / 10 = 3,30x.
+  assert.equal(r.anios[0].ratio, 3.3);
+  // La misma celda en la tabla de dos variables.
+  const t = tablaSensibilidad(defaults, { metrica: 'dscrMin', filas: 'ebitda', valoresFilas: [-0.1, 0], columnas: 'euribor', valoresColumnas: [0, 0.01] });
+  cerca(t.celdas[0][1].valor, ref('estrS_dscrmin'));
+  cerca(t.celdas[1][0].valor, ref('estr_dscr1')); // sin choques = caso base
+  assert.equal(t.celdas[0][1].semaforo, 'incumple');
+  assert.throws(() => tablaSensibilidad(defaults, { filas: 'ebitda', columnas: 'ebitda', valoresFilas: [0], valoresColumnas: [0] }), /distintas/);
+});
+
+test('sensibilidad: punto de ruptura (EBITDA, Euríbor, capex) coincide con el despeje en LibreOffice', () => {
+  const tol = 1e-5;
+  const e = puntoRuptura(defaults, 'ebitda');
+  assert.equal(e.estado, 'ruptura'); cerca(-e.choque, ref('ruptura_ebitda'), tol);
+  assert.equal(e.alerta.covenant, 'dscr'); assert.equal(e.alerta.anio, 1);
+  assert.match(e.texto, /^El EBITDA puede caer un 3,5 % antes de incumplir: a partir de ahí falla el DSCR del año 1 \(mínimo 1,20x\)\.$/);
+  const u = puntoRuptura(defaults, 'euribor');
+  cerca(u.choque, ref('ruptura_euribor'), tol); assert.match(u.texto, /0,79 p\.p\. \(79 pb\)/);
+  const c = puntoRuptura(defaults, 'capex');
+  cerca(c.choque, ref('ruptura_capex'), tol);
+  // Justo en el punto de ruptura cumple; un poco más allá, incumple.
+  for (const p of [e, u, c]) {
+    assert.equal(calcularEstructura(aplicarChoque(defaults, p.id, p.choque)).alertas.length, 0);
+    const mas = p.choque + Math.sign(p.choque) * 1e-4;
+    assert.ok(calcularEstructura(aplicarChoque(defaults, p.id, mas)).alertas.length > 0);
+  }
+  assert.deepEqual(RUPTURAS.map((r) => r.id), ['ebitda', 'euribor', 'capex']);
+});
+
+test('sensibilidad: ruptura ya incumplida, sin ruptura y sin covenants', () => {
+  assert.equal(puntoRuptura(con((c) => { c.tramos[0].plazo = 6; }), 'ebitda').estado, 'yaIncumple');
+  const sin = con((c) => { for (const k of ['dfnEbitda', 'dscr', 'icr']) c.covenants[k].activo = false; });
+  assert.equal(puntoRuptura(sin, 'euribor').estado, 'sinCovenants');
+  const holgado = con((c) => { c.covenants.dfnEbitda.activo = false; c.covenants.icr.activo = false; c.covenants.dscr.valor = 0.01; });
+  const r = puntoRuptura(holgado, 'euribor');
+  assert.equal(r.estado, 'sinRuptura'); assert.match(r.texto, /20 p\.p\./);
+  assert.throws(() => puntoRuptura(defaults, 'pd'), /Sin punto de ruptura/);
+});
+
+test('sensibilidad: tornado ordenado por impacto y choques de cada variable', () => {
+  const t = sensibilidadTornado(defaults, defaults.sensibilidad);
+  cerca(t.base.valor, ref('estr_dscr1'));
+  assert.equal(t.filas.length, VARIABLES_SENSIBILIDAD.length);
+  for (let k = 1; k < t.filas.length; k++) assert.ok(t.filas[k - 1].rango >= t.filas[k].rango);
+  assert.equal(t.filas[0].id, 'ebitda');
+  // Plazo de A −1 año = el caso de A a 6 años (DSCR año 1 de LibreOffice).
+  cerca(t.filas.find((f) => f.id === 'plazoA').abajo.valor, ref('estr6_dscr1'));
+  // El coste de fondos y la PD no mueven el DSCR (son del banco), pero sí el RAROC.
+  assert.equal(t.filas.find((f) => f.id === 'pd').rango, 0);
+  const tr = sensibilidadTornado(defaults, { metrica: 'raroc1', pasos: { costeFondos: 0.0025, pd: 0.5 } });
+  assert.equal(tr.filas.length, 2);
+  // RAROC: un coste de fondos 25 pb mayor quita 0,25 % × 75 % / 10 % = 1,875 p.p.
+  cerca(tr.filas.find((f) => f.id === 'costeFondos').arriba.valor, ref('estr_raroc1') - 0.0025 * 0.75 / 0.1);
+  // Choques: no cambian la configuración de entrada y se acumulan.
+  const cfg = clonar(defaults);
+  const c2 = aplicarChoque(aplicarChoque(cfg, 'ebitda', -0.1), 'ebitda', -0.1);
+  cerca(c2.choques.ebitda, 0.9 * 0.9 - 1);
+  assert.deepEqual(cfg, clonar(defaults));
+  assert.equal(aplicarChoque(defaults, 'margen', 0.0025).precio.rejilla.filas[0].margen, 0.0225);
+  assert.equal(aplicarChoque(defaults, 'plazoA', -10).tramos[0].plazo, 1);
+  cerca(valoresSerie(aplicarChoque(defaults, 'capex', 0.2).empresa.capex, 1)[0], 2.4);
+  assert.throws(() => aplicarChoque(defaults, 'otra', 0.1), /desconocida/);
+  assert.throws(() => medirMetrica(calcularEstructura(defaults), 'otra'), /desconocida/);
 });

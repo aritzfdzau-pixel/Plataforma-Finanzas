@@ -3,11 +3,11 @@ titulo: "Estructuración de financiaciones: tramos, coberturas y rentabilidad"
 idioma: es
 traduccion: "estructuracion-financiaciones.en.md"
 categoria: empresas
-etiquetas: [estructuracion, financiacion-corporativa, tramos, bullet, covenants, dscr, icr, dfn-ebitda, cfads, margin-ratchet, irs, swap, raroc, tir, deuda-maxima]
+etiquetas: [estructuracion, financiacion-corporativa, tramos, bullet, covenants, dscr, icr, dfn-ebitda, cfads, margin-ratchet, irs, swap, raroc, tir, deuda-maxima, sensibilidad, tornado, punto-de-ruptura]
 operaciones: [estructurador-financiacion]
 patrones: [P-004, P-033]
 fecha_creacion: 2026-12-04
-ultima_revision: 2026-12-04
+ultima_revision: 2026-12-07
 fuentes: ["Manuales generales de financiación corporativa y project finance (capacidad de deuda, DSCR, CFADS)", "Comité de Supervisión Bancaria de Basilea: marco de capital y pérdida esperada (PD × LGD × EAD)", "Documentación pública de la Loan Market Association sobre préstamos sindicados (estructura de tramos y covenants), sin copiar texto"]
 ---
 
@@ -53,6 +53,17 @@ Términos clave:
    saldo al inicio de cada periodo con Euríbor + margen (con suelo del índice si se pacta).
 4. **Resultado.** Calendario año a año, semáforos de los covenants (verde: holgura de más del
    10 % sobre el límite; amarillo: cumple justo; rojo: incumple), TIR y RAROC del banco.
+
+5. **Sensibilidad.** Se recalcula toda la estructura moviendo un supuesto cada vez:
+   - **Tornado:** cuánto cambia un resultado (DSCR mínimo, ICR mínimo, TIR o RAROC del año 1) al
+     bajar y subir cada variable un paso (EBITDA, Euríbor, capex, margen, plazo del tramo A,
+     coste de fondos y PD), ordenado de más a menos impacto.
+   - **Tabla de dos variables:** el resultado con su semáforo en cada combinación (por ejemplo,
+     EBITDA × Euríbor), para ver dónde empieza a incumplir.
+   - **Punto de ruptura:** cuánto puede caer el EBITDA, o subir el Euríbor o el capex, antes de
+     incumplir algún covenant (se busca por bisección).
+
+   El EBITDA se mueve en los años de la financiación; el del año 0 (último cierre) no cambia.
 
 Convenciones del estructurador: periodos anuales por defecto (también semestral o trimestral),
 base 30/360 por defecto (también Act/360 y Act/365 con días reales), tipos nominales anuales,
@@ -112,7 +123,14 @@ covenants; el más ajustado es el DSCR del año 1 (1,26x frente a 1,20x). El ban
 Si el tramo A se acorta a 6 años, el DSCR del año 1 baja a **1,14x** e incumple: la amortización
 es demasiado rápida para el CFADS de ese año.
 
-Verificado con LibreOffice Calc (calendario con sus fórmulas y `IRR` en `referencias.fods`).
+**Sensibilidad del ejemplo.** El EBITDA puede caer un **3,5 %**, el Euríbor subir **0,79 p.p.
+(79 pb)** o el capex subir un **13,1 %** antes de incumplir: en los tres casos falla primero el
+DSCR del año 1. En el tornado del DSCR mínimo, lo que más pesa es el EBITDA (±10 % → 1,09x /
+1,42x), luego el plazo del tramo A y el capex; el coste de fondos y la PD no lo mueven (son del
+banco). Con el EBITDA −10 % y el Euríbor +1 p.p., el DSCR mínimo baja a **1,04x**.
+
+Verificado con LibreOffice Calc (calendario con sus fórmulas y `IRR` en `referencias.fods`; el
+punto de ruptura, despejado del DSCR del año 1 = 1,20x).
 
 ## Ventajas e inconvenientes
 | Ventajas | Inconvenientes |
@@ -123,7 +141,10 @@ Verificado con LibreOffice Calc (calendario con sus fórmulas y `IRR` en `refere
 | El IRS fija el coste de la parte cubierta | El swap tiene coste si el Euríbor baja y riesgo de cancelación |
 
 ## Riesgos
-- Proyecciones de EBITDA optimistas: conviene mirar siempre el escenario pesimista.
+- Proyecciones de EBITDA optimistas: conviene mirar siempre el escenario pesimista y el punto de
+  ruptura.
+- La sensibilidad mueve un supuesto (o dos) cada vez: en la realidad suelen moverse varios a la
+  vez y no siempre en la misma dirección.
 - Riesgo de refinanciación del bullet si al vencimiento el DFN/EBITDA es alto o el mercado está
   cerrado.
 - Subida del Euríbor en la parte no cubierta por el swap.

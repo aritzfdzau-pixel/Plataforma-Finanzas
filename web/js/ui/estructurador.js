@@ -13,6 +13,7 @@ import {
   defaults, clonar, normalizarConfig, valoresSerie, copiarATodos, crecerSerie, desplazarSerie,
   PRESETS_EURIBOR, presetEuribor, leerCurva, REJILLA_DSCR, PLAZO_MAXIMO, aniosFinanciacion,
   calcularEstructura, proponerEstructura, tablaCalendario, minus,
+  VARIABLES_SENSIBILIDAD, METRICAS_SENSIBILIDAD, RUPTURAS, sensibilidadTornado, tablaSensibilidad, puntoRuptura,
 } from '../../../operativa/lib/estructuracion.js';
 import { cargarHistoricos } from './historicos.js';
 
@@ -86,6 +87,8 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
   let euriborDatos = null; // { etiquetaPlazo: { valor, fecha } } de Históricos
   let todoAqui = false;
   let comparar = ['__actual', ''];
+  const zonaSens = h('section', { class: 'estr__sens', 'aria-label': 'Análisis de sensibilidad', 'aria-live': 'polite' });
+  let temporizadorSens = null;
 
   const raiz = h('div', { class: 'estr' });
   const zonaAlerta = h('div', { class: 'estr__alerta-zona', 'aria-live': 'polite' });
@@ -464,8 +467,10 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
     return [
       h('h5', {}, 'Resumen en 3 frases'),
       h('ul', { class: 'estr__resumen' }, res.resumen.map((f) => h('li', {}, f))),
+      h('h5', {}, '🎯 Punto de ruptura (cuánto aguanta antes de incumplir)'),
+      listaRupturas(),
       h('p', { class: 'estr__acciones estr__solo-normal' },
-        h('button', { type: 'button', class: 'button button--acento', onclick: verTodo }, todoAqui ? 'Ocultar calendario y gráficas' : '📊 Ver calendario, semáforos y gráficas')),
+        h('button', { type: 'button', class: 'button button--acento', onclick: verTodo }, todoAqui ? 'Ocultar calendario y gráficas' : '📊 Ver calendario, gráficas y sensibilidad')),
     ];
   }
   function verTodo() {
@@ -535,8 +540,157 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
         figura('Deuda viva por tramo y nocional del swap', graficaDeuda()),
         figura('DSCR de cada año frente al covenant', graficaDscr()),
         figura('Escalones del margen', graficaMargen())),
+      zonaSens,
       seccionInforme ? seccionInforme({ op, textos: textosDesdeConfig(cfg), prefijo: pre }, resultadoOperacion(res)) : null);
   }
+  // ---------- Análisis de sensibilidad (D-057) ----------
+  const UNIDADES = {
+    rel: { escala: 100, texto: '%', etiqueta: (d) => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${numero(Math.abs(d) * 100, 0, 2)} %` },
+    pb: { escala: 10000, texto: 'pb', etiqueta: (d) => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${numero(Math.abs(d) * 10000, 0, 1)} pb` },
+    anios: { escala: 1, texto: 'años', etiqueta: (d) => `${d > 0 ? '+' : d < 0 ? '−' : '±'}${numero(Math.abs(d), 0)} ${Math.abs(d) === 1 ? 'año' : 'años'}` },
+  };
+  const variable = (id) => VARIABLES_SENSIBILIDAD.find((v) => v.id === id);
+  const fmtMetrica = (metrica, v) => (METRICAS_SENSIBILIDAD[metrica].formato === 'veces' ? veces(v) : pct(v));
+  const ICONO_RUPTURA = { ruptura: '⚠️', yaIncumple: '🔴', sinRuptura: '🟢', sinCovenants: 'ℹ️' };
+  function listaRupturas() {
+    if (res.error) return null;
+    const lista = RUPTURAS.map((r) => { try { return puntoRuptura(cfg, r.id); } catch (e) { return { estado: 'error', texto: e.message }; } });
+    if (lista.every((p) => p.estado === 'yaIncumple')) {
+      return h('ul', { class: 'estr__resumen estr__rupturas' }, h('li', {}, '🔴 La estructura ya incumple algún covenant en este escenario: no hay margen hasta la ruptura. Prueba «✨ Proponer estructura».'));
+    }
+    if (lista.every((p) => p.estado === 'sinCovenants')) return h('p', { class: 'campo__ayuda' }, 'ℹ️ No hay covenants activos: activa alguno en ② Tramos.');
+    return h('ul', { class: 'estr__resumen estr__rupturas' }, lista.map((p) => h('li', {}, `${ICONO_RUPTURA[p.estado] ?? ''} ${p.texto}`)));
+  }
+  const selectorMetrica = (ruta, etiqueta) => seleccion(ruta, etiqueta, Object.entries(METRICAS_SENSIBILIDAD).map(([k, m]) => [k, m.nombre]), { alCambiar: () => pintarSensibilidad() });
+  /** Campo de lista de valores («−20; −10; 0; 10») en la unidad de la variable; se aplica al salir del campo. */
+  function campoValores(rutaValores, idVariable, etiqueta) {
+    const u = UNIDADES[variable(idVariable).unidad];
+    const id = `${pre}-${rutaValores.replace(/\./g, '-')}`;
+    const inp = h('input', { id, type: 'text', class: 'estr__texto', value: leer(cfg, rutaValores).map((v) => es(v * u.escala, 2)).join('; ') });
+    const error = h('small', { class: 'campo__lectura campo__lectura--error', hidden: true }, 'Escribe números separados por «;» (p. ej. −10; 0; 10).');
+    inp.addEventListener('change', () => {
+      const v = inp.value.split(/;/).map((t) => t.trim()).filter(Boolean).map((t) => leerNumero(t.replace(/[%−]/g, (c) => (c === '−' ? '-' : '')).replace(/pb|años?/gi, '')));
+      error.hidden = v.length > 0 && v.length <= 12 && v.every(Number.isFinite);
+      if (!error.hidden) return;
+      escribir(cfg, rutaValores, v.map((x) => x / u.escala));
+      pintarSensibilidad();
+    });
+    return h('div', { class: 'campo' }, h('label', { for: id }, `${etiqueta} (${u.texto}; hasta 12 valores)`), inp, error);
+  }
+  function pintarSensibilidad() {
+    if (res.error) { vaciar(zonaSens); return; }
+    const sc = cfg.sensibilidad;
+    // Tornado
+    let tornado;
+    try { tornado = sensibilidadTornado(cfg, sc); } catch (e) { tornado = { error: e.message }; }
+    const pasos = h('details', { class: 'estr__ajustes' }, h('summary', {}, 'Pasos del tornado (cuánto se mueve cada variable)'),
+      h('div', { class: 'estr__pasos' }, VARIABLES_SENSIBILIDAD.map((v) => {
+        const u = UNIDADES[v.unidad];
+        const id = `${pre}-paso-${v.id}`;
+        const inp = h('input', { id, type: 'text', inputmode: 'decimal', class: 'estr__num estr__num--celda', value: es((sc.pasos[v.id] ?? 0) * u.escala, 2) });
+        inp.addEventListener('change', () => {
+          const x = leerNumero(inp.value.replace(/%/g, ''));
+          inp.classList.toggle('estr__num--error', !Number.isFinite(x));
+          if (!Number.isFinite(x)) return;
+          sc.pasos[v.id] = Math.abs(x) / u.escala; pintarSensibilidad();
+        });
+        return h('div', { class: 'estr__paso-var' }, h('label', { for: id }, `${v.nombre} ±`), inp, h('span', { class: 'estr__unidad' }, u.texto));
+      }), h('small', { class: 'campo__ayuda' }, '0 = la variable no entra en el tornado.')));
+    // Tabla de dos variables
+    let tabla;
+    try { tabla = tablaSensibilidad(cfg, sc.tabla); } catch (e) { tabla = { error: e.message }; }
+    const opcionesVar = VARIABLES_SENSIBILIDAD.map((v) => [v.id, v.nombre]);
+    const cambiarEje = (eje) => (valor) => {
+      const otro = eje === 'filas' ? 'columnas' : 'filas';
+      const claveValores = (e) => (e === 'filas' ? 'valoresFilas' : 'valoresColumnas');
+      if (sc.tabla[otro] === valor) { // misma variable en los dos ejes: el otro pasa a la primera distinta
+        sc.tabla[otro] = VARIABLES_SENSIBILIDAD.find((v) => v.id !== valor).id;
+        sc.tabla[claveValores(otro)] = valoresPorDefecto(sc.tabla[otro]);
+      }
+      sc.tabla[claveValores(eje)] = valoresPorDefecto(valor);
+      pintarSensibilidad();
+    };
+    vaciar(zonaSens).append(
+      h('h4', {}, '🎯 Análisis de sensibilidad'),
+      h('p', { class: 'campo__ayuda' }, 'Cada punto recalcula toda la estructura con un supuesto movido (sobre el escenario elegido). El EBITDA se mueve en los años de la financiación; el del año 0 (último cierre) no cambia.'),
+      h('h5', {}, 'Punto de ruptura'), listaRupturas(),
+      h('h5', {}, 'Tornado: qué variable mueve más el resultado'),
+      selectorMetrica('sensibilidad.metrica', 'Resultado que se mide'), pasos,
+      tornado.error ? h('p', { class: 'error' }, tornado.error) : graficaTornado(tornado),
+      h('h5', {}, 'Tabla de dos variables'),
+      h('div', { class: 'estr__tabla-ejes' },
+        selectorMetrica('sensibilidad.tabla.metrica', 'Resultado'),
+        seleccion('sensibilidad.tabla.filas', 'Filas', opcionesVar, { alCambiar: cambiarEje('filas') }),
+        campoValores('sensibilidad.tabla.valoresFilas', sc.tabla.filas, 'Valores de las filas'),
+        seleccion('sensibilidad.tabla.columnas', 'Columnas', opcionesVar, { alCambiar: cambiarEje('columnas') }),
+        campoValores('sensibilidad.tabla.valoresColumnas', sc.tabla.columnas, 'Valores de las columnas')),
+      tabla.error ? h('p', { class: 'error' }, tabla.error) : tablaDosVariables(tabla));
+  }
+  function valoresPorDefecto(id) {
+    const d = defaults.sensibilidad.tabla;
+    if (d.filas === id) return [...d.valoresFilas];
+    if (d.columnas === id) return [...d.valoresColumnas];
+    const p = defaults.sensibilidad.pasos[id];
+    return [-2, -1, 0, 1, 2].map((k) => k * p);
+  }
+  function programarSensibilidad() {
+    clearTimeout(temporizadorSens);
+    temporizadorSens = setTimeout(pintarSensibilidad, 150);
+  }
+  function tablaDosVariables(t) {
+    const vf = variable(t.filas); const vc = variable(t.columnas);
+    const uf = UNIDADES[vf.unidad]; const uc = UNIDADES[vc.unidad];
+    const csv = {
+      columnas: [{ id: 'fila', etiqueta: `${vf.nombre} \\ ${vc.nombre}`, formato: 'texto' }, ...t.valoresColumnas.map((d, j) => ({ id: `c${j}`, etiqueta: uc.etiqueta(d), formato: 'texto' }))],
+      filas: t.valoresFilas.map((d, i) => ({ fila: uf.etiqueta(d), ...Object.fromEntries(t.celdas[i].map((c, j) => [`c${j}`, `${c.semaforo ? `${TEXTO_SEMAFORO[c.semaforo]}: ` : ''}${fmtMetrica(t.metrica, c.valor)}`])) })),
+      nombreCsv: 'sensibilidad-estructura.csv',
+    };
+    return h('div', {},
+      h('div', { class: 'tabla-scroll' }, h('table', { class: 'tabla-num estr__mini estr__sens-tabla' },
+        h('caption', { class: 'campo__ayuda' }, `${METRICAS_SENSIBILIDAD[t.metrica].nombre}: filas = ${vf.nombre}, columnas = ${vc.nombre}. Recuadro = sin choques.`),
+        h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, `${vf.nombre} ↓ · ${vc.nombre} →`), t.valoresColumnas.map((d) => h('th', { scope: 'col' }, uc.etiqueta(d))))),
+        h('tbody', {}, t.valoresFilas.map((df, i) => h('tr', {},
+          h('th', { scope: 'row' }, uf.etiqueta(df)),
+          t.celdas[i].map((c, j) => h('td', { class: `${Math.abs(df) < 1e-12 && Math.abs(t.valoresColumnas[j]) < 1e-12 ? 'estr__celda-base' : ''} estr__celda--${c.semaforo ?? 'nd'}` },
+            `${sem(c.semaforo)}${fmtMetrica(t.metrica, c.valor)}`))))))),
+      h('p', { class: 'estr__acciones' }, h('button', { type: 'button', class: 'button button--mini', onclick: () => descargarTexto(tablaACsv(csv), csv.nombreCsv) }, 'Exportar tabla (CSV)')));
+  }
+  function graficaTornado(t) {
+    const filas = t.filas;
+    // Nombres a la izquierda (M.l) y un margen para las cifras a cada lado de las barras (P).
+    const W = 680; const fila = 28; const P = 78; const M = { t: 26, r: P, b: 8, l: 250 + P };
+    const H = M.t + M.b + filas.length * fila;
+    const vals = [t.base.valor, ...filas.flatMap((f) => [f.abajo.valor, f.arriba.valor])].filter(Number.isFinite);
+    const limites = t.metrica === 'dscrMin' ? res.anios.map((a) => a.limites.dscr) : t.metrica === 'icrMin' ? res.anios.map((a) => a.limites.icr) : t.metrica === 'raroc1' ? [cfg.banco.costeCapital] : [];
+    const limite = limites.length && limites.every((l) => Number.isFinite(l) && Math.abs(l - limites[0]) < 1e-12) ? limites[0] : null;
+    if (limite !== null) vals.push(limite);
+    let min = Math.min(...vals); let max = Math.max(...vals);
+    if (!(max > min)) { max += 1e-6; min -= 1e-6; }
+    const holgura = (max - min) * 0.05; min -= holgura; max += holgura;
+    const X = (v) => M.l + ((v - min) / (max - min)) * (W - M.l - M.r);
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'grafica', role: 'img', 'aria-label': `Tornado de ${METRICAS_SENSIBILIDAD[t.metrica].nombre}: valor base ${fmtMetrica(t.metrica, t.base.valor)}` });
+    svg.append(s('text', { x: X(t.base.valor), y: 12, class: 'grafica__eje', 'text-anchor': 'middle' }, `Base ${fmtMetrica(t.metrica, t.base.valor)}`));
+    filas.forEach((f, k) => {
+      const y = M.t + k * fila; const u = UNIDADES[f.unidad];
+      svg.append(s('text', { x: M.l - P - 8, y: y + fila / 2, class: 'grafica__eje estr__tornado-nombre', 'text-anchor': 'end', 'dominant-baseline': 'middle' }, `${f.nombre} ±${u.etiqueta(f.paso).slice(1)}`));
+      for (const [lado, m] of [['abajo', f.abajo], ['arriba', f.arriba]]) {
+        if (!Number.isFinite(m.valor)) continue;
+        const x1 = Math.min(X(t.base.valor), X(m.valor)); const x2 = Math.max(X(t.base.valor), X(m.valor));
+        svg.append(s('rect', { x: x1, y: y + 5, width: Math.max(1, x2 - x1), height: fila - 10, class: `estr__tornado--${lado}` },
+          s('title', {}, `${f.nombre} ${u.etiqueta(lado === 'abajo' ? -f.paso : f.paso)}: ${fmtMetrica(t.metrica, m.valor)}${m.semaforo ? ` (${TEXTO_SEMAFORO[m.semaforo]})` : ''}`)));
+      }
+      const extremo = (m, signo) => (Number.isFinite(m.valor) && Math.abs(m.valor - t.base.valor) > 1e-12
+        ? s('text', { x: X(m.valor) + (m.valor >= t.base.valor ? 4 : -4), y: y + fila / 2, class: 'grafica__eje', 'text-anchor': m.valor >= t.base.valor ? 'start' : 'end', 'dominant-baseline': 'middle' }, `${signo}${sem(m.semaforo)}${fmtMetrica(t.metrica, m.valor)}`) : null);
+      const ea = extremo(f.abajo, ''); const eb = extremo(f.arriba, '');
+      if (ea) svg.append(ea); if (eb) svg.append(eb);
+      if (f.rango === 0 && Number.isFinite(f.abajo.valor)) svg.append(s('text', { x: X(t.base.valor) + 6, y: y + fila / 2, class: 'grafica__eje', 'dominant-baseline': 'middle' }, 'no afecta'));
+    });
+    svg.append(s('line', { x1: X(t.base.valor), x2: X(t.base.valor), y1: M.t - 4, y2: H - M.b, class: 'estr__tornado-base' }));
+    if (limite !== null) svg.append(s('line', { x1: X(limite), x2: X(limite), y1: M.t - 4, y2: H - M.b, class: 'estr__linea estr__linea--covenant' }, s('title', {}, `Límite ${fmtMetrica(t.metrica, limite)}`)));
+    return h('figure', { class: 'grafica-figura' }, svg,
+      leyenda([['estr__tornado--abajo', 'Variable bajada (−paso)'], ['estr__tornado--arriba', 'Variable subida (+paso)'], ...(limite !== null ? [['estr__muestra--covenant', `${t.metrica === 'raroc1' ? 'Coste de capital' : 'Covenant'} ${fmtMetrica(t.metrica, limite)}`]] : [])]));
+  }
+
   const figura = (titulo, svg) => h('figure', { class: 'grafica-figura estr__figura' }, h('figcaption', { class: 'estr__figura-titulo' }, titulo), svg);
 
   function pintarProgreso() {
@@ -628,7 +782,7 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
   const PINTA_PASO = [paso1, paso2, paso3, paso4];
   const VIVO_PASO = [vivoPaso1, vivoPaso2, vivoPaso3, vivoPaso4];
   function pintarSalidas() {
-    pintarAlerta(); pintarKpis(); pintarDetalle();
+    pintarAlerta(); pintarKpis(); pintarDetalle(); programarSensibilidad();
     if (vivo) { vaciar(vivo); if (!res.error) vivo.append(...VIVO_PASO[paso]()); }
   }
   function pintarTodo() {
