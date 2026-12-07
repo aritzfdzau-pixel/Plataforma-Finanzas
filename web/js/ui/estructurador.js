@@ -17,6 +17,9 @@ import {
   VARIABLES_SENSIBILIDAD, METRICAS_SENSIBILIDAD, RUPTURAS, sensibilidadTornado, tablaSensibilidad, puntoRuptura,
 } from '../../../operativa/lib/estructuracion.js';
 import { cargarHistoricos } from './historicos.js';
+import { importarDatos, plantillaOperacion } from '../lib/importar-datos.js';
+import { MAX_BYTES_EXTRACTO } from '../lib/extracto.js';
+import { leerCampos } from '../lib/campos.js';
 
 const CLAVE_GUARDADOS = 'estructurador:escenarios';
 // Pasar la configuración entre el estructurador y el análisis de sensibilidad (misma pestaña).
@@ -916,6 +919,64 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
     return h('div', {}, g.svg, leyenda(tramos.map((t, k) => [`estr__tramo--${k + 1}`, t.nombre])));
   }
 
+  // ---------- Importar datos desde un archivo (D-059) ----------
+  /**
+   * Excel (.xlsx) o CSV con la plantilla de la operación (o una hoja con los nombres de los campos):
+   * solo se aplican los campos que trae el archivo; lo demás (tramos extra, series año a año…) se
+   * mantiene. Un .json exportado con «Exportar JSON» trae la configuración completa. Todo se lee
+   * en el navegador.
+   */
+  function bloqueImportar() {
+    const mensaje = h('div', { class: 'importar__mensaje', 'aria-live': 'polite' });
+    const archivo = h('input', { type: 'file', id: `${pre}-importar`, accept: '.xlsx,.csv,.txt,.json,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    archivo.addEventListener('change', async () => {
+      const f = archivo.files?.[0];
+      archivo.value = '';
+      if (!f) return;
+      vaciar(mensaje);
+      try {
+        if (f.size > MAX_BYTES_EXTRACTO) throw new Error('El archivo supera 5 MB.');
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        const avisos = []; let resumen;
+        if (/\.json$/i.test(f.name) || bytes[0] === 0x7b) {
+          let datos;
+          try { datos = JSON.parse(new TextDecoder('utf-8').decode(bytes)); } catch { throw new Error('El JSON no se puede leer: ¿es una exportación del estructurador?'); }
+          cfg = normalizarConfig(datos);
+          resumen = `Configuración completa importada de «${f.name}».`;
+        } else {
+          const d = await importarDatos(op, f.name, bytes);
+          const { valores, errores } = leerCampos(op.campos, { ...op.textosDe(cfg), ...d.textos });
+          const validos = d.reconocidos.filter((id) => !errores[id]);
+          for (const id of d.reconocidos) {
+            if (errores[id]) avisos.push(`⚠️ ${op.campos.find((c) => c.id === id).etiqueta}: ${errores[id]}. Se mantiene el valor actual.`);
+          }
+          if (!validos.length) throw new Error('Ningún campo del archivo tiene un valor válido.');
+          cfg = op.aplicarCampos(cfg, valores, validos);
+          resumen = `${validos.length} de ${op.campos.length} campos leídos de «${f.name}»; el resto se mantiene como estaba.`;
+          // La lista de campos que no vienen es larga aquí; el resumen ya dice que se mantienen.
+          avisos.push(...d.avisos.filter((a) => !/en el archivo: se mantiene su valor actual/.test(a)));
+        }
+        mensajePropuesta = '';
+        repintar();
+        mensaje.append(h('p', {}, `✓ ${resumen}`), avisos.length ? h('ul', { class: 'avisos' }, avisos.map((a) => h('li', {}, a))) : '');
+      } catch (e) {
+        mensaje.append(h('p', { class: 'error' }, e.message));
+      }
+    });
+    return h('details', { class: 'estr__bloque estr__importar' },
+      h('summary', {}, '📥 Importar datos desde un archivo (Excel, CSV o JSON)'),
+      h('div', { class: 'estr__guardar-cuerpo' },
+        h('div', { class: 'campo' }, h('label', { for: archivo.id }, 'Archivo .xlsx, .csv o .json'), archivo),
+        h('p', { class: 'estr__acciones' },
+          h('button', { type: 'button', class: 'button button--mini', onclick: () => descargarTexto(plantillaOperacion(op, op.textosDe(cfg)), `plantilla-${op.id}.csv`) }, 'Descargar plantilla con los datos actuales (CSV)'),
+          h('button', { type: 'button', class: 'button button--mini', onclick: () => descargarTexto(`${JSON.stringify(cfg, null, 2)}\n`, 'estructura-financiacion.json', 'application/json;charset=utf-8') }, 'Exportar todo (JSON)')),
+        h('small', { class: 'campo__ayuda' },
+          'Excel o CSV: descarga la plantilla, rellena la columna «Valor» y súbela (también vale una hoja propia con el nombre de cada campo y su valor al lado). Solo se cambian los campos que traiga el archivo. ',
+          'La plantilla lleva los datos principales (tramos A y B, supuestos iguales todos los años); para guardar y recuperar todo (tramos extra, series año a año, IRS…) usa el JSON. ',
+          'El archivo se lee en tu navegador y no se envía ni se guarda.'),
+        mensaje));
+  }
+
   // ---------- Montaje ----------
   vaciar(contenedor).append(
     h('header', { class: 'op__cabecera' },
@@ -929,7 +990,8 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
     h('p', { class: 'aviso' }, AVISO_ESTUDIO),
     raiz);
   if (soloSens) raiz.classList.add('estr--sens');
-  raiz.append(...(soloSens ? [zonaEscenario, zonaAlerta] : [zonaProgreso, zonaEscenario, zonaAlerta, zonaKpis]),
+  const zonaImportar = bloqueImportar();
+  raiz.append(...(soloSens ? [zonaImportar, zonaEscenario, zonaAlerta] : [zonaProgreso, zonaImportar, zonaEscenario, zonaAlerta, zonaKpis]),
     h('div', { class: 'estr__cuerpo' }, zonaPaso, zonaDetalle), zonaGuardar);
   repintar();
 

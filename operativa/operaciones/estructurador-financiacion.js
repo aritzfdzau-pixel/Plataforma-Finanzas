@@ -3,7 +3,7 @@
 // trabaja con toda la configuración (`defaults` de operativa/lib/estructuracion.js). Estos campos
 // son los datos principales en formato de formulario: sirven para importar/exportar la plantilla
 // (D-050), para el informe (D-055) y para los tests comunes de las operaciones.
-import { defaults, clonar, calcularEstructura, tablaCalendario } from '../lib/estructuracion.js';
+import { defaults, clonar, calcularEstructura, tablaCalendario, normalizarConfig } from '../lib/estructuracion.js';
 import { leerNumero } from '../../web/js/lib/formato.js';
 import { exigir } from './_comun.js';
 
@@ -62,6 +62,9 @@ export default {
   ficha: 'conocimiento/empresas/estructuracion-financiaciones.md',
   resumen: 'Dimensiona los tramos, comprueba DSCR, ICR y DFN/EBITDA con semáforos, pone precio con margin ratchet, añade el IRS y calcula la TIR y el RAROC del banco. Flujo guiado en 4 pasos con el caso de ejemplo.',
   interfaz: 'estructurador',
+  // Interfaz propia: textos de los campos desde la configuración y campos importados → configuración.
+  textosDe: (cfg) => textosDesdeConfig(cfg),
+  aplicarCampos: (cfg, v, ids) => aplicarCamposAConfig(cfg, v, ids),
   campos: [
     { id: 'escenario', etiqueta: 'Escenario', tipo: 'seleccion', defecto: 'base', grupo: 'Escenario',
       opciones: [{ valor: 'base', etiqueta: 'Base' }, { valor: 'pesimista', etiqueta: 'Pesimista (EBITDA plano, Euríbor +1,5 p.p.)' }, { valor: 'optimista', etiqueta: 'Optimista (EBITDA +8 %/año)' }] },
@@ -100,6 +103,44 @@ export default {
     return resultadoOperacion(calcularEstructura(configDesdeCampos(v)));
   },
 };
+
+/**
+ * Aplica a una configuración completa SOLO los campos indicados (los que trae un archivo
+ * importado), sin tocar lo demás: tramos extra, series año a año, IRS, ajustes… (D-059).
+ * @param {object} entrada   configuración actual
+ * @param {object} v         valores leídos de los campos (leerCampos)
+ * @param {string[]} ids     campos que hay que aplicar
+ */
+export function aplicarCamposAConfig(entrada, v, ids) {
+  const c = normalizarConfig(entrada);
+  const hay = new Set(ids);
+  const fijo = (valor) => ({ modo: 'fijo', valor, valores: [] });
+  const tramo = (k) => {
+    while (c.tramos.length <= k) c.tramos.push({ ...clonar(defaults.tramos[Math.min(c.tramos.length, 1)]) });
+    return c.tramos[k];
+  };
+  if (hay.has('escenario')) c.escenario = v.escenario;
+  if (hay.has('ebitda0')) c.empresa.ebitda0 = v.ebitda0;
+  if (hay.has('ebitda') && v.ebitda?.length) c.empresa.ebitda = { modo: 'anual', valor: v.ebitda[0], valores: v.ebitda };
+  for (const k of ['capex', 'anof', 'da', 'caja']) if (hay.has(k)) c.empresa[k] = fijo(v[k]);
+  if (hay.has('impuesto')) c.empresa.impuesto = v.impuesto;
+  for (const [k, letra] of [[0, 'A'], [1, 'B']]) {
+    if (hay.has(`importe${letra}`)) tramo(k).importe = v[`importe${letra}`];
+    if (hay.has(`plazo${letra}`)) tramo(k).plazo = v[`plazo${letra}`];
+    if (hay.has(`perfil${letra}`)) tramo(k).perfil = v[`perfil${letra}`];
+  }
+  if (hay.has('margenB')) tramo(1).margenAdicional = v.margenB;
+  if (hay.has('comision')) c.comisiones.apertura = v.comision;
+  for (const [id, k] of [['dfnMax', 'dfnEbitda'], ['dscrMin', 'dscr'], ['icrMin', 'icr']]) if (hay.has(id)) c.covenants[k] = { activo: true, ...fijo(v[id]) };
+  if (hay.has('euribor')) c.precio.euribor = fijo(v.euribor);
+  if (hay.has('rejilla')) c.precio.rejilla.filas = leerRejilla(v.rejilla);
+  if (hay.has('cobertura')) c.irs.cobertura = v.cobertura;
+  if (hay.has('tipoSwap')) c.irs.tipoSwap = fijo(v.tipoSwap);
+  if (hay.has('spread')) c.irs.spread = v.spread;
+  for (const k of ['costeFondos', 'pd']) if (hay.has(k)) c.banco[k] = fijo(v[k]);
+  for (const k of ['lgd', 'opex', 'capital', 'costeCapital']) if (hay.has(k)) c.banco[k] = v[k];
+  return c;
+}
 
 /** Textos de los campos del formulario a partir de una configuración completa (informe, plantilla). */
 export function textosDesdeConfig(cfg) {

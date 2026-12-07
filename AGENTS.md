@@ -194,6 +194,8 @@ Piezas de la interfaz genérica (fase 7, D-033):
   operación conserva sus `campos` y su `calcular` (plantilla, informe y tests comunes) y la
   interfaz trabaja con la configuración completa de `operativa/lib/estructuracion.js` (`defaults`).
   Los tamaños dinámicos se ponen por CSSOM (`el.style.setProperty`): la CSP no admite `style=` en línea.
+  Para importar un Excel/CSV, la operación expone `textosDe(cfg)` y `aplicarCampos(cfg, valores, ids)`:
+  solo se cambian los campos que trae el archivo (D-059).
 - Una división por cero no rompe la operación: el ratio afectado muestra "no calculable" o
   "no significativo" y un aviso que lo explica.
 
