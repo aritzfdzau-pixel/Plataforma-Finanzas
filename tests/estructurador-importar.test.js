@@ -5,13 +5,14 @@ import { readFileSync } from 'node:fs';
 import op from '../operativa/operaciones/estructurador-financiacion.js';
 import opSens from '../operativa/operaciones/sensibilidad-financiacion.js';
 import { defaults, calcularEstructura, clonar, valoresSerie } from '../operativa/lib/estructuracion.js';
-import { datosDesdeFilas, plantillaOperacion } from '../web/js/lib/importar-datos.js';
+import { datosDesdeFilas, plantillaOperacion, separarCeldasUnicas } from '../web/js/lib/importar-datos.js';
 import { leerFilasCsv } from '../web/js/lib/extracto.js';
 import { leerCampos } from '../web/js/lib/campos.js';
 
 /** Lo mismo que hace la interfaz con un CSV: leer, mezclar con lo actual y aplicar solo lo reconocido. */
-function importarCsv(o, cfg, csv) {
-  const d = datosDesdeFilas(o, leerFilasCsv(csv).filas);
+function importarCsv(o, cfg, csv) { return importarFilas(o, cfg, leerFilasCsv(csv).filas); }
+function importarFilas(o, cfg, filas) {
+  const d = datosDesdeFilas(o, filas);
   const { valores, errores } = leerCampos(o.campos, { ...o.textosDe(cfg), ...d.textos });
   return o.aplicarCampos(cfg, valores, d.reconocidos.filter((id) => !errores[id]));
 }
@@ -51,4 +52,19 @@ test('importar: la interfaz ofrece el bloque y lee el archivo en el navegador', 
   assert.match(src, /importarDatos\(op, f\.name, bytes\)/);
   assert.match(src, /plantillaOperacion\(op, op\.textosDe\(cfg\)\)/);
   assert.match(src, /no se envía ni se guarda/);
+});
+
+test('importar: un .xlsx con cada fila de la plantilla en una sola celda (Excel en inglés) se separa', () => {
+  const filas = separarCeldasUnicas([['Campo;Descripción;Valor'], ['importeA;"Tramo A: importe (M€)";27', '', null], ['ebitda0', '', 9]]);
+  assert.deepEqual(filas[1], ['importeA', 'Tramo A: importe (M€)', '27']);
+  assert.deepEqual(filas[2], ['ebitda0', '', 9]);
+  const cfg = importarFilas(op, clonar(defaults), filas);
+  assert.equal(cfg.tramos[0].importe, 27);
+  assert.equal(cfg.empresa.ebitda0, 9);
+});
+
+test('importar: la interfaz enseña qué datos han cambiado y avisa si el archivo no cambia nada', () => {
+  const src = readFileSync(new URL('../web/js/ui/estructurador.js', import.meta.url), 'utf8');
+  assert.match(src, /listaCambios = cambiados\.map/);
+  assert.match(src, /trae los mismos valores que ya había: no ha cambiado nada/);
 });

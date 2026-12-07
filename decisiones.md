@@ -941,3 +941,18 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
 - **Privacidad:** el archivo se lee en el navegador (máx. 5 MB) y no se envía ni se guarda.
 - **Tests:** la plantilla con los datos actuales devuelve los mismos KPIs; importar `importeA` y el
   DSCR conserva un tramo C y un capex año a año; en la sensibilidad, los pb y los % se convierten.
+
+## D-060 · 2026-12-07 · Ajuste · Importar en el estructurador: ver qué cambia y no servir copias viejas
+
+- **Problema:** Aritz importó un archivo y no vio cambiar los datos. En local el importador
+  aplicaba bien CSV y .xlsx, así que se atacan las causas probables.
+- **Caché:** `estructurador.js` se cargaba sin la versión publicada (D-046); tras una publicación,
+  el navegador podía servir una copia vieja de la interfaz junto a la operación nueva. Ahora se
+  importa con `?v=<versión>`, como la operación.
+- **Mensaje:** antes decía «30 de 30 campos leídos» aunque el archivo trajera los mismos valores
+  (por ejemplo, si se sube sin guardar los cambios de Excel). Ahora lista cada dato cambiado,
+  «Tramo A: importe: 20 → 30». Si no cambia nada, lo dice y recuerda guardar el archivo antes de
+  subirlo.
+- **Excel en inglés:** abre la plantilla «;» con cada fila en una sola celda; al guardarla como
+  .xlsx, esas filas se vuelven a separar por «;» (`separarCeldasUnicas`, sirve para todas las
+  operaciones).

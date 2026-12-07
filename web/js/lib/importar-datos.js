@@ -162,13 +162,26 @@ export function plantillaOperacion(op, textos = {}) {
   return `﻿${filas.map((f) => f.map((x) => celdaCsv(String(x))).join(';')).join('\r\n')}\r\n`;
 }
 
+/**
+ * Un Excel que no está en español abre la plantilla «;» con cada fila entera en la columna A;
+ * si se guarda así como .xlsx, esas filas de una sola celda se vuelven a separar por «;».
+ */
+export function separarCeldasUnicas(filas) {
+  return filas.map((f) => {
+    const llenas = f.filter((x) => !vacio(x));
+    return llenas.length === 1 && typeof llenas[0] === 'string' && llenas[0].includes(';')
+      ? llenas[0].split(';').map((x) => x.trim().replace(/^"(.*)"$/, '$1'))
+      : f;
+  });
+}
+
 /** Lee un archivo (.xlsx, .csv o .txt) y devuelve los textos de la operación. */
 export async function importarDatos(op, nombre, bytes) {
   if (bytes.length > MAX_BYTES_EXTRACTO) throw new Error('El archivo supera 5 MB.');
   const ext = String(nombre).toLowerCase().split('.').pop();
   if (ext === 'xls') throw new Error('Los .xls antiguos no se pueden leer sin librerías: guárdalo como .xlsx o .csv.');
   let filas;
-  if (ext === 'xlsx' || (bytes[0] === 0x50 && bytes[1] === 0x4b)) filas = await leerFilasXlsx(bytes);
+  if (ext === 'xlsx' || (bytes[0] === 0x50 && bytes[1] === 0x4b)) filas = separarCeldasUnicas(await leerFilasXlsx(bytes));
   else {
     let texto;
     try { texto = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { texto = new TextDecoder('windows-1252').decode(bytes); }
