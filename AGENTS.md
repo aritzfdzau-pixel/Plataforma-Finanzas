@@ -196,6 +196,10 @@ Piezas de la interfaz genérica (fase 7, D-033):
   Los tamaños dinámicos se ponen por CSSOM (`el.style.setProperty`): la CSP no admite `style=` en línea.
   Para importar un Excel/CSV, la operación expone `textosDe(cfg)` y `aplicarCampos(cfg, valores, ids)`:
   solo se cambian los campos que trae el archivo (D-059).
+- **Gráfico avanzado y «Mis líneas» (D-061):** el widget `advanced-chart` va por el componente
+  aislado, como los demás; sus dibujos no se guardan. Las líneas que se guardan van en
+  `web/js/ui/lineas.js` (SVG propio, `localStorage` con try/catch, copia JSON), con cálculos de
+  P-034 y la guía sencilla en `web/js/lib/guia-graficos.js`.
 - Una división por cero no rompe la operación: el ratio afectado muestra "no calculable" o
   "no significativo" y un aviso que lo explica.
 

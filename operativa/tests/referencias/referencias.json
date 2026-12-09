@@ -701,6 +701,38 @@
    "descripcion": "Demora comercial: 15.000 al 2,15 % + 8 pp durante esos días (base 365)",
    "valor": 312.842465753425
   },
+  "tec_fib382": {
+   "descripcion": "Fibonacci: movimiento de 7.200 a 7.276; nivel 38,2 % = 7.276 − 76 × 0,382",
+   "valor": 7246.968
+  },
+  "tec_fib618": {
+   "descripcion": "Fibonacci: movimiento de 7.200 a 7.276; nivel 61,8 %",
+   "valor": 7229.032
+  },
+  "tec_fib618_baja": {
+   "descripcion": "Fibonacci de una bajada: de 7.276 a 7.200; nivel 61,8 %",
+   "valor": 7246.968
+  },
+  "tec_recta": {
+   "descripcion": "Recta por (02/01/2026; 100) y (01/04/2026; 112): valor el 15/06/2026",
+   "valor": 122.112359550562
+  },
+  "tec_pendiente": {
+   "descripcion": "Pendiente de esa recta por día",
+   "valor": 0.134831460674157
+  },
+  "tec_canal": {
+   "descripcion": "Canal: paralela por (02/03/2026; 95): desplazamiento frente a la recta",
+   "valor": -12.9550561797753
+  },
+  "tec_medir_pct": {
+   "descripcion": "Medir de 7.208 a 7.264: cambio en %",
+   "valor": 0.00776914539400666
+  },
+  "tec_medir_dias": {
+   "descripcion": "Medir del 10/11/2026 al 04/12/2026: días naturales",
+   "valor": 24.0
+  },
   "precios": {
    "descripcion": "Serie inventada (6 precios)",
    "valor": [

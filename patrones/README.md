@@ -42,8 +42,9 @@ pasen los tests de todas las operaciones que lo usan.
 | P-031 | Tipo de interés real (ecuación de Fisher) | `tipoReal` | `operativa/tests/finanzas.test.js` | tipo-real | Estable |
 | P-032 | Cobertura de un tramo: garantía admisible con recorte y colchón por tipo de cambio (lognormal, volatilidad histórica) | `coberturaTramo`, `factorAdversoCambio` | `operativa/tests/finanzas.test.js` | coberturas-tramos | Estable |
 | P-033 | Estructuración de una financiación: calendario por tramos (lineal, francés, bullet, personalizado; carencia; RCF), margin ratchet con retardo, CFADS, DSCR/ICR/DFN-EBITDA con semáforos, IRS, TIR y RAROC del banco, deuda máxima y propuesta automática | `calcularEstructura`, `margenRejilla`, `semaforoCovenant`, `calcularDeudaMaxima`, `proponerEstructura`, `valoresSerie` | `operativa/tests/estructuracion.test.js` | estructurador-financiacion | Estable |
+| P-034 | Dibujos de un gráfico (análisis técnico): recta entre dos puntos y su pendiente, canal paralelo, retroceso de Fibonacci, medición (cambio, %, días, barras) y punto más cercano (imán) | `valorEnRecta`, `pendientePorDia`, `canalParalelo`, `nivelesFibonacci`, `medir`, `puntoMasCercano` | `operativa/tests/tecnico.test.js` | graficos-y-lineas (Mis líneas, panel de renta variable) | Estable |
 
-Las funciones P-001 a P-009 y P-011 a P-032 viven en `operativa/lib/finanzas.js`; P-033, en `operativa/lib/estructuracion.js`; P-010, en `scripts/bce.js` (lo usa la tarea programada). Los tests comparan con valores
+Las funciones P-001 a P-009 y P-011 a P-032 viven en `operativa/lib/finanzas.js`; P-033, en `operativa/lib/estructuracion.js`; P-034, en `operativa/lib/tecnico.js`; P-010, en `scripts/bce.js` (lo usa la tarea programada). Los tests comparan con valores
 calculados por **LibreOffice Calc** (`operativa/tests/referencias/referencias.fods`, con las
 fórmulas visibles; resultados en `referencias.json`). Cualquier hoja de cálculo (Google Sheets,
 Excel) puede abrir el `.fods` para comprobarlos.

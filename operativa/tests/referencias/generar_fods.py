@@ -209,6 +209,16 @@ f('dem_dias', 'Demora: días del 01/10/2026 al 15/12/2026', 'DATE(2026;12;15)-DA
 f('dem_legal', 'Demora: 15.000 al 3,25 % durante esos días (base 365)', '15000*0.0325*(DATE(2026;12;15)-DATE(2026;10;1))/365')
 f('dem_comercial', 'Demora comercial: 15.000 al 2,15 % + 8 pp durante esos días (base 365)', '15000*(0.0215+0.08)*(DATE(2026;12;15)-DATE(2026;10;1))/365')
 
+# --- P-034 · Dibujos de un gráfico (análisis técnico, D-061); ejemplo inventado ---
+f('tec_fib382', 'Fibonacci: movimiento de 7.200 a 7.276; nivel 38,2 % = 7.276 − 76 × 0,382', '7276-(7276-7200)*0.382')
+f('tec_fib618', 'Fibonacci: movimiento de 7.200 a 7.276; nivel 61,8 %', '7276-(7276-7200)*0.618')
+f('tec_fib618_baja', 'Fibonacci de una bajada: de 7.276 a 7.200; nivel 61,8 %', '7200-(7200-7276)*0.618')
+f('tec_recta', 'Recta por (02/01/2026; 100) y (01/04/2026; 112): valor el 15/06/2026', '100+(112-100)*(DATE(2026;6;15)-DATE(2026;1;2))/(DATE(2026;4;1)-DATE(2026;1;2))')
+f('tec_pendiente', 'Pendiente de esa recta por día', '(112-100)/(DATE(2026;4;1)-DATE(2026;1;2))')
+f('tec_canal', 'Canal: paralela por (02/03/2026; 95): desplazamiento frente a la recta', '95-(100+(112-100)*(DATE(2026;3;2)-DATE(2026;1;2))/(DATE(2026;4;1)-DATE(2026;1;2)))')
+f('tec_medir_pct', 'Medir de 7.208 a 7.264: cambio en %', '(7264-7208)/7208')
+f('tec_medir_dias', 'Medir del 10/11/2026 al 04/12/2026: días naturales', 'DATE(2026;12;4)-DATE(2026;11;10)')
+
 # --- 6. Rentabilidades: bloque de datos en celdas ---
 precios = [100, 102, 101, 105, 104, 108]
 

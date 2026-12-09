@@ -475,6 +475,29 @@
       "ultima_revision": "2026-11-25"
     },
     {
+      "ruta": "conocimiento/bolsa-inversion/graficos-y-lineas.md",
+      "titulo": "Gráficos y líneas: cómo leer un gráfico y qué es cada herramienta de dibujo",
+      "idioma": "es",
+      "traduccion": null,
+      "categoria": "bolsa-inversion",
+      "etiquetas": [
+        "analisis-tecnico",
+        "graficos",
+        "velas",
+        "soporte",
+        "resistencia",
+        "linea-de-tendencia",
+        "fibonacci",
+        "indicadores",
+        "tradingview"
+      ],
+      "operaciones": [],
+      "patrones": [
+        "P-034"
+      ],
+      "ultima_revision": "2026-12-09"
+    },
+    {
       "ruta": "conocimiento/bolsa-inversion/indices-bursatiles.md",
       "titulo": "Índices bursátiles: qué son, cómo se ponderan y cómo se revisan",
       "idioma": "es",
@@ -1731,6 +1754,24 @@
         "estructurador-financiacion"
       ],
       "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-034",
+      "nombre": "Dibujos de un gráfico (análisis técnico): recta entre dos puntos y su pendiente, canal paralelo, retroceso de Fibonacci, medición (cambio, %, días, barras) y punto más cercano (imán)",
+      "funciones": [
+        "valorEnRecta",
+        "pendientePorDia",
+        "canalParalelo",
+        "nivelesFibonacci",
+        "medir",
+        "puntoMasCercano"
+      ],
+      "operaciones": [],
+      "otros": [
+        "graficos-y-lineas (Mis líneas",
+        "panel de renta variable)"
+      ],
       "estado": "Estable"
     }
   ]
