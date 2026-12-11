@@ -34,7 +34,7 @@ export default {
     ];
     const avisos = [
       'El proveedor cobra el nominal al vencimiento o lo anticipa a su cargo: su coste se calcula en «Coste efectivo de descuento comercial / confirming» (modalidad confirming).',
-      '⚠️ Pendiente de verificar: muchas líneas de confirming no cobran nada al cliente pagador; si hay aplazamiento, se supone que la comisión y los gastos se pagan en la fecha original y los intereses en la fecha aplazada.',
+      'ℹ️ Supuesto: muchas líneas de confirming no cobran nada al cliente pagador; si hay aplazamiento, se supone que la comisión y los gastos se pagan en la fecha original y los intereses en la fecha aplazada.',
     ];
     if (dias > 0) {
       const financiado = nominal - comision - v.gastos;

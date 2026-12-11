@@ -44,6 +44,14 @@ export function resumenTipo(serie) {
   };
 }
 
+/** La zona «Tipos de interés» se vuelve a pedir sola cada 15 minutos, como el reloj (D-041, D-063). */
+export const REFRESCO_TIPOS_MS = 15 * 60 * 1000;
+
+/** ¿Toca volver a pedir los datos? Sí si la página está visible y han pasado `intervalo` ms. */
+export function tocaRefrescar(ultimo, ahora, visible = true, intervalo = REFRESCO_TIPOS_MS) {
+  return Boolean(visible) && Number.isFinite(ultimo) && ahora - ultimo >= intervalo;
+}
+
 /** Filas listas para pintar: [{ bloque, filas: [{ nombre, serie, etiqueta, resumen, inferior }] }]. */
 export function filasTipos(series) {
   const porId = new Map((series ?? []).map((s) => [s.id, s]));

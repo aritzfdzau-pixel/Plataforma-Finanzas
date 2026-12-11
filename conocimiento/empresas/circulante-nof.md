@@ -32,7 +32,7 @@ recuperación): es el mismo concepto que el PMC.
 - Se usan **saldos medios** del periodo (mejor que los de cierre, que dependen de la estacionalidad).
 - Los saldos de clientes y proveedores del balance suelen **incluir IVA**; ventas y compras de la
   cuenta de resultados, no. Para comparar, se divide el saldo entre (1 + IVA). Las existencias
-  no llevan IVA. ⚠️ Pendiente de verificar: supone un único tipo de IVA para todas las ventas y
+  no llevan IVA. ℹ️ Supuesto: un único tipo de IVA para todas las ventas y
   compras (exportaciones y operaciones exentas no lo llevan).
 - Las NOF se calculan con los saldos tal cual (son el dinero real invertido).
 - **FM − NOF ≥ 0:** el fondo de maniobra cubre las NOF (exceso de financiación del circulante).

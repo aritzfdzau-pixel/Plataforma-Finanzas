@@ -169,3 +169,15 @@ test('escalas: pasos redondos, marcas, decimales, cursor y submuestreo', () => {
   assert.equal(s.at(-1), 4999);
   assert.deepEqual(marcasY(2, 2).marcas.length > 1, true);
 });
+
+// --- Recarga automática de la zona «Tipos de interés» (D-063) ---
+import { tocaRefrescar, REFRESCO_TIPOS_MS } from '../web/js/lib/tipos.js';
+
+test('tocaRefrescar: cada 15 minutos y solo con la página visible', () => {
+  assert.equal(REFRESCO_TIPOS_MS, 15 * 60 * 1000);
+  const t0 = Date.parse('2026-12-11T10:00:00Z');
+  assert.equal(tocaRefrescar(t0, t0 + 14 * 60 * 1000), false);
+  assert.equal(tocaRefrescar(t0, t0 + 15 * 60 * 1000), true);
+  assert.equal(tocaRefrescar(t0, t0 + 60 * 60 * 1000, false), false); // pestaña oculta
+  assert.equal(tocaRefrescar(null, t0), false); // aún no ha cargado
+});

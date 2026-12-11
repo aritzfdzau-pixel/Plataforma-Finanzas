@@ -34,7 +34,7 @@ empresa avalada no cumple. No hay dinero prestado: es **riesgo de firma**.
 - **% anual equivalente:** coste total / importe × 365 / días. Es un coste simple, no un tipo de
   interés (no hay financiación).
 
-⚠️ Pendiente de verificar: algunas entidades prorratean el último periodo o siguen cobrando
+ℹ️ Supuesto: cada periodo iniciado se cobra entero; algunas entidades prorratean el último periodo o siguen cobrando
 hasta que se devuelve el documento original del aval.
 
 ## Fórmulas

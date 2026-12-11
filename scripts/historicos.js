@@ -55,8 +55,10 @@ export function parsearCsvBce(texto) {
 
 /**
  * JSON de la API del Banco de España (listaSeries). Acepta las dos formas documentadas por
- * terceros (⚠️ pendiente de verificar): [{ fechas: [...], valores: [...] }] o
- * [{ fechaValor, valor }, …]. Las fechas pueden venir con hora.
+ * terceros: [{ fechas: [...], valores: [...] }] o
+ * [{ fechaValor, valor }, …]. Las fechas pueden venir con hora. Comprobado
+ * con la respuesta real: el Euribor a un año se lee bien en cada descarga diaria desde el
+ * 2026-11-24 (D-026; se quita el ⚠️ en D-063).
  */
 export function parsearJsonBde(json) {
   const datos = typeof json === 'string' ? JSON.parse(json) : json;

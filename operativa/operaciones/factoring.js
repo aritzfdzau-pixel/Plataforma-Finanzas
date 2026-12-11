@@ -57,7 +57,7 @@ export default {
         v.modalidad === 'con'
           ? 'Con recurso: si el deudor no paga, la empresa devuelve lo anticipado; el riesgo de impago sigue siendo suyo (en balance, es como una deuda).'
           : 'Sin recurso: la entidad asume la insolvencia del deudor aprobado (no los litigios comerciales); suele ser más caro y solo cubre a los deudores que acepta.',
-        '⚠️ Pendiente de verificar: se suponen intereses cobrados por anticipado sobre lo anticipado; algunas entidades los liquidan a vencimiento. Las comisiones de servicio del factoring pueden llevar IVA (no incluido).',
+        'ℹ️ Supuesto: se suponen intereses cobrados por anticipado sobre lo anticipado; algunas entidades los liquidan a vencimiento. Las comisiones de servicio del factoring pueden llevar IVA (no incluido).',
       ],
     };
   },

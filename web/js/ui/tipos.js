@@ -3,7 +3,7 @@
 import { h, vaciar } from './dom.js';
 import { numero } from '../lib/formato.js';
 import { fechaEs } from '../lib/divisas.js';
-import { filasTipos } from '../lib/tipos.js';
+import { filasTipos, tocaRefrescar, REFRESCO_TIPOS_MS } from '../lib/tipos.js';
 import { cargarHistoricos, verSerieEnHistoricos } from './historicos.js';
 
 const pctTexto = (v) => (Number.isFinite(v) ? `${numero(v, 2, 3)}\u00a0%` : '—'); // sin cortar «%»
@@ -30,9 +30,34 @@ function fila(f, oficial) {
     h('td', { class: 'num' }, oficial ? cambioPb(r.cambioUltimoPb, 'Último cambio de tipo') : cambioPb(r.cambioPb, 'Frente al dato anterior')));
 }
 
+const horaLocal = (t) => new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+// Recarga automática (D-063): cada 15 minutos con la página visible, y al volver a ella si ya
+// tocaba. Un único temporizador aunque la zona se pinte varias veces.
+let temporizador = null;
+let ultimaCarga = null;
+let refrescar = null;
+function programarRefresco() {
+  if (temporizador) return;
+  const intentar = () => { if (refrescar && tocaRefrescar(ultimaCarga, Date.now(), document.visibilityState === 'visible')) refrescar(); };
+  temporizador = setInterval(intentar, 60 * 1000);
+  document.addEventListener('visibilitychange', intentar);
+}
+
 export async function pintarZonaTipos(cuerpo, abrirOperativa) {
   vaciar(cuerpo).append(h('p', { class: 'vacio' }, 'Cargando tipos de interés…'));
   const datos = await cargarHistoricos();
+  ultimaCarga = Date.now();
+  refrescar = async () => {
+    ultimaCarga = Date.now();
+    const nuevos = await cargarHistoricos({ recargar: true });
+    if (nuevos) pintarTabla(cuerpo, nuevos, abrirOperativa);
+  };
+  programarRefresco();
+  pintarTabla(cuerpo, datos, abrirOperativa);
+}
+
+function pintarTabla(cuerpo, datos, abrirOperativa) {
   vaciar(cuerpo);
   if (!datos) { cuerpo.append(h('p', { class: 'vacio' }, 'Datos oficiales no disponibles todavía (la tarea diaria los publica).')); return; }
   for (const b of filasTipos(datos.series)) {
@@ -48,6 +73,7 @@ export async function pintarZonaTipos(cuerpo, abrirOperativa) {
         h('tbody', {}, b.filas.map((f) => fila(f, b.oficial)))))));
   }
   cuerpo.append(h('p', { class: 'tipos__pie' },
-    h('small', { class: 'campo__ayuda' }, 'El Euribor diario no se publica: es un dato con licencia de EMMI; se usa la media mensual oficial (BCE y Banco de España).'),
+    h('small', { class: 'campo__ayuda' }, `Comprobado a las ${horaLocal(ultimaCarga ?? Date.now())}; la zona se actualiza sola cada ${REFRESCO_TIPOS_MS / 60000} minutos. `
+      + 'El Euribor diario no se publica: es un dato con licencia de EMMI; se usa la media mensual oficial (BCE y Banco de España).'),
     h('button', { type: 'button', class: 'button', onclick: abrirOperativa }, 'Calcular con tipos de interés')));
 }

@@ -20,12 +20,13 @@ jobs:
   resumen:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
+          package-manager-cache: false # sin dependencias: nada que cachear (D-063)
       - name: Preparar el resumen del mes
         env:
           MES: ${{ inputs.mes }}
