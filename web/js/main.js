@@ -1,6 +1,6 @@
 // Punto de entrada de la interfaz (módulo ES, sin dependencias).
 import { leerRuta } from './ui/rutas.js';
-import { pintarListado, pintarOperacion } from './ui/operativa.js';
+import { pintarListado, pintarOperacion, marcarOperacionActiva, abrirGrupo } from './ui/operativa.js';
 import { pintarFichas, pintarFicha } from './ui/conocimiento.js';
 import { pintarMapa } from './ui/mapa.js';
 import { iniciarPaleta } from './ui/paleta.js';
@@ -56,10 +56,10 @@ botonLista.addEventListener('click', () => { if (location.hash.startsWith('#fich
 botonMapa.addEventListener('click', () => { if (location.hash.startsWith('#ficha=')) history.pushState(null, '', location.pathname); mostrarVista('mapa'); });
 const botonExpandir = document.getElementById('expandir-operativa');
 
-/** Pantalla grande de una zona (Operativa o Históricos); solo una a la vez. */
+/** Pantalla grande de una zona (Operativa, Tipos de interés, Históricos o Proyecciones); solo una a la vez. */
 function expandir(zona, boton, si) {
   document.querySelectorAll('.zona--expandida').forEach((z) => { if (z !== zona) z.classList.remove('zona--expandida'); });
-  document.querySelectorAll('[id^="expandir-"]').forEach((b) => { if (b !== boton) { b.setAttribute('aria-pressed', 'false'); b.textContent = 'Pantalla grande'; } });
+  document.querySelectorAll('[id^="expandir-"][aria-pressed]').forEach((b) => { if (b !== boton) { b.setAttribute('aria-pressed', 'false'); b.textContent = 'Pantalla grande'; } });
   zona.classList.toggle('zona--expandida', si);
   boton.setAttribute('aria-pressed', String(si));
   boton.textContent = si ? 'Cerrar pantalla grande' : 'Pantalla grande';
@@ -72,11 +72,15 @@ botonHist.addEventListener('click', () => expandir(zonaHist, botonHist, !zonaHis
 const zonaProy = document.getElementById('zona-proyecciones');
 const botonProy = document.getElementById('expandir-proyecciones');
 botonProy.addEventListener('click', () => expandir(zonaProy, botonProy, !zonaProy.classList.contains('zona--expandida')));
+const zonaTipos = document.getElementById('zona-tipos');
+const botonTipos = document.getElementById('expandir-tipos');
+botonTipos.addEventListener('click', () => expandir(zonaTipos, botonTipos, !zonaTipos.classList.contains('zona--expandida')));
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || document.getElementById('paleta').open || panelDivisas.open || panelMercados.open) return;
   if (zonaOp.classList.contains('zona--expandida')) expandir(zonaOp, botonExpandir, false);
   if (zonaHist.classList.contains('zona--expandida')) expandir(zonaHist, botonHist, false);
   if (zonaProy.classList.contains('zona--expandida')) expandir(zonaProy, botonProy, false);
+  if (zonaTipos.classList.contains('zona--expandida')) expandir(zonaTipos, botonTipos, false);
 });
 
 // ---- Divisas ----
@@ -88,6 +92,7 @@ function abrirDivisas() {
   panelDivisas.showModal();
 }
 document.getElementById('abrir-divisas').addEventListener('click', abrirDivisas);
+document.getElementById('expandir-divisas').addEventListener('click', abrirDivisas);
 document.getElementById('cerrar-divisas').addEventListener('click', cerrarDivisas);
 pintarCabeceraDivisas(document.getElementById('cuerpo-divisas'), abrirDivisas);
 
@@ -101,14 +106,16 @@ function abrirMercados(destino = {}) {
   if (!panelMercados.open) panelMercados.showModal();
 }
 document.getElementById('abrir-mercados').addEventListener('click', () => abrirMercados({}));
+document.getElementById('expandir-mercados').addEventListener('click', () => abrirMercados({}));
 document.getElementById('cerrar-mercados').addEventListener('click', cerrarMercados);
 pintarCabeceraMercados(document.getElementById('cuerpo-mercados'), abrirMercados);
 
 // ---- Tipos de interés (D-044) ----
 pintarZonaTipos(document.getElementById('cuerpo-tipos'), () => {
+  if (zonaTipos.classList.contains('zona--expandida')) expandir(zonaTipos, botonTipos, false);
   if (filtroOps.value) { filtroOps.value = ''; filtroOps.dispatchEvent(new Event('input')); }
   zonaOp.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  const grupo = listaOps.querySelector('.grupo.cat--tipos-interes');
+  const grupo = abrirGrupo(listaOps, 'tipos-interes');
   grupo?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   grupo?.querySelector('a')?.focus({ preventScroll: true });
 });
@@ -135,7 +142,7 @@ async function iniciar() {
 
   const enrutar = async () => {
     const ruta = leerRuta();
-    listaOps.querySelectorAll('.lista__item').forEach((a) => a.classList.toggle('is-activo', ruta.tipo === 'op' && a.dataset.id === ruta.id));
+    marcarOperacionActiva(listaOps, ruta.tipo === 'op' ? ruta.id : null);
     if (ruta.tipo === 'op') {
       detalleOp.hidden = false;
       await pintarOperacion(detalleOp, ruta.id, ruta.params);
@@ -144,7 +151,6 @@ async function iniciar() {
     } else if (ruta.tipo === 'empresa') {
       detalleOp.hidden = false;
       pintarBuscadorEmpresas(detalleOp, ruta.termino);
-      listaOps.querySelectorAll('.lista__item').forEach((a) => a.classList.remove('is-activo'));
       zonaOp.scrollIntoView({ block: 'start', behavior: 'smooth' });
     } else if (ruta.tipo === 'rv' || ruta.tipo === 'rf') {
       abrirMercados(destinoDeRuta(ruta));
