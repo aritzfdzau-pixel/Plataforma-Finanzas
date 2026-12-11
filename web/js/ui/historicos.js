@@ -16,7 +16,7 @@ const PERIODOS = [['1A', 'Último año', 365], ['3A', '3 años', 365 * 3], ['TOD
 /** Avisos que exigen las condiciones de uso de algunas fuentes (SOFR, Banco de Inglaterra; D-064). */
 export function notaAvisos(series) {
   const avisos = avisosDe(series);
-  return avisos.length ? h('p', { class: 'nota-licencia' }, avisos.map((a) => h('small', { lang: 'en' }, a))) : null;
+  return avisos.length ? h('p', { class: 'nota-licencia' }, avisos.map((a) => h('small', { lang: 'en' }, a))) : ''; // '' y no null: Element.append(null) pintaría «null»
 }
 
 let promesa = null;

@@ -1092,3 +1092,20 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   - **Composición de índices:** pendiente de una revisión propia con STOXX, BME y los demás
     proveedores.
   - **Pages:** widgets de TradingView y enlaces del buscador de empresas.
+
+## D-065 · 2026-12-11 · Ajuste · Operativa plegable y paneles a pantalla completa
+
+- **Decisión (Aritz):** ahorrar espacio en la portada.
+- **Operativa:** cada categoría (FX, Empresas, Bolsa e Inversión, Real Estate, Tipos de interés…)
+  es un grupo plegable (`<details>`). Al pulsar su nombre se despliegan sus operaciones; el título
+  muestra cuántas tiene. Empiezan cerrados, salvo:
+  - al filtrar, que se abren todos los grupos con resultados;
+  - el de la operación abierta (por enlace, por la barra de búsqueda o desde Tipos de interés).
+  Los grupos que abre el usuario se recuerdan mientras la página está abierta (no se guardan).
+- **Divisas y Renta variable y fija:** el panel (`<dialog>`) ocupa ya toda la ventana en vez de
+  una hoja centrada; el contenido se limita al ancho máximo de la web. Además del título, cada
+  zona tiene un botón «Pantalla grande» que abre el panel.
+- **Tipos de interés:** botón «Pantalla grande» con la misma mecánica que Operativa, Históricos y
+  Proyecciones (Esc cierra). A pantalla grande los bloques se colocan en columnas.
+- **Corrección:** `notaAvisos` devolvía `null` sin avisos y `Element.append` lo pintaba como texto
+  «null»; ahora devuelve una cadena vacía.

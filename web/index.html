@@ -36,7 +36,10 @@
     <section class="zona zona--divisas" aria-labelledby="t-divisas">
       <div class="zona__cabecera">
         <h2 class="zona__titulo" id="t-divisas"><button type="button" class="zona__titulo-boton" id="abrir-divisas">Divisas (FX)</button></h2>
-        <span class="chip">tiempo real (indicativo) · referencia BCE</span>
+        <div class="zona__herramientas">
+          <span class="chip">tiempo real (indicativo) · referencia BCE</span>
+          <button type="button" class="button" id="expandir-divisas" aria-haspopup="dialog">Pantalla grande</button>
+        </div>
       </div>
       <div class="zona__cuerpo zona__cuerpo--divisas" id="cuerpo-divisas">
         <p class="vacio">Cargando…</p>
@@ -46,7 +49,10 @@
     <section class="zona zona--mercados" id="zona-mercados" aria-labelledby="t-mercados">
       <div class="zona__cabecera">
         <h2 class="zona__titulo" id="t-mercados"><button type="button" class="zona__titulo-boton" id="abrir-mercados">Renta variable y renta fija <span class="zona__en">(Equities &amp; Fixed income)</span></button></h2>
-        <span class="chip">tiempo real (indicativo) · con retraso · referencias oficiales</span>
+        <div class="zona__herramientas">
+          <span class="chip">tiempo real (indicativo) · con retraso · referencias oficiales</span>
+          <button type="button" class="button" id="expandir-mercados" aria-haspopup="dialog">Pantalla grande</button>
+        </div>
       </div>
       <div class="zona__cuerpo zona__cuerpo--mercados" id="cuerpo-mercados">
         <p class="vacio">Cargando…</p>
@@ -56,7 +62,10 @@
     <section class="zona zona--tipos" id="zona-tipos" aria-labelledby="t-tipos">
       <div class="zona__cabecera">
         <h2 class="zona__titulo" id="t-tipos">Tipos de interés <span class="zona__en">(Interest rates)</span></h2>
-        <span class="chip">referencias oficiales (fuente en cada bloque)</span>
+        <div class="zona__herramientas">
+          <span class="chip">referencias oficiales (fuente en cada bloque)</span>
+          <button type="button" class="button" id="expandir-tipos" aria-pressed="false">Pantalla grande</button>
+        </div>
       </div>
       <div class="zona__cuerpo zona__cuerpo--tipos" id="cuerpo-tipos">
         <p class="vacio">Cargando…</p>
