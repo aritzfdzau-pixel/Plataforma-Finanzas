@@ -58,7 +58,7 @@ export default {
       },
       avisos: [
         'Supone un saldo dispuesto constante igual al saldo medio. En la realidad el saldo cambia cada día y los intereses se calculan sobre los saldos diarios.',
-        '⚠️ Pendiente de verificar: la TAE que publica una entidad para una póliza usa hipótesis normalizadas de disposición; este coste efectivo usa el saldo medio que introduces y no es comparable con ella.',
+        'ℹ️ Supuesto: la TAE que publica una entidad para una póliza usa hipótesis normalizadas de disposición; este coste efectivo usa el saldo medio que introduces y no es comparable con ella.',
         'El excedido suele llevar además una comisión propia y está limitado por la normativa en los créditos a consumidores; aquí solo se incluyen sus intereses.',
       ],
     };

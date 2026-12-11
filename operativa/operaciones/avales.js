@@ -32,7 +32,7 @@ export default {
     const avisos = [
       `Aval ${v.tipoAval === 'tecnico' ? 'técnico: garantiza el cumplimiento de un contrato (licitaciones, buena ejecución, anticipos)' : 'financiero: garantiza el pago de una deuda; suele tener una comisión de riesgo mayor'}. El tipo es solo una etiqueta: no cambia el cálculo.`,
       'Un aval no es financiación: no hay dinero recibido, así que el % anual equivalente es un coste simple sobre el importe avalado, no un tipo de interés.',
-      '⚠️ Pendiente de verificar: se supone que cada periodo iniciado se cobra entero (sin prorrata) y por anticipado; algunas entidades prorratean el último periodo o liquidan hasta la devolución del documento original del aval.',
+      'ℹ️ Supuesto: se supone que cada periodo iniciado se cobra entero (sin prorrata) y por anticipado; algunas entidades prorratean el último periodo o liquidan hasta la devolución del documento original del aval.',
     ];
     if (c.aplicaMinimo) avisos.unshift('Se aplica el mínimo por periodo.');
     return {

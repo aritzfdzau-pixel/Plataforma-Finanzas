@@ -105,8 +105,8 @@ y el punto de ruptura despejado del DSCR del año 1 = 1,20x.
 - Confundir sensibilidad con proyección: son escenarios, no predicciones.
 - Las variables suelen moverse juntas (por ejemplo, Euríbor alto y EBITDA bajo): conviene mirar
   la tabla de dos variables y el escenario pesimista.
-- Los parámetros del banco (PD, LGD, capital, costes) son orientativos. ⚠️ Pendiente de verificar
-  con la metodología de cada banco.
+- Los parámetros del banco (PD, LGD, capital, costes) son orientativos: ℹ️ valores de ejemplo,
+  ajústalos a la metodología de tu entidad.
 - Usa ejemplos inventados: la herramienta es de estudio.
 
 ## Operaciones relacionadas

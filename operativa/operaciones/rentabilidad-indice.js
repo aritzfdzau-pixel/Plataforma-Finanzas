@@ -36,7 +36,7 @@ export default {
       },
       avisos: [
         'La mayoría de índices que se citan (IBEX 35, Euro Stoxx 50, S&P 500) son de precios: no incluyen dividendos. El DAX 40 es de rentabilidad total (performance index).',
-        '⚠️ Pendiente de verificar: la rentabilidad total se aproxima suponiendo dividendos constantes reinvertidos de forma continua; el índice oficial de rentabilidad total reinvierte cada dividendo el día que se paga.',
+        'ℹ️ Supuesto: la rentabilidad total se aproxima suponiendo dividendos constantes reinvertidos de forma continua; el índice oficial de rentabilidad total reinvierte cada dividendo el día que se paga.',
       ],
     };
   },

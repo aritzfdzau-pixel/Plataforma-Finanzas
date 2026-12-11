@@ -33,7 +33,7 @@ comisión por lo **no dispuesto**.
   y el saldo dispuesto es constante e igual al saldo medio.
 - **Coste efectivo anual:** TIR de los flujos (recibe el saldo medio menos comisiones iniciales,
   paga intereses y comisiones en cada liquidación y devuelve el saldo al final) anualizada.
-  ⚠️ Pendiente de verificar: la TAE que publican las entidades para una póliza usa hipótesis
+  ℹ️ Supuesto: la TAE que publican las entidades para una póliza usa hipótesis
   normalizadas de disposición y no es comparable con este coste sobre el saldo medio.
 
 ## Fórmulas

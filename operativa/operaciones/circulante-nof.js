@@ -43,7 +43,7 @@ export default {
     if (diferencia >= 0) avisos.push('El fondo de maniobra cubre las NOF. Un exceso grande puede indicar tesorería ociosa o financiación a largo plazo que no se usa en el circulante.');
     else avisos.push('El déficit se suele cubrir con pólizas de crédito, descuento, factoring o confirming: es financiación a corto que hay que renovar.');
     avisos.push('Los saldos medios dan mejores periodos que los de cierre (el cierre puede estar afectado por la estacionalidad).');
-    if (v.conIva) avisos.push('⚠️ Pendiente de verificar: se supone que todas las ventas y compras llevan el mismo tipo de IVA (exportaciones y operaciones exentas no lo llevan).');
+    if (v.conIva) avisos.push('ℹ️ Supuesto: se supone que todas las ventas y compras llevan el mismo tipo de IVA (exportaciones y operaciones exentas no lo llevan).');
     return {
       resultados: [
         { id: 'cicloCaja', etiqueta: 'Ciclo de caja (cash conversion cycle) = PMA + PMC − PMP', valor: p.cicloCaja, formato: 'dias:1', destacado: true },

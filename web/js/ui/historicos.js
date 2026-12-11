@@ -13,10 +13,16 @@ const ETIQUETA_SUBIDA = 'subida por ti (no sale del navegador)';
 const PERIODOS = [['1A', 'Último año', 365], ['3A', '3 años', 365 * 3], ['TODO', 'Todo', null]];
 
 let promesa = null;
-export function cargarHistoricos() {
-  // no-cache: se revalida con el servidor en cada carga (SOFR y SONIA cambian durante el día, D-062).
-  promesa ??= fetch('../datos/historicos.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  return promesa;
+const pedirHistoricos = (cache) => fetch('../datos/historicos.json', { cache }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+/**
+ * datos/historicos.json, pedido una vez por visita y revalidado con el servidor (no-cache: SOFR
+ * y SONIA cambian durante el día, D-062). Con `recargar` se vuelve a pedir revalidando
+ * con el servidor (D-063); si falla, se conserva lo que había.
+ */
+export function cargarHistoricos({ recargar = false } = {}) {
+  if (!recargar || !promesa) { promesa ??= pedirHistoricos('no-cache'); return promesa; }
+  const nueva = pedirHistoricos('no-cache');
+  return nueva.then((d) => { if (d) promesa = nueva; return d ?? promesa; });
 }
 
 const estado = { series: [], id: null, comparar: '', periodo: '3A', mm: true };

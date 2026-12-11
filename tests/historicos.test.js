@@ -227,3 +227,15 @@ test('Tipos: la fila muestra la hora de la última comprobación (hora de Madrid
   assert.equal(sofr.intradia, '2026-12-11T13:15:00Z');
   assert.ok(sofr.comprobacion);
 });
+
+// --- Recarga automática de la zona «Tipos de interés» (D-063) ---
+import { tocaRefrescar, REFRESCO_TIPOS_MS } from '../web/js/lib/tipos.js';
+
+test('tocaRefrescar: cada 15 minutos y solo con la página visible', () => {
+  assert.equal(REFRESCO_TIPOS_MS, 15 * 60 * 1000);
+  const t0 = Date.parse('2026-12-11T10:00:00Z');
+  assert.equal(tocaRefrescar(t0, t0 + 14 * 60 * 1000), false);
+  assert.equal(tocaRefrescar(t0, t0 + 15 * 60 * 1000), true);
+  assert.equal(tocaRefrescar(t0, t0 + 60 * 60 * 1000, false), false); // pestaña oculta
+  assert.equal(tocaRefrescar(null, t0), false); // aún no ha cargado
+});

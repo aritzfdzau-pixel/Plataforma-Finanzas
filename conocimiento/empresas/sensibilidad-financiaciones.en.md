@@ -61,7 +61,7 @@ EBITDA ±10 % matters most (1.09x / 1.42x). With EBITDA −10 % and Euribor +100
 ## Risks
 - Reading the tornado without looking at the step sizes.
 - Confusing sensitivity with forecasting: these are scenarios, not predictions.
-- Bank parameters are illustrative. ⚠️ Pending verification against each bank's methodology.
+- Bank parameters are illustrative. ℹ️ Example values: adjust them to your own bank's methodology.
 
 ## Related operations
 - [Loan sensitivity analysis](#op=sensibilidad-financiacion)

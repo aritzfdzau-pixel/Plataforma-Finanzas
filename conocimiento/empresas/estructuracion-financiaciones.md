@@ -149,7 +149,7 @@ punto de ruptura, despejado del DSCR del año 1 = 1,20x).
   cerrado.
 - Subida del Euríbor en la parte no cubierta por el swap.
 - Los parámetros del banco (PD, LGD, % de capital, costes) son **orientativos** y no son los de
-  ninguna entidad. ⚠️ Pendiente de verificar con la metodología de cada banco.
+  ninguna entidad: ℹ️ valores de ejemplo, ajústalos a la metodología de la tuya.
 - Introducir datos reales de clientes: la herramienta es de estudio; usa ejemplos inventados.
 
 ## Operaciones relacionadas

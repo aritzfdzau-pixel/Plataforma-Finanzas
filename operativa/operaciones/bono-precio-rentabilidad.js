@@ -54,7 +54,7 @@ export default {
       },
       avisos: [
         'Precio y rentabilidad se mueven en sentido contrario: si la rentabilidad sube, el precio baja (y más cuanto más largo es el bono).',
-        '⚠️ Pendiente de verificar: entre dos fechas de cupón el mercado añade el cupón corrido y usa la base Act/Act; aquí se calcula solo en fecha de cupón.',
+        'ℹ️ Supuesto: entre dos fechas de cupón el mercado añade el cupón corrido y usa la base Act/Act; aquí se calcula solo en fecha de cupón.',
       ],
     };
   },

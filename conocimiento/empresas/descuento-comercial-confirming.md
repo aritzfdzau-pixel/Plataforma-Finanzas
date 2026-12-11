@@ -39,7 +39,7 @@ fuentes: ["Manuales generales de gestión financiera a corto plazo"]
 - **Cliente pagador:** coste = comisión del servicio + gastos + intereses del aplazamiento
   (nominal × tipo × días de aplazamiento / base). Si aplaza, su coste efectivo anual compara lo
   que deja de pagar hoy (nominal − comisión − gastos) con lo que paga en la fecha aplazada
-  (nominal + intereses). ⚠️ Pendiente de verificar: muchas líneas no cobran nada al cliente
+  (nominal + intereses). ℹ️ Supuesto: muchas líneas no cobran nada al cliente
   pagador; se supone que la comisión se paga en la fecha original.
 
 ## Fórmulas

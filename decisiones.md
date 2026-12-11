@@ -1021,3 +1021,28 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   plan y D-044): se sigue usando la media mensual oficial del BCE y del Banco de España, y la
   zona enlaza a la web de EMMI para consultarlo. No hay Euribor a 2 meses: los plazos son 1
   semana, 1, 3, 6 y 12 meses.
+
+## D-063 · 2026-12-11 · Ajuste · Advertencias que se cierran sin red externa
+
+- **Decisión (Aritz):** cerrar las advertencias que no necesitan consultar fuentes externas.
+- **Zona «Tipos de interés» que se actualiza sola:** cada 15 minutos con la página visible, y al
+  volver a la pestaña si ya tocaba (`tocaRefrescar` en `web/js/lib/tipos.js`; un solo
+  temporizador). Pide `historicos.json` revalidando con el servidor (`cargarHistoricos({ recargar:
+  true })`); si falla, se queda lo que había. El pie dice a qué hora se comprobó.
+- **GitHub Actions en Node 24** (fuera el aviso «Node.js 20 is deprecated» y los de `punycode` y
+  `url.parse`, que venían de las propias acciones): `checkout@v6`, `setup-node@v6` (con
+  `package-manager-cache: false`, no hay dependencias), `configure-pages@v6`,
+  `upload-pages-artifact@v5` y `deploy-pages@v5`. Comprobado en el `action.yml` de cada versión
+  que usan `node24`.
+- **Se quita el ⚠️ del JSON del Banco de España:** la respuesta real se lee bien en cada descarga
+  diaria desde el 2026-11-24 (D-026).
+- **«Supuesto» en vez de «Pendiente de verificar»:** lo que depende de cada entidad no se puede
+  verificar con una fuente; se mantiene el aviso, ahora como «ℹ️ Supuesto:» o «ℹ️ Valores de
+  ejemplo». Afecta a póliza, factoring, confirming, avales, IVA del circulante, bono en fecha de
+  cupón, rentabilidad total del índice y parámetros del banco del estructurador y de la
+  sensibilidad (D-032, D-039, D-056 y D-058 quedan como supuestos). Así la lista de pendientes
+  solo tiene lo que se puede cerrar con una fuente.
+- **Siguen pendientes** (necesitan red externa o la web publicada): normativa (TAE en días/365,
+  Ley 5/2019, interés legal 2026, CRR art. 224), bases del CNY y el NZD, Letras a interés simple,
+  rangos de los ratios, composición de índices, bonos del Reino Unido, serie diaria del bono
+  español, encuesta del BIS y los widgets de TradingView y enlaces de empresas en Pages.

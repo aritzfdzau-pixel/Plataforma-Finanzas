@@ -100,7 +100,7 @@ calculator and checked against LibreOffice Calc.
 - Refinancing risk on the bullet.
 - Higher Euribor on the unhedged part.
 - Bank parameters (PD, LGD, capital, costs) are **illustrative**, not any bank's methodology.
-  ⚠️ Pending verification against each bank's methodology.
+  ℹ️ Example values: adjust them to your own bank's methodology.
 
 ## Related operations
 - [Loan structurer](#op=estructurador-financiacion)

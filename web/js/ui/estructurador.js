@@ -451,7 +451,7 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
         control('banco.capital', { etiqueta: 'Capital (% de la exposición)', tipo: 'pct', max: 0.3 }),
         control('banco.costeCapital', { etiqueta: 'Coste de capital objetivo', tipo: 'pct', max: 0.25 }),
         control('banco.impuesto', { etiqueta: 'Impuesto del banco', tipo: 'pct', max: 0.5 }),
-        h('small', { class: 'campo__ayuda' }, '⚠️ Pendiente de verificar: valores de ejemplo, no son la metodología de ninguna entidad.')),
+        h('small', { class: 'campo__ayuda' }, 'ℹ️ Valores de ejemplo: no son la metodología de ninguna entidad. Ajústalos a la tuya.')),
       grupo('Cálculo',
         seleccion('calculo.periodicidad', 'Periodicidad de pago', [[1, 'Anual'], [2, 'Semestral'], [4, 'Trimestral']], { numero: true }),
         seleccion('calculo.base', 'Base de cálculo', [['30/360', '30/360'], ['ACT/360', 'Act/360'], ['ACT/365', 'Act/365']])),

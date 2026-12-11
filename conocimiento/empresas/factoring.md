@@ -36,8 +36,7 @@ insolvencia de los deudores que acepta.
 - **Con recurso:** si el deudor no paga, la empresa devuelve lo anticipado. **Sin recurso:** la
   entidad asume la insolvencia (no los litigios comerciales) y suele cobrar más.
 
-⚠️ Pendiente de verificar: algunas entidades liquidan los intereses a vencimiento y no por
-anticipado; las comisiones de servicio del factoring pueden llevar IVA (no incluido).
+ℹ️ Supuesto: intereses por anticipado; algunas entidades los liquidan a vencimiento; las comisiones de servicio del factoring pueden llevar IVA (no incluido).
 
 ## Fórmulas
 $$
