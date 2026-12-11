@@ -14,7 +14,8 @@ const PERIODOS = [['1A', 'Último año', 365], ['3A', '3 años', 365 * 3], ['TOD
 
 let promesa = null;
 export function cargarHistoricos() {
-  promesa ??= fetch('../datos/historicos.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // no-cache: se revalida con el servidor en cada carga (SOFR y SONIA cambian durante el día, D-062).
+  promesa ??= fetch('../datos/historicos.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   return promesa;
 }
 

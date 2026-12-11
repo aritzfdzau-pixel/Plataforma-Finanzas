@@ -110,6 +110,25 @@ export function parsearCsvBoe(texto) {
   return ordenar(puntos);
 }
 
+/**
+ * JSON de la API de mercados de la Fed de Nueva York (tipos de referencia, D-062):
+ * { refRates: [{ effectiveDate: "2026-12-10", percentRate: 3.91, … }] }.
+ * ⚠️ Pendiente de verificar los nombres de los campos con la respuesta real (se comprueban en
+ * el registro de Actions; si cambian, la serie diaria de FRED sigue funcionando).
+ */
+export function parsearJsonNyFed(texto) {
+  const j = typeof texto === 'string' ? JSON.parse(texto) : texto;
+  if (!Array.isArray(j?.refRates)) throw new Error('El JSON de la Fed de Nueva York no tiene refRates');
+  const puntos = [];
+  for (const f of j.refRates) {
+    const ff = normalizarFecha(f?.effectiveDate);
+    const v = f?.percentRate;
+    if (ff && v !== null && v !== '' && Number.isFinite(Number(v))) puntos.push([ff, Number(v)]);
+  }
+  if (!puntos.length) throw new Error('El JSON de la Fed de Nueva York no tiene observaciones');
+  return ordenar(puntos);
+}
+
 /** Lector según el formato de la serie (bce-csv y sdmx-csv comparten TIME_PERIOD / OBS_VALUE). */
 export function parsearSerie(formato, texto) {
   switch (formato) {
@@ -117,6 +136,7 @@ export function parsearSerie(formato, texto) {
     case 'bde-json': return parsearJsonBde(texto);
     case 'fred-csv': return parsearCsvFred(texto);
     case 'boe-csv': return parsearCsvBoe(texto);
+    case 'nyfed-json': return parsearJsonNyFed(texto);
     default: throw new Error(`Formato de serie desconocido: ${formato}`);
   }
 }
@@ -167,4 +187,29 @@ export function necesitaDescarga(anterior, ahora, ids = []) {
   if (ids.some((id) => !anterior.series?.some((s) => s.id === id))) return true; // serie nueva en la configuración
   if (anterior.series?.some((s) => s.estado !== 'ok')) return true;
   return tocaDescargaDiaria(anterior.generado, ahora);
+}
+
+/** Une dos listas de puntos [fecha, valor]: en la misma fecha manda la nueva. Orden ascendente. */
+export function fusionarPuntos(previos, nuevos) {
+  return ordenar([...(previos ?? []), ...(nuevos ?? [])]);
+}
+
+/**
+ * Comprobación intradía (D-062): las series con `intradia` (SOFR, SONIA) se piden en cada
+ * publicación (cada 15 minutos) a la fuente que las publica primero, y los puntos nuevos se
+ * añaden a la serie. `refrescos`: [{ id, puntos }] de las que respondieron. No toca `generado`
+ * ni `estado` (la descarga diaria de las 08:00 sigue igual). Devuelve { datos, nuevos }:
+ * `nuevos` = ids que han ganado alguna fecha.
+ */
+export function aplicarIntradia(datos, refrescos, ahora) {
+  const porId = new Map((refrescos ?? []).filter((r) => r?.puntos?.length).map((r) => [r.id, r.puntos]));
+  const nuevos = [];
+  const series = (datos?.series ?? []).map((s) => {
+    const p = porId.get(s.id);
+    if (!p) return s;
+    const puntos = fusionarPuntos(s.puntos, p);
+    if (puntos.length > (s.puntos?.length ?? 0) || puntos.at(-1)?.[1] !== s.puntos?.at(-1)?.[1]) nuevos.push(s.id);
+    return { ...s, puntos, intradia: ahora };
+  });
+  return { datos: { ...datos, series }, nuevos };
 }

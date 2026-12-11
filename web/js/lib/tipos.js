@@ -18,8 +18,8 @@ export const BLOQUES_TIPOS = Object.freeze([
     { serie: 'euribor-3m', nombre: 'Euribor 3 meses', mensual: true },
     { serie: 'euribor-6m', nombre: 'Euribor 6 meses', mensual: true },
     { serie: 'euribor-12m', nombre: 'Euribor 12 meses (índice hipotecario oficial)', mensual: true },
-    { serie: 'sofr', nombre: 'SOFR (dólar, a un día)' },
-    { serie: 'sonia', nombre: 'SONIA (libra, a un día)' },
+    { serie: 'sofr', nombre: 'SOFR (dólar, a un día)', comprobacion: 'se publica hacia las 14:00 de Madrid, con el dato del día hábil anterior' },
+    { serie: 'sonia', nombre: 'SONIA (libra, a un día)', comprobacion: 'se publica hacia las 10:00 de Madrid, con el dato del día hábil anterior' },
   ] },
 ]);
 
@@ -44,14 +44,21 @@ export function resumenTipo(serie) {
   };
 }
 
-/** Filas listas para pintar: [{ bloque, filas: [{ nombre, serie, etiqueta, resumen, inferior }] }]. */
+/** Filas listas para pintar: [{ bloque, filas: [{ nombre, serie, etiqueta, intradia, resumen, inferior }] }]. */
 export function filasTipos(series) {
   const porId = new Map((series ?? []).map((s) => [s.id, s]));
   return BLOQUES_TIPOS.map((b) => ({
     ...b,
     filas: b.filas.map((f) => {
       const s = porId.get(f.serie);
-      return { ...f, etiqueta: s?.etiqueta ?? null, resumen: resumenTipo(s), resumenInferior: f.inferior ? resumenTipo(porId.get(f.inferior)) : null };
+      return { ...f, etiqueta: s?.etiqueta ?? null, intradia: s?.intradia ?? null, resumen: resumenTipo(s), resumenInferior: f.inferior ? resumenTipo(porId.get(f.inferior)) : null };
     }),
   }));
+}
+
+/** Hora de Madrid (HH:MM) de un instante ISO, o null. */
+export function horaMadrid(iso) {
+  const t = Date.parse(iso ?? '');
+  if (!Number.isFinite(t)) return null;
+  return new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Madrid' }).format(new Date(t));
 }

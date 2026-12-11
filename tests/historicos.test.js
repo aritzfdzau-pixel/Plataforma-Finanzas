@@ -169,3 +169,61 @@ test('escalas: pasos redondos, marcas, decimales, cursor y submuestreo', () => {
   assert.equal(s.at(-1), 4999);
   assert.deepEqual(marcasY(2, 2).marcas.length > 1, true);
 });
+
+// --- Comprobación intradía de SOFR y SONIA (D-062). Datos inventados. ---
+import { parsearJsonNyFed, fusionarPuntos, aplicarIntradia, parsearSerie } from '../scripts/historicos.js';
+import { filasTipos, horaMadrid } from '../web/js/lib/tipos.js';
+
+test('parsearJsonNyFed: refRates con effectiveDate y percentRate, ordenado; rechaza otra forma', () => {
+  const j = JSON.stringify({ refRates: [
+    { effectiveDate: '2026-12-10', type: 'SOFR', percentRate: 3.9 },
+    { effectiveDate: '2026-12-09', type: 'SOFR', percentRate: 3.88 },
+    { effectiveDate: '2026-12-08', type: 'SOFR', percentRate: null },
+  ] });
+  assert.deepEqual(parsearJsonNyFed(j), [['2026-12-09', 3.88], ['2026-12-10', 3.9]]);
+  assert.deepEqual(parsearSerie('nyfed-json', j), parsearJsonNyFed(j));
+  assert.throws(() => parsearJsonNyFed('{"error":"x"}'));
+  assert.throws(() => parsearJsonNyFed('{"refRates":[]}'));
+});
+
+test('fusionarPuntos y aplicarIntradia: añaden la fecha nueva, la nueva manda y no tocan generado ni estado', () => {
+  assert.deepEqual(fusionarPuntos([['2026-12-08', 1], ['2026-12-09', 2]], [['2026-12-09', 2.5], ['2026-12-10', 3]]),
+    [['2026-12-08', 1], ['2026-12-09', 2.5], ['2026-12-10', 3]]);
+  const datos = { generado: '2026-12-11T07:00:00Z', series: [
+    { id: 'sofr', estado: 'ok', puntos: [['2026-12-08', 3.8], ['2026-12-09', 3.85]] },
+    { id: 'sonia', estado: 'ok', puntos: [['2026-12-09', 3.9]] },
+    { id: 'estr', estado: 'ok', puntos: [['2026-12-09', 2.4]] },
+  ] };
+  const { datos: d, nuevos } = aplicarIntradia(datos, [
+    { id: 'sofr', puntos: [['2026-12-09', 3.85], ['2026-12-10', 3.87]] },
+    { id: 'sonia', puntos: [['2026-12-09', 3.9]] },
+  ], '2026-12-11T13:15:00Z');
+  assert.equal(d.generado, datos.generado);
+  assert.deepEqual(nuevos, ['sofr']);
+  assert.deepEqual(d.series[0].puntos.at(-1), ['2026-12-10', 3.87]);
+  assert.equal(d.series[0].intradia, '2026-12-11T13:15:00Z');
+  assert.equal(d.series[0].estado, 'ok');
+  assert.equal(d.series[1].intradia, '2026-12-11T13:15:00Z'); // comprobada aunque sin dato nuevo
+  assert.equal(d.series[2].intradia, undefined); // €STR no se comprueba
+  assert.deepEqual(datos.series[0].puntos.length, 2); // sin mutar la entrada
+});
+
+test('SOFR y SONIA llevan comprobación intradía oficial, sin claves; Euribor no (licencia de EMMI)', () => {
+  const con = SERIES_OFICIALES.filter((s) => s.intradia).map((s) => s.id).sort();
+  assert.deepEqual(con, ['sofr', 'sonia']);
+  for (const s of SERIES_OFICIALES.filter((x) => x.intradia)) {
+    assert.match(s.intradia.url, /^https:\/\/(markets\.newyorkfed\.org|www\.bankofengland\.co\.uk)\//);
+    assert.doesNotMatch(s.intradia.url, /api_?key|token/i);
+  }
+  assert.ok(!SERIES_OFICIALES.some((s) => /emmi/i.test(s.url + JSON.stringify(s.intradia ?? {}))));
+});
+
+test('Tipos: la fila muestra la hora de la última comprobación (hora de Madrid)', () => {
+  assert.equal(horaMadrid('2026-12-11T13:15:00Z'), '14:15');
+  assert.equal(horaMadrid('2026-07-01T08:00:00Z'), '10:00');
+  assert.equal(horaMadrid(null), null);
+  const filas = filasTipos([{ id: 'sofr', etiqueta: 'x', intradia: '2026-12-11T13:15:00Z', puntos: [['2026-12-10', 3.9]] }]);
+  const sofr = filas.flatMap((b) => b.filas).find((f) => f.serie === 'sofr');
+  assert.equal(sofr.intradia, '2026-12-11T13:15:00Z');
+  assert.ok(sofr.comprobacion);
+});
