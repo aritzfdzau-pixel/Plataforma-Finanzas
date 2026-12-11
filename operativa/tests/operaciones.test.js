@@ -216,12 +216,12 @@ test('fx-forward: las 9 divisas del panel tienen base y la de AUD es Act/365', a
   assert.ok(!auto.avisos.some((a) => a.includes('Act/360 supuesta')));
 });
 
-test('fx-forward: aviso ⚠️ solo en las bases sin verificar (CNY, NZD)', async () => {
+test('fx-forward: aviso ⚠️ solo en las bases sin verificar (CNY)', async () => {
   const datos = { spot: '7,8', tipoEur: '3', tipoDivisa: '2', dias: '90' };
-  for (const par of ['CNY', 'NZD']) {
+  for (const par of ['CNY']) {
     assert.ok((await ejecutar('fx-forward', { ...datos, par })).avisos.some((a) => a.includes(`base`) && a.includes(par)), par);
   }
-  for (const par of ['USD', 'AUD', 'CAD', 'HKD']) {
+  for (const par of ['USD', 'AUD', 'CAD', 'HKD', 'NZD']) {
     assert.ok(!(await ejecutar('fx-forward', { ...datos, par })).avisos.some((a) => a.includes('⚠️')), par);
   }
 });
@@ -331,7 +331,7 @@ test('prestamo-amortizacion: comisiones, coste total y TAE con comisiones = Libr
   const r = await ejecutar('prestamo-amortizacion', { carencia: '0' });
   cerca(valor(r, 'taeComisiones'), ref('pre_com_tae'), 1e-9);
   cerca(valor(r, 'costeTotal'), ref('pre_com_total'));
-  assert.ok(r.avisos.some((a) => a.includes('días/365')), 'mantiene el aviso de periodos iguales');
+  assert.ok(r.avisos.some((a) => a.includes('Circular 5/2012') && a.includes('meses normalizados')), 'explica los periodos iguales con la norma');
   const sin = await ejecutar('prestamo-amortizacion', { apertura: '0', estudio: '0', gastos: '0' });
   assert.ok(!sin.resultados.some((x) => x.id === 'taeComisiones'));
 });

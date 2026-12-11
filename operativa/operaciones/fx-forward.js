@@ -4,13 +4,14 @@ import { positivo, entero, exigir } from './_comun.js';
 // Base del mercado monetario de cada divisa (tipo de referencia a un día entre paréntesis).
 // Verificadas (D-021): USD (SOFR) Act/360, GBP (SONIA) Act/365, JPY (TONA) Act/365,
 // CHF (SARON) Act/360, AUD (AONIA/BBSW, ASX y AFMA) Act/365, CAD (CORRA, Banco de Canadá)
-// Act/365, HKD (HONIA) Act/365.
-// ⚠️ Pendiente de verificar: CNY (SHIBOR) Act/360 y NZD (BKBM) Act/365 — ver BASES_SIN_VERIFICAR.
+// Act/365, HKD (HONIA) Act/365. NZD (BKBM) Act/365 fijo: convenios de la NZFMA
+// (Interest Rate Derivative Conventions, dic. 2026; D-064).
+// ⚠️ Pendiente de verificar: CNY (SHIBOR) Act/360 — ver BASES_SIN_VERIFICAR.
 export const BASE_POR_DIVISA = {
   USD: 'ACT/360', GBP: 'ACT/365', JPY: 'ACT/365', CHF: 'ACT/360', CNY: 'ACT/360',
   AUD: 'ACT/365', CAD: 'ACT/365', HKD: 'ACT/365', NZD: 'ACT/365',
 };
-export const BASES_SIN_VERIFICAR = Object.freeze(['CNY', 'NZD']);
+export const BASES_SIN_VERIFICAR = Object.freeze(['CNY']);
 
 export default {
   id: 'fx-forward',

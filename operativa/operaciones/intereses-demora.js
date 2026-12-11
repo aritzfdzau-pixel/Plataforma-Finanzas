@@ -22,7 +22,7 @@ export default {
         { valor: 'pactado', etiqueta: 'Tipo pactado en el contrato' },
       ] },
     { id: 'tipoLegal', etiqueta: 'Interés legal del dinero', unidad: '%', tipo: 'porcentaje', defecto: '3,25', visibleSi: { campo: 'regimen', valor: 'legal' },
-      ayuda: '⚠️ Pendiente de verificar: lo fija cada año la Ley de Presupuestos; comprueba el del año del retraso.' },
+      ayuda: '3,25 % según la última Ley de Presupuestos aprobada (Ley 31/2022, DA 42.ª, para 2023); desde entonces los presupuestos están prorrogados. ⚠️ Pendiente de verificar que sigue vigente en 2026: comprueba el del año del retraso.' },
     { id: 'tipoBce', etiqueta: 'Tipo de referencia del BCE (MRO) del semestre', unidad: '%', tipo: 'porcentaje', defecto: '2,15', visibleSi: { campo: 'regimen', valor: 'comercial' },
       ayuda: 'El vigente el 1 de enero o el 1 de julio; Hacienda lo publica en el BOE cada semestre. El MRO actual está en la zona Tipos de interés.' },
     { id: 'tipoPactado', etiqueta: 'Tipo pactado', unidad: '% anual', tipo: 'porcentaje', defecto: '5,00', visibleSi: { campo: 'regimen', valor: 'pactado' } },

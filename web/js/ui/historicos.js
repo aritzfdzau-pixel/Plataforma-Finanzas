@@ -8,9 +8,16 @@ import {
   leerCsvSerie, analizar, desde, correlacionSeries, mediasMoviles, NOMBRE_PERIODICIDAD, MAX_BYTES_CSV,
 } from '../lib/series.js';
 import { graficaLineas } from './grafica.js';
+import { avisosDe } from '../lib/tipos.js';
 
 const ETIQUETA_SUBIDA = 'subida por ti (no sale del navegador)';
 const PERIODOS = [['1A', 'Último año', 365], ['3A', '3 años', 365 * 3], ['TODO', 'Todo', null]];
+
+/** Avisos que exigen las condiciones de uso de algunas fuentes (SOFR, Banco de Inglaterra; D-064). */
+export function notaAvisos(series) {
+  const avisos = avisosDe(series);
+  return avisos.length ? h('p', { class: 'nota-licencia' }, avisos.map((a) => h('small', { lang: 'en' }, a))) : null;
+}
 
 let promesa = null;
 const pedirHistoricos = (cache) => fetch('../datos/historicos.json', { cache }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -81,7 +88,8 @@ function resumen(datos) {
   const generales = datos.series.filter((s) => s.grupo !== 'renta-fija');
   const rf = datos.series.filter((s) => s.grupo === 'renta-fija');
   return h('div', { class: 'historicos__resumen' }, tablaResumen(generales),
-    rf.length ? h('details', { class: 'tabla-op' }, h('summary', {}, `Renta fija soberana: rentabilidades y primas de riesgo (${rf.length} series)`), tablaResumen(rf)) : null);
+    rf.length ? h('details', { class: 'tabla-op' }, h('summary', {}, `Renta fija soberana: rentabilidades y primas de riesgo (${rf.length} series)`), tablaResumen(rf)) : null,
+    notaAvisos(datos.series));
 }
 
 function tablaResumen(series) {
@@ -140,6 +148,7 @@ function pintarAnalisis() {
   cont.append(
     h('p', { class: 'historicos__cabecera' }, h('span', { class: 'chip' }, serie.etiqueta),
       ` ${serie.nombre} · ${serie.unidad} · ${fechaEs(st.desde)} – ${fechaEs(st.hasta)} · ${st.n} observaciones · periodicidad ${NOMBRE_PERIODICIDAD[st.periodosPorAnio]}`),
+    notaAvisos([serie]),
     graficaLineas({
       fechas,
       titulo: `Evolución de ${serie.nombre}`,

@@ -7,7 +7,7 @@ etiquetas: [demora, interes-legal-del-dinero, ley-3-2004, morosidad, impago]
 operaciones: [intereses-demora]
 patrones: [P-001, P-002]
 fecha_creacion: 2026-11-27
-ultima_revision: 2026-11-27
+ultima_revision: 2026-12-11
 fuentes: ["Ley 3/2004, de medidas de lucha contra la morosidad en las operaciones comerciales (art. 7)", "Código Civil, art. 1108 (interés legal a falta de pacto)", "Ley de Presupuestos Generales del Estado (fija cada año el interés legal del dinero)", "BOE — resolución semestral de la Secretaría General del Tesoro con el tipo de demora comercial"]
 ---
 
@@ -46,7 +46,7 @@ vencimiento el 01/10/2026 y pago el 15/12/2026 (75 días):
 
 | Tipo aplicado | Intereses |
 | --- | --- |
-| Interés legal del dinero 3,25 % (⚠️ Pendiente de verificar para 2026) | 100,17 € |
+| Interés legal del dinero 3,25 % (Ley 31/2022, DA 42.ª; presupuestos prorrogados desde 2024: ⚠️ Pendiente de verificar que sigue vigente en 2026) | 100,17 € |
 | Demora comercial: MRO 2,15 % + 8 p. p. = 10,15 % (MRO del ejemplo) | 312,84 € |
 
 Verificado con LibreOffice Calc (días con `FECHA`).

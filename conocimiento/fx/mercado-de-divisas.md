@@ -7,7 +7,7 @@ etiquetas: [forex, cotizacion, bid-ask, tipo-cruzado, spot, tom-next, swap, ries
 operaciones: []
 patrones: [P-007, P-008]
 fecha_creacion: 2026-11-24
-ultima_revision: 2026-11-24
+ultima_revision: 2026-12-11
 fuentes: ["BIS — Triennial Central Bank Survey (volumen del mercado de divisas)", "BCE — tipos de cambio de referencia del euro", "Hull, J. C. — Options, Futures and Other Derivatives"]
 ---
 
@@ -64,10 +64,11 @@ son dos patas opuestas: una compra (o venta) en una fecha y la operación contra
 *tom-next* es un swap de T+1 a T+2. Los **puntos swap** son la diferencia forward − spot en
 unidades del 4.º decimal (*pips*; 2.º decimal en pares con JPY), **no** un porcentaje.
 
-**Tamaño.** La encuesta trienal del BIS de 2022 situó el volumen en unos 7,5 billones de
-dólares diarios (en inglés, *7.5 trillion*: en español "billón" = 10¹²). Londres concentra la
-mayor parte, seguido de Nueva York. ⚠️ Pendiente de verificar la cifra de la encuesta de
-2025, que apunta a un volumen mayor.
+**Tamaño.** La encuesta trienal del BIS de 2025 situó el volumen en 9,6 billones de dólares
+diarios en abril de 2025 (en inglés, *9.6 trillion*: en español "billón" = 10¹²), un 28 % más
+que en 2022. El dólar está en uno de los dos lados del 89 % de las operaciones. Las mesas de
+Reino Unido, EE. UU., Singapur y Hong Kong concentran el 75 % de la negociación; Londres es la
+primera plaza, seguida de Nueva York.
 
 ## Fórmulas
 $$
@@ -114,6 +115,6 @@ Cotizaciones inventadas: EUR/USD 1,0850/1,0852; USD/CHF 0,8800; USD/JPY 150,00; 
 - [Conversión con el tipo de referencia del BCE](#op=fx-conversion-bce)
 
 ## Fuentes
-- BIS — *Triennial Central Bank Survey* de divisas y derivados OTC (volúmenes por divisa y plaza).
+- BIS — *Triennial Central Bank Survey* de divisas y derivados OTC (volúmenes por divisa y plaza); nota de prensa de la encuesta de 2025 (bis.org/press/p250930.htm).
 - BCE — información pública sobre los tipos de cambio de referencia del euro.
 - Hull, J. C. — *Options, Futures and Other Derivatives*: mercado de divisas y forwards.

@@ -18,8 +18,8 @@ export const BLOQUES_TIPOS = Object.freeze([
     { serie: 'euribor-3m', nombre: 'Euribor 3 meses', mensual: true },
     { serie: 'euribor-6m', nombre: 'Euribor 6 meses', mensual: true },
     { serie: 'euribor-12m', nombre: 'Euribor 12 meses (índice hipotecario oficial)', mensual: true },
-    { serie: 'sofr', nombre: 'SOFR (dólar, a un día)', comprobacion: 'se publica hacia las 14:00 de Madrid, con el dato del día hábil anterior' },
-    { serie: 'sonia', nombre: 'SONIA (libra, a un día)', comprobacion: 'se publica hacia las 10:00 de Madrid, con el dato del día hábil anterior' },
+    { serie: 'sofr', nombre: 'SOFR (dólar, a un día)', comprobacion: 'la Fed de Nueva York lo publica hacia las 14:00 de Madrid (8:00 de Nueva York), con el dato del día hábil anterior' },
+    { serie: 'sonia', nombre: 'SONIA (libra, a un día)', comprobacion: 'gratis, el Banco de Inglaterra lo deja en su base de datos hacia las 11:00 de Madrid, con el dato de dos días hábiles antes (el del día anterior solo llega a quien tiene licencia)' },
   ] },
 ]);
 
@@ -59,9 +59,14 @@ export function filasTipos(series) {
     ...b,
     filas: b.filas.map((f) => {
       const s = porId.get(f.serie);
-      return { ...f, etiqueta: s?.etiqueta ?? null, intradia: s?.intradia ?? null, resumen: resumenTipo(s), resumenInferior: f.inferior ? resumenTipo(porId.get(f.inferior)) : null };
+      return { ...f, etiqueta: s?.etiqueta ?? null, intradia: s?.intradia ?? null, aviso: s?.aviso ?? null, resumen: resumenTipo(s), resumenInferior: f.inferior ? resumenTipo(porId.get(f.inferior)) : null };
     }),
   }));
+}
+
+/** Avisos de licencia distintos de unas series (D-064), en el orden en que aparecen. */
+export function avisosDe(series) {
+  return [...new Set((series ?? []).map((s) => s?.aviso).filter(Boolean))];
 }
 
 /** Hora de Madrid (HH:MM) de un instante ISO, o null. */

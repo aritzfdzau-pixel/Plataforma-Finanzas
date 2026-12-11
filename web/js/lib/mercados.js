@@ -60,7 +60,7 @@ export const simboloGraficoPorId = (id) => SIMBOLOS_GRAFICO.find((x) => x.id ===
 // --- Renta fija soberana ----------------------------------------------------
 // Series de datos/historicos.json (scripts/series-oficiales.js). Rentabilidad (yield) en %.
 export const PAISES_RF = Object.freeze([
-  { codigo: 'ES', nombre: 'España', plazos: { 10: 'es10y-m' }, prima: 'prima-es', nota: 'Solo 10 años (media mensual del BCE): no hay curva diaria oficial sin clave (D-036).' },
+  { codigo: 'ES', nombre: 'España', plazos: { 3: 'es3y', 5: 'es5y', 10: 'es10y' }, prima: 'prima-es', nota: 'Rentabilidad diaria del mercado secundario de Bonos y Obligaciones del Estado (Banco de España, media de las operaciones; D-064). La prima de riesgo usa la media mensual del BCE.' },
   { codigo: 'DE', nombre: 'Alemania', plazos: { 2: 'de2y', 5: 'de5y', 10: 'de10y', 30: 'de30y' }, prima: null, nota: 'Curva del Bundesbank (valores federales cotizados), diaria. El Bund es la referencia de las primas.' },
   { codigo: 'FR', nombre: 'Francia', plazos: { 10: 'fr10y-m' }, prima: 'prima-fr', nota: 'Solo 10 años (media mensual del BCE).' },
   { codigo: 'IT', nombre: 'Italia', plazos: { 10: 'it10y-m' }, prima: 'prima-it', nota: 'Solo 10 años (media mensual del BCE).' },
@@ -71,7 +71,7 @@ export const PAISES_RF = Object.freeze([
 
 /** Línea compacta de la portada: bono a 10 años de ES, DE, GB y US y prima ES–DE. */
 export const LINEA_RF = Object.freeze([
-  { codigo: 'ES10Y', nombre: 'España 10a', serie: 'es10y-m' },
+  { codigo: 'ES10Y', nombre: 'España 10a', serie: 'es10y' },
   { codigo: 'DE10Y', nombre: 'Alemania 10a', serie: 'de10y' },
   { codigo: 'GB10Y', nombre: 'R. Unido 10a', serie: 'gb10y' },
   { codigo: 'US10Y', nombre: 'EE. UU. 10a', serie: 'us10y' },

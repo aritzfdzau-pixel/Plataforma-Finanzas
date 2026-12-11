@@ -7,7 +7,7 @@ etiquetas: [prestamo, amortizacion, cuadro, carencia, financiacion, bullet, cuot
 operaciones: [prestamo-amortizacion]
 patrones: [P-003, P-004, P-005]
 fecha_creacion: 2026-11-24
-ultima_revision: 2026-11-25
+ultima_revision: 2026-12-11
 fuentes: ["Manuales generales de matemática financiera (rentas y préstamos)"]
 ---
 
@@ -45,9 +45,8 @@ La **carencia** es un periodo inicial sin amortizar capital.
   devuelve.
 - **Coste financiero total** = intereses + comisiones + gastos.
 - **TAE con comisiones:** tipo que iguala lo recibido neto con las cuotas del cuadro (TIR de los
-  flujos), anualizado. ⚠️ Pendiente de verificar: se calcula con periodos iguales (1/m de año);
-  la normativa del Banco de España mide el tiempo en días/365, lo que puede dar diferencias
-  mínimas. Qué gastos entran en la TAE depende de la normativa aplicable.
+  flujos), anualizado, con periodos iguales de 1/m de año (la Circular 5/2012 del Banco de
+  España, anejo 7, admite los «doce meses normalizados»). Qué gastos entran en la TAE depende de la normativa aplicable.
 
 ## Fórmulas
 $$

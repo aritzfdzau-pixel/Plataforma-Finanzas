@@ -44,7 +44,7 @@ export default {
     { id: 'tipoDeudor', etiqueta: 'Tipo deudor', unidad: '% anual', tipo: 'porcentaje', defecto: '7,00', grupo: 'Condiciones', visibleSi: { campo: 'conDeudor', valor: 'si' } },
     { id: 'conRetencion', etiqueta: 'Aplicar retención sobre los intereses acreedores', tipo: 'casilla', defecto: 'si', grupo: 'Condiciones' },
     { id: 'retencion', etiqueta: 'Retención', unidad: '%', tipo: 'porcentaje', defecto: '19,00', grupo: 'Condiciones', visibleSi: { campo: 'conRetencion', valor: 'si' },
-      ayuda: 'Retención a cuenta del IRPF sobre rendimientos del capital mobiliario; comprueba el tipo vigente.' },
+      ayuda: 'Retención a cuenta del IRPF sobre rendimientos del capital mobiliario: 19 % (Ley 35/2006 del IRPF, art. 101.4).' },
     { id: 'base', etiqueta: 'Base de cálculo', tipo: 'seleccion', defecto: 'ACT/365', opciones: BASES_OPCIONES, grupo: 'Condiciones' },
   ],
   calcular(v) {

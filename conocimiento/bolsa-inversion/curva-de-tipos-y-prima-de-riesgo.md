@@ -7,7 +7,7 @@ etiquetas: [renta-fija, fixed-income, curva-de-tipos, prima-de-riesgo, spread, b
 operaciones: [bono-precio-rentabilidad]
 patrones: [P-023, P-024, P-004]
 fecha_creacion: 2026-11-25
-ultima_revision: 2026-11-25
+ultima_revision: 2026-12-11
 fuentes: ["BCE — curvas de tipos del área del euro y tipos a largo plazo (criterio de convergencia)", "Bundesbank, Banco de Inglaterra y Reserva Federal — estadísticas públicas de rentabilidades", "Manuales generales de renta fija"]
 ---
 
@@ -38,11 +38,12 @@ fuentes: ["BCE — curvas de tipos del área del euro y tipos a largo plazo (cri
   - Reino Unido: Banco de Inglaterra, diaria.
   - EE. UU.: Reserva Federal (FRED), diaria.
   - Zona euro: curva AAA del BCE, diaria.
-  - España, Francia e Italia: solo el 10 años en media mensual (BCE).
-
-  ⚠️ Pendiente de verificar: no hay una curva diaria española oficial sin clave localizada; el
-  Banco de España publica la rentabilidad diaria del 10 años en sus tablas, pero no se ha
-  confirmado su código de serie.
+  - España: Banco de España, diaria, a 3, 5 y 10 años (series D_G0B1F0ZN, D_G0B1F0ZO y
+    D_G0B1F0ZP de la tabla ti_1_3: mercado secundario, conjunto del mercado, operaciones
+    simples al contado). Es la media de las operaciones del día, no una curva ajustada: no es
+    comparable punto a punto con la curva del Bundesbank.
+  - España, Francia e Italia: además, el 10 años en media mensual (BCE), que es la base común de
+    las primas de riesgo.
 - **Convención del precio:** en fecha de cupón, por 100 de nominal, sin cupón corrido; la
   rentabilidad se compone con la frecuencia del cupón (anual en los bonos del Estado español y
   alemán, semestral en el Treasury y el Gilt).

@@ -624,7 +624,7 @@ export function semaforoDscr(dscr) {
 // P-026 · Valoración de ratios frente a rangos orientativos y evolución entre dos años
 // ---------------------------------------------------------------------------
 // Rangos: referencias generales de manuales de análisis de estados financieros; dependen del
-// sector y del tamaño, y NO son criterios de ningún banco (D-042). ⚠️ Pendiente de verificar.
+// sector y del tamaño, y NO son criterios de ningún banco (D-042). Supuesto orientativo (D-064).
 // mejor: 'alto' (cuanto más, mejor) o 'bajo' (cuanto menos, mejor). Cada tramo: [desde, nivel]
 // en orden creciente; el último tramo cuyo «desde» sea ≤ valor es el que aplica.
 export const RANGOS_RATIOS = Object.freeze({

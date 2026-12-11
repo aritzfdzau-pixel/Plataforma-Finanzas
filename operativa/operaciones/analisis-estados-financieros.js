@@ -228,8 +228,8 @@ export default {
 
     avisos.push(
       `Rangos recomendados: referencias generales de manuales de análisis financiero, no criterios de ningún banco; cada sector tiene los suyos. DFN/EBITDA < ${UMBRALES_DFN_EBITDA.comodo}x cómodo, ${UMBRALES_DFN_EBITDA.comodo}x–${UMBRALES_DFN_EBITDA.elevado}x zona de vigilancia, ≥ ${UMBRALES_DFN_EBITDA.elevado}x elevado; DSCR ≥ ${UMBRALES_DSCR.aceptable.toFixed(2).replace('.', ',')}x aceptable, < ${UMBRALES_DSCR.noCubre.toFixed(2).replace('.', ',')}x no cubre el servicio de la deuda.`,
-      '⚠️ Pendiente de verificar: hay variantes habituales de estas definiciones. Autonomía financiera también se calcula como patrimonio neto / pasivo exigible; el EBITDA a veces suma deterioros y otros resultados no recurrentes; el flujo del DSCR puede ser EBITDA − impuestos − CAPEX ± variación del circulante u otra definición pactada en cada contrato; el pasivo se toma como activo − patrimonio neto (pasivo exigible).',
-      '⚠️ Pendiente de verificar: los rangos recomendados (D-042) son orientativos y conviene contrastarlos con las medias del sector (p. ej., Central de Balances del Banco de España).',
+      'ℹ️ Supuesto: hay variantes habituales de estas definiciones. Autonomía financiera también se calcula como patrimonio neto / pasivo exigible; el EBITDA a veces suma deterioros y otros resultados no recurrentes; el flujo del DSCR puede ser EBITDA − impuestos − CAPEX ± variación del circulante u otra definición pactada en cada contrato; el pasivo se toma como activo − patrimonio neto (pasivo exigible).',
+      'ℹ️ Supuesto: los rangos recomendados (D-042) son orientativos; para comparar con empresas del mismo sector y tamaño, usa las medias de la Central de Balances del Banco de España.',
     );
     return {
       resultados: [...resumen, ...res],

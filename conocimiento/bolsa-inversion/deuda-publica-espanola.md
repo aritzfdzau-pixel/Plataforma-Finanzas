@@ -7,7 +7,7 @@ etiquetas: [renta-fija, letras-del-tesoro, bonos, obligaciones, curva-de-tipos, 
 operaciones: []
 patrones: [P-001, P-002, P-004]
 fecha_creacion: 2026-11-24
-ultima_revision: 2026-11-25
+ultima_revision: 2026-12-11
 fuentes: ["Tesoro Público — información pública sobre instrumentos y subastas", "Banco de España — mercado de deuda pública anotada"]
 ---
 
@@ -34,8 +34,11 @@ mediante anotaciones en cuenta:
   el mercado secundario.
 - **Precio y rentabilidad se mueven en sentido contrario**: si suben los tipos, baja el precio
   de los bonos ya emitidos (más cuanto más largo es el plazo).
-- ⚠️ Pendiente de verificar: para Letras de hasta un año el Tesoro usa interés **simple** en
-  base **Act/360**; para plazos mayores, capitalización compuesta en base Act/365.
+- **Letras:** el Tesoro calcula precio y tipo con base **360**. Hasta un año natural, interés
+  **simple**: P = 100 / (1 + d·i/360); a más de un año, **compuesto**: P = 100 / (1 + i)^(d/360),
+  con *d* = días hasta el vencimiento e *i* = tipo efectivo anual (orden anual de creación de
+  Deuda del Estado, p. ej. Orden ETD/18/2022, art. 14). Los Bonos y Obligaciones pagan cupón y se
+  valoran por su TIR.
 - **Curva de tipos**: rentabilidad frente a plazo. Normalmente es **creciente** (se exige más
   por prestar a más plazo). Si se **invierte** (cortos por encima de largos), el mercado suele
   anticipar bajadas de tipos o una desaceleración; ha ocurrido en economías desarrolladas
@@ -86,4 +89,5 @@ flujos −precio, cupones y, el último año, cupón + nominal.
 
 ## Fuentes
 - Tesoro Público — información pública sobre Letras, Bonos y Obligaciones y su calendario de subastas.
-- Banco de España — mercado de deuda pública anotada.
+- Banco de España — mercado de deuda pública anotada; rentabilidades diarias del mercado secundario (tabla ti_1_3).
+- BOE — Orden ETD/18/2022, art. 14 (cálculo del tipo de interés de las Letras del Tesoro).

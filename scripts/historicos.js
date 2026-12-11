@@ -153,7 +153,7 @@ export function construirHistoricos(resultados, anteriores, ahora) {
   const previas = new Map((anteriores ?? []).map((s) => [s.id, s]));
   const series = resultados.map(({ serie, puntos, error }) => {
     const base = { id: serie.id, nombre: serie.nombre, tipo: serie.tipo, unidad: serie.unidad, etiqueta: serie.etiqueta, fuenteUrl: serie.url };
-    for (const k of ['grupo', 'pais', 'plazo', 'derivada']) if (serie[k] !== undefined) base[k] = serie[k];
+    for (const k of ['grupo', 'pais', 'plazo', 'derivada', 'aviso']) if (serie[k] !== undefined) base[k] = serie[k];
     if (!error) return { ...base, estado: 'ok', actualizado: ahora, puntos };
     const previa = previas.get(serie.id);
     if (previa?.puntos?.length) return { ...base, estado: 'error', error, actualizado: previa.actualizado ?? null, puntos: previa.puntos };

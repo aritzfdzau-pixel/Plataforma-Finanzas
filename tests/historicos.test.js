@@ -239,3 +239,33 @@ test('tocaRefrescar: cada 15 minutos y solo con la página visible', () => {
   assert.equal(tocaRefrescar(t0, t0 + 60 * 60 * 1000, false), false); // pestaña oculta
   assert.equal(tocaRefrescar(null, t0), false); // aún no ha cargado
 });
+
+// --- Fuentes verificadas (D-064) ---
+import { AVISO_SOFR, AVISO_OGL } from '../scripts/series-oficiales.js';
+import { avisosDe } from '../web/js/lib/tipos.js';
+import { PAISES_RF, LINEA_RF, seriePorCodigo } from '../web/js/lib/mercados.js';
+
+test('D-064: avisos de licencia del SOFR y del Banco de Inglaterra en sus series', () => {
+  const porId = new Map(SERIES_OFICIALES.map((s) => [s.id, s]));
+  assert.match(AVISO_SOFR, /subject to the Terms of Use posted at newyorkfed\.org/);
+  assert.match(AVISO_SOFR, /does not sanction or endorse any particular republication, and has no liability for your use\./);
+  assert.equal(porId.get('sofr').aviso, AVISO_SOFR);
+  for (const id of ['sonia', 'boe-bank-rate', 'gb5y', 'gb10y']) assert.equal(porId.get(id).aviso, AVISO_OGL, id);
+  assert.match(AVISO_OGL, /Open Government Licence v3\.0/);
+  const d = construirHistoricos([{ serie: porId.get('sofr'), puntos: [['2026-12-10', 3.9]] }], [], '2026-12-11T13:00:00Z');
+  assert.equal(d.series[0].aviso, AVISO_SOFR);
+  assert.deepEqual(avisosDe([{ aviso: 'a' }, { aviso: 'a' }, {}, null, { aviso: 'b' }]), ['a', 'b']);
+});
+
+test('D-064: bono español diario del Banco de España (3, 5 y 10 años) en la curva y la portada', () => {
+  for (const [id, codigo] of [['es3y', 'D_G0B1F0ZN'], ['es5y', 'D_G0B1F0ZO'], ['es10y', 'D_G0B1F0ZP']]) {
+    const s = SERIES_OFICIALES.find((x) => x.id === id);
+    assert.equal(s.formato, 'bde-json');
+    assert.equal(s.pais, 'ES');
+    assert.ok(s.url.startsWith('https://app.bde.es/bierest/') && s.url.includes(`series=${codigo}`), id);
+  }
+  assert.deepEqual(PAISES_RF.find((p) => p.codigo === 'ES').plazos, { 3: 'es3y', 5: 'es5y', 10: 'es10y' });
+  assert.equal(LINEA_RF.find((x) => x.codigo === 'ES10Y').serie, 'es10y');
+  assert.equal(seriePorCodigo('ES10Y'), 'es10y');
+  assert.ok(SERIES_OFICIALES.some((s) => s.id === 'es10y-m'), 'la media mensual sigue para la prima de riesgo');
+});

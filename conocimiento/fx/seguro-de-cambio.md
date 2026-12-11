@@ -7,7 +7,7 @@ etiquetas: [forward, cobertura, paridad-de-tipos, puntos-swap, estr]
 operaciones: [fx-forward]
 patrones: [P-001, P-002, P-007]
 fecha_creacion: 2026-11-24
-ultima_revision: 2026-11-24
+ultima_revision: 2026-12-11
 fuentes: ["Hull, J. C. — Options, Futures and Other Derivatives (capítulo de forwards)", "BCE — página informativa del €STR"]
 ---
 
@@ -31,9 +31,9 @@ se vuelve a cambiar a plazo, ambos caminos deben dar lo mismo (paridad cubierta)
 - Cotización indirecta del euro: **unidades de divisa por 1 EUR** (EUR/USD = 1,0850 significa
   1,0850 USD por euro).
 - Interés **simple** al plazo, con la base del mercado monetario de cada divisa: EUR (€STR),
-  USD (SOFR) y CHF (SARON) en Act/360; GBP (SONIA), JPY (TONA), AUD (AONIA), CAD (CORRA) y
-  HKD (HONIA) en Act/365. ⚠️ Pendiente de verificar: CNY (Act/360) y NZD (Act/365), con
-  fuentes contradictorias o indirectas (ver D-021).
+  USD (SOFR) y CHF (SARON) en Act/360; GBP (SONIA), JPY (TONA), AUD (AONIA), CAD (CORRA),
+  HKD (HONIA) y NZD (BKBM, convenios de la NZFMA) en Act/365. ⚠️ Pendiente de verificar: CNY
+  (Act/360), deducido de forma indirecta (ver D-021).
 - Como referencia del euro se usa el **€STR**. Es un tipo a un día: para un plazo hay que usar
   un tipo a ese plazo (€STR compuesto u OIS).
 - Si la divisa tiene un tipo **mayor** que el euro, el forward EUR/divisa queda **por encima**

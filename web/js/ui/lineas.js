@@ -5,6 +5,7 @@
 import { h, vaciar } from './dom.js';
 import { numero } from '../lib/formato.js';
 import { fechaEs } from '../lib/divisas.js';
+import { avisosDe } from '../lib/tipos.js';
 import { leerCsvSerie, MAX_BYTES_CSV } from '../lib/series.js';
 import {
   CLAVE_ALMACEN, HERRAMIENTAS, herramienta, COLORES, ESTILOS, EXTENSIONES, OPCIONES_AYUDA, MAX_DIBUJOS_SERIE,
@@ -51,7 +52,7 @@ export async function pintarMisLineas(raiz, { cargarHistoricos, alGuardar = () =
 
   const opcionesFuente = () => [
     ...Object.entries(almacen.subidas).map(([clave, s]) => ({ clave, nombre: s.nombre, grupo: 'Subidas por ti (solo en este navegador)', puntos: s.puntos, unidad: '', etiqueta: 'subida por ti' })),
-    ...oficiales.map((s) => ({ clave: `of:${s.id}`, nombre: s.nombre, grupo: GRUPOS[s.grupo] ?? 'Otras series oficiales', puntos: s.puntos, unidad: s.unidad ?? '', etiqueta: s.etiqueta })),
+    ...oficiales.map((s) => ({ clave: `of:${s.id}`, nombre: s.nombre, grupo: GRUPOS[s.grupo] ?? 'Otras series oficiales', puntos: s.puntos, unidad: s.unidad ?? '', etiqueta: s.etiqueta, aviso: s.aviso })),
   ];
   const fuenteActual = () => opcionesFuente().find((f) => f.clave === estado.fuente) ?? null;
   const dibujos = () => almacen.dibujos[estado.fuente] ?? [];
@@ -121,6 +122,7 @@ export async function pintarMisLineas(raiz, { cargarHistoricos, alGuardar = () =
       f ? h('p', { class: 'ml__fila ml__info' },
         h('span', { class: 'chip' }, f.etiqueta || 'dato'),
         h('small', { class: 'campo__ayuda' }, ` ${f.puntos.length} datos, del ${fechaEs(f.puntos[0][0])} al ${fechaEs(f.puntos.at(-1)[0])}${f.unidad ? ` · unidad: ${f.unidad}` : ''}. `),
+        ...avisosDe([f]).map((a) => h('small', { class: 'nota-licencia', lang: 'en' }, a)),
         f.clave.startsWith('csv:') ? h('button', { type: 'button', class: 'button button--mini', onclick: () => {
           if (!confirm(`¿Quitar la serie «${f.nombre}» y sus líneas de este navegador?`)) return;
           delete almacen.subidas[f.clave]; delete almacen.dibujos[f.clave]; estado.fuente = opcionesFuente()[0]?.clave ?? null; guardar('Serie quitada'); pintarTodo();

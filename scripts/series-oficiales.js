@@ -28,8 +28,18 @@ const BOE = (codigo, dias = null) => {
   return `https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=${desde}&Dateto=now&SeriesCodes=${codigo}&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N`;
 };
 // Comprobación intradía (D-062): fuente que publica primero, con pocos días (respuesta pequeña).
-// ⚠️ Pendiente de verificar horarios: SOFR, hacia las 08:00 de Nueva York (14:00 de Madrid), del
-// día hábil anterior; SONIA, hacia las 09:00 de Londres (10:00 de Madrid), del día hábil anterior.
+// Verificado en las fuentes (D-064):
+// - SOFR: la Fed de Nueva York lo publica cada día hábil hacia las 8:00 de Nueva York (14:00 de
+//   Madrid), con el dato del día hábil anterior.
+// - SONIA: el Banco de Inglaterra lo publica a las 9:00 de Londres del día hábil siguiente, pero
+//   solo para licenciatarios y distribuidores autorizados. Gratis, en su base de datos (IADB), está
+//   «por las 10:00 del día hábil siguiente a su primera publicación» (11:00 de Madrid): aquí se
+//   ve, por tanto, el dato de dos días hábiles antes.
+// Avisos que exigen las condiciones de uso de cada fuente (se muestran junto a los datos):
+// - Fed de Nueva York (Terms of Use, «Reference Rates»): aviso fijo para quien publica el SOFR.
+// - Banco de Inglaterra: los datos de la IADB se reutilizan con la Open Government Licence v3.0.
+export const AVISO_SOFR = 'The SOFR is subject to the Terms of Use posted at newyorkfed.org. The New York Fed is not responsible for publication of the SOFR by Plataforma Finanzas, does not sanction or endorse any particular republication, and has no liability for your use.';
+export const AVISO_OGL = 'Contains public sector information licensed under the Open Government Licence v3.0 (Bank of England).';
 const NYFED_SOFR = 'https://markets.newyorkfed.org/api/rates/secured/sofr/last/10.json';
 const FRED = (id) => `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${hace3Anios().toISOString().slice(0, 10)}`;
 const ETQ_OFICIAL = (org) => `referencia oficial (${org})`;
@@ -51,19 +61,27 @@ export const SERIES_OFICIALES = Object.freeze([
     ({ id: `euribor-${id}`, nombre: `Euribor a ${plazo}, media mensual (BCE)`, tipo: 'tipo', unidad: '%', etiqueta: 'referencia BCE', formato: 'bce-csv', url: BCE(`FM/M.U2.EUR.RT.MM.${clave}.HSTA`), grupo: 'monetario' })),
   { id: 'fed-sup', nombre: 'Fondos federales de la Reserva Federal, límite superior del objetivo', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Reserva Federal'), formato: 'fred-csv', url: FRED('DFEDTARU'), grupo: 'monetario' },
   { id: 'fed-inf', nombre: 'Fondos federales de la Reserva Federal, límite inferior del objetivo', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Reserva Federal'), formato: 'fred-csv', url: FRED('DFEDTARL'), grupo: 'monetario' },
-  { id: 'sofr', nombre: 'SOFR (tipo a un día garantizado del dólar)', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Reserva Federal'), formato: 'fred-csv', url: FRED('SOFR'), grupo: 'monetario',
+  { id: 'sofr', nombre: 'SOFR (tipo a un día garantizado del dólar)', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Reserva Federal'), formato: 'fred-csv', url: FRED('SOFR'), grupo: 'monetario', aviso: AVISO_SOFR,
     intradia: { formato: 'nyfed-json', url: NYFED_SOFR, fuente: 'Fed de Nueva York' } },
-  { id: 'boe-bank-rate', nombre: 'Bank Rate del Banco de Inglaterra', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Banco de Inglaterra'), formato: 'boe-csv', url: BOE('IUDBEDR'), grupo: 'monetario' },
-  { id: 'sonia', nombre: 'SONIA (tipo a un día de la libra)', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Banco de Inglaterra'), formato: 'boe-csv', url: BOE('IUDSOIA'), grupo: 'monetario',
+  { id: 'boe-bank-rate', nombre: 'Bank Rate del Banco de Inglaterra', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Banco de Inglaterra'), formato: 'boe-csv', url: BOE('IUDBEDR'), grupo: 'monetario', aviso: AVISO_OGL },
+  { id: 'sonia', nombre: 'SONIA (tipo a un día de la libra)', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Banco de Inglaterra'), formato: 'boe-csv', url: BOE('IUDSOIA'), grupo: 'monetario', aviso: AVISO_OGL,
     intradia: { formato: 'boe-csv', url: BOE('IUDSOIA', 15), fuente: 'Banco de Inglaterra' } },
   { id: 'eurusd', nombre: 'EUR/USD (tipo de referencia BCE)', tipo: 'precio', unidad: 'USD por EUR', etiqueta: 'referencia BCE', formato: 'bce-csv', url: BCE('EXR/D.USD.EUR.SP00.A') },
   { id: 'eurgbp', nombre: 'EUR/GBP (tipo de referencia BCE)', tipo: 'precio', unidad: 'GBP por EUR', etiqueta: 'referencia BCE', formato: 'bce-csv', url: BCE('EXR/D.GBP.EUR.SP00.A') },
   { id: 'eurjpy', nombre: 'EUR/JPY (tipo de referencia BCE)', tipo: 'precio', unidad: 'JPY por EUR', etiqueta: 'referencia BCE', formato: 'bce-csv', url: BCE('EXR/D.JPY.EUR.SP00.A') },
   // Alemania (Bund) — Bundesbank, diaria.
   ...[2, 5, 10, 30].map((n) => bono(`de${n}y`, 'DE', n, `Alemania ${n} años (Bund, yield)`, ETQ_OFICIAL('Bundesbank'), 'sdmx-csv', BBK(String(n).padStart(2, '0')))),
-  // Reino Unido (Gilt) — Banco de Inglaterra, diaria. ⚠️ Pendiente de verificar los códigos IADB.
-  bono('gb5y', 'GB', 5, 'Reino Unido 5 años (Gilt, par yield)', ETQ_OFICIAL('Banco de Inglaterra'), 'boe-csv', BOE('IUDSNPY')),
-  bono('gb10y', 'GB', 10, 'Reino Unido 10 años (Gilt, par yield)', ETQ_OFICIAL('Banco de Inglaterra'), 'boe-csv', BOE('IUDMNPY')),
+  // Reino Unido (Gilt) — Banco de Inglaterra, diaria. Códigos comprobados en la IADB (D-064):
+  // IUDSNPY = «5 year Nominal Par Yield», IUDMNPY = «10 year Nominal Par Yield».
+  bono('gb5y', 'GB', 5, 'Reino Unido 5 años (Gilt, par yield)', ETQ_OFICIAL('Banco de Inglaterra'), 'boe-csv', BOE('IUDSNPY'), { aviso: AVISO_OGL }),
+  bono('gb10y', 'GB', 10, 'Reino Unido 10 años (Gilt, par yield)', ETQ_OFICIAL('Banco de Inglaterra'), 'boe-csv', BOE('IUDMNPY'), { aviso: AVISO_OGL }),
+  // España — Banco de España (API BIEST, tabla ti_1_3), diaria (D-064): rentabilidad del mercado
+  // secundario de Bonos y Obligaciones del Estado, conjunto del mercado, operaciones simples al
+  // contado. Media de las operaciones, no una curva ajustada: no es comparable punto a punto con
+  // la curva Svensson del Bundesbank.
+  ...[[3, 'D_G0B1F0ZN', 'Bonos'], [5, 'D_G0B1F0ZO', 'Bonos'], [10, 'D_G0B1F0ZP', 'Obligaciones']].map(([n, codigo, tipo]) =>
+    bono(`es${n}y`, 'ES', n, `España ${n} años (${tipo} del Estado, mercado secundario)`, ETQ_OFICIAL('Banco de España'), 'bde-json',
+      `https://app.bde.es/bierest/resources/srdatosapp/listaSeries?idioma=es&series=${codigo}&rango=36M`)),
   // EE. UU. (Treasury) — Reserva Federal (FRED), diaria.
   ...[2, 5, 10, 30].map((n) => bono(`us${n}y`, 'US', n, `EE. UU. ${n} años (Treasury, yield)`, ETQ_OFICIAL('Reserva Federal'), 'fred-csv', FRED(`DGS${n}`))),
   // Zona euro, curva AAA — BCE, diaria (tipo cupón cero, Svensson).
