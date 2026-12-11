@@ -76,7 +76,7 @@ export default {
         { id: 'taeComisiones', etiqueta: 'TAE con comisiones y gastos (APR)', valor: taeCom, formato: 'pct:4', destacado: true },
         { id: 'sobrecoste', etiqueta: 'Sobrecoste de comisiones y gastos (TAE con − sin)', valor: taeCom - tinATae(v.tin, m), formato: 'pct:4', variacion: 'coste' },
       );
-      avisosComisiones.push('⚠️ Pendiente de verificar: la TAE con comisiones se calcula con periodos iguales (1/m de año); la normativa del Banco de España mide el tiempo en días/365, lo que puede dar diferencias mínimas. Incluir o no cada gasto en la TAE depende de la normativa (p. ej., algunos gastos los paga el prestamista en préstamos hipotecarios a consumidores).');
+      avisosComisiones.push('ℹ️ La TAE se calcula con periodos iguales de 1/m de año, como admite la Circular 5/2012 del Banco de España (anejo 7: «doce meses normalizados»; un mes normalizado = 365/12 días). Incluir o no cada gasto en la TAE depende de la normativa (p. ej., algunos gastos los paga el prestamista en préstamos hipotecarios a consumidores).');
     }
     return {
       resultados,

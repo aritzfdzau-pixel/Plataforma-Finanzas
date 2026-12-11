@@ -7,7 +7,7 @@ etiquetas: [hipoteca, euribor, diferencial, revision, vivienda, escenarios, sens
 operaciones: [hipoteca-variable, escenario-euribor]
 patrones: [P-005]
 fecha_creacion: 2026-11-24
-ultima_revision: 2026-11-24
+ultima_revision: 2026-12-11
 fuentes: ["Banco de España — Portal del Cliente Bancario (hipotecas y tipos de referencia oficiales)", "Ley 5/2019, reguladora de los contratos de crédito inmobiliario"]
 ---
 
@@ -28,8 +28,10 @@ referencia (normalmente el **Euribor a un año**) + un **diferencial** fijo.
 - Índice oficial: la **media mensual del Euribor** que publica el Banco de España (el Euribor
   diario tiene licencia y no se usa aquí). En esta fase se introduce a mano. Más detalle en la
   ficha [Tipos de referencia del euro](#ficha=conocimiento%2Fmacroeconomia%2Ftipos-de-referencia-del-euro.md).
-- ⚠️ Pendiente de verificar: la Ley 5/2019 establece que el interés remuneratorio no puede ser
-  negativo; por eso, por defecto, el TIN no baja de 0 %.
+- La Ley 5/2019 (art. 21.3 y 21.4) prohíbe fijar un suelo en los préstamos a tipo variable y
+  establece que el interés remuneratorio no puede ser negativo; por eso, por defecto, el TIN no
+  baja de 0 %. Se aplica a los préstamos a personas físicas con garantía sobre vivienda o para
+  comprarla (art. 2).
 - No se incluyen comisiones ni seguros vinculados.
 
 ## Fórmulas
@@ -82,4 +84,4 @@ Verificado con LibreOffice Calc (`PAGO`, `VF`).
 
 ## Fuentes
 - Banco de España — Portal del Cliente Bancario: hipotecas y tipos de referencia oficiales.
-- Ley 5/2019, de 15 de marzo, reguladora de los contratos de crédito inmobiliario.
+- Ley 5/2019, de 15 de marzo, reguladora de los contratos de crédito inmobiliario (art. 2, ámbito; art. 21.3 y 21.4, sin suelo e interés no negativo).

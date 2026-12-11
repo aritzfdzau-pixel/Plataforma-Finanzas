@@ -13,7 +13,7 @@ import {
 } from '../lib/mercados.js';
 import { iframeWidget, configCinta, configGrupos, configMapaCalor, configGrafico, configAvanzado, INTERVALOS } from '../componentes/tradingview.js';
 import { pintarGuia } from './guia-graficos.js';
-import { cargarHistoricos, verSerieEnHistoricos } from './historicos.js';
+import { cargarHistoricos, verSerieEnHistoricos, notaAvisos } from './historicos.js';
 import { proyectarSerie } from './proyecciones.js';
 
 const tema = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
@@ -71,7 +71,7 @@ export async function pintarCabeceraMercados(cuerpo, abrirPanel) {
       h('span', { class: 'num linea-rf__valor' }, u ? (x.enPb ? `${numero(u.valor * 100, 0)} pb` : yieldTexto(u.valor)) : '—'),
       u ? cambioPb(u.cambioPb) : null,
       h('small', { class: 'linea-rf__dato' }, s ? `${s.etiqueta} · ${fechaEs(u?.fecha)}${s.id.endsWith('-m') || s.id.startsWith('prima') ? ' (media mensual)' : ''}` : 'sin datos'));
-  })));
+  })), notaAvisos(LINEA_RF.map((x) => porId.get(x.serie))));
 }
 
 // ------------------------------------------------------------------------------------
@@ -266,7 +266,8 @@ async function pestanaRentaFija(panel, estado, pintar, botonesSerie) {
           h('td', { class: 'num' }, u ? `${numero(u.valor * 100, 0)} pb` : '—'), h('td', {}, u ? cambioPb(u.cambioPb) : '—'),
           h('td', { class: 'num' }, u ? fechaEs(u.fecha) : '—'), h('td', {}, s ? chip(s.etiqueta) : '—'),
           h('td', {}, s?.puntos?.length ? botonesSerie(p.prima) : null));
-      })))));
+      })))),
+    notaAvisos(c.puntos.map((x) => porId.get(x.id))));
 }
 
 async function pestanaHistorico(panel, estado, pintar, botonesSerie, irZona) {
@@ -291,5 +292,6 @@ async function pestanaHistorico(panel, estado, pintar, botonesSerie, irZona) {
         h('th', { scope: 'row' }, s.nombre), h('td', { class: 'num' }, String(s.puntos.length)),
         h('td', { class: 'num' }, fechaEs(s.puntos[0][0])), h('td', { class: 'num' }, fechaEs(s.puntos.at(-1)[0])),
         h('td', {}, chip(s.etiqueta)), h('td', {}, botonesSerie(s.id)))))))
-      : h('p', { class: 'vacio' }, 'Datos oficiales no disponibles todavía.'));
+      : h('p', { class: 'vacio' }, 'Datos oficiales no disponibles todavía.'),
+    notaAvisos(rf));
 }

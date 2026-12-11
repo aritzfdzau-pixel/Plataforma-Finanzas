@@ -522,6 +522,9 @@ a.noticia__titulo:hover { color: var(--color-accent); text-decoration: underline
 .tipos__fuentes { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0 0 var(--space-2); }
 .tipos__tabla th[scope="row"] { padding-top: var(--space-1); padding-bottom: var(--space-1); }
 .tipos__pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: var(--space-3) 0 0; }
+/* Avisos que exigen las condiciones de uso de algunas fuentes (SOFR, Banco de Inglaterra; D-064). */
+.nota-licencia { display: flex; flex-direction: column; gap: var(--space-1); margin: var(--space-2) 0 0; font-size: var(--fs-2xs); color: var(--color-text-muted); overflow-wrap: anywhere; }
+small.nota-licencia { display: block; flex-basis: 100%; }
 @media (max-width: 760px) {
   .tipos__tabla th, .tipos__tabla td { padding-left: var(--space-1); padding-right: var(--space-1); }
 }

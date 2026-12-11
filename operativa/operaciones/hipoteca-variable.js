@@ -36,7 +36,7 @@ export default {
     if (v.sinNegativo === 'si' && (v.euribor + v.diferencial < 0 || v.euriborRevision + v.diferencial < 0)) {
       avisos.push('El TIN calculado sería negativo y se ha fijado en 0 %.');
     }
-    avisos.push('⚠️ Pendiente de verificar: la Ley 5/2019 (art. 21.4) establece que el interés remuneratorio no puede ser negativo; confirma el alcance exacto antes de usarlo como regla general.');
+    avisos.push('ℹ️ Ley 5/2019, art. 21.3 y 21.4: en los préstamos a tipo variable no se puede fijar un suelo y el interés remuneratorio no puede ser negativo. Se aplica a los préstamos a personas físicas con garantía sobre vivienda o para comprarla (art. 2); en otros préstamos depende del contrato.');
     return {
       resultados: [
         { id: 'tin1', etiqueta: 'TIN inicial (Euribor + diferencial)', valor: tin1, formato: 'pct:3' },

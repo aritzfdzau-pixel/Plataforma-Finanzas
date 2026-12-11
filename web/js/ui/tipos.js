@@ -3,8 +3,10 @@
 import { h, vaciar } from './dom.js';
 import { numero } from '../lib/formato.js';
 import { fechaEs } from '../lib/divisas.js';
-import { filasTipos, horaMadrid, tocaRefrescar, REFRESCO_TIPOS_MS } from '../lib/tipos.js';
-import { cargarHistoricos, verSerieEnHistoricos } from './historicos.js';
+import { filasTipos, horaMadrid, tocaRefrescar, REFRESCO_TIPOS_MS, BLOQUES_TIPOS } from '../lib/tipos.js';
+
+const BLOQUES_IDS = new Set(BLOQUES_TIPOS.flatMap((b) => b.filas.flatMap((f) => [f.serie, f.inferior].filter(Boolean))));
+import { cargarHistoricos, verSerieEnHistoricos, notaAvisos } from './historicos.js';
 
 const pctTexto = (v) => (Number.isFinite(v) ? `${numero(v, 2, 3)}\u00a0%` : '—'); // sin cortar «%»
 
@@ -74,9 +76,10 @@ function pintarTabla(cuerpo, datos, abrirOperativa) {
   }
   cuerpo.append(h('p', { class: 'tipos__pie' },
     h('small', { class: 'campo__ayuda' }, `Comprobado a las ${horaLocal(ultimaCarga ?? Date.now())}; la zona se actualiza sola cada ${REFRESCO_TIPOS_MS / 60000} minutos. `
-      + 'SOFR y SONIA se comprueban cada 15 minutos en su fuente oficial (Fed de Nueva York y Banco de Inglaterra): '
-      + 'aparecen como mucho unos 15 minutos después de publicarse. Son tipos a un día que se fijan una vez al día, con el dato del día hábil anterior. '
+      + 'SOFR y SONIA se comprueban cada 15 minutos en su fuente oficial: el SOFR aparece como mucho unos 15 minutos después de que lo publique la Fed de Nueva York (hacia las 14:00 de Madrid, con el dato del día hábil anterior); '
+      + 'el SONIA, unos 15 minutos después de que el Banco de Inglaterra lo deje gratis en su base de datos (hacia las 11:00 de Madrid, con el dato de dos días hábiles antes). '
       + 'El Euribor diario no se publica aquí: es un dato con licencia de EMMI; se usa la media mensual oficial (BCE y Banco de España). Puedes consultarlo en ',
     h('a', { href: 'https://www.emmi-benchmarks.eu/benchmarks/euribor/', target: '_blank', rel: 'noopener noreferrer' }, 'la web de EMMI'), '.'),
-    h('button', { type: 'button', class: 'button', onclick: abrirOperativa }, 'Calcular con tipos de interés')));
+    h('button', { type: 'button', class: 'button', onclick: abrirOperativa }, 'Calcular con tipos de interés')),
+  notaAvisos(datos.series.filter((x) => BLOQUES_IDS.has(x.id))));
 }

@@ -1046,3 +1046,49 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   Ley 5/2019, interés legal 2026, CRR art. 224), bases del CNY y el NZD, Letras a interés simple,
   rangos de los ratios, composición de índices, bonos del Reino Unido, serie diaria del bono
   español, encuesta del BIS y los widgets de TradingView y enlaces de empresas en Pages.
+
+## D-064 · 2026-12-11 · Ajuste · Advertencias comprobadas en las fuentes oficiales
+
+- **Decisión (Aritz):** cerrar las advertencias que se pueden comprobar con fuentes oficiales.
+  Para ello, esta sesión usa un entorno propio («Plataforma-Finanzas») con acceso a BOE, EUR-Lex,
+  BIS, Banco de España, Tesoro, Banco de Inglaterra, Fed de Nueva York, EMMI, NZFMA, STOXX y BME.
+- **Cerradas (se quita el ⚠️):**
+  - **TAE con periodos iguales (1/m de año):** la Circular 5/2012 del Banco de España (anejo 7)
+    admite expresar el año en «doce meses normalizados» de 365/12 días. Es conforme.
+  - **Ley 5/2019:** art. 21.3 (sin suelo en tipo variable) y 21.4 (el interés remuneratorio no
+    puede ser negativo). Ámbito (art. 2): préstamos a personas físicas con garantía sobre vivienda
+    o para comprarla. El aviso de la hipoteca lo dice así.
+  - **Retención del 19 %:** Ley 35/2006 del IRPF, art. 101.4 (capital mobiliario).
+  - **Letras del Tesoro:** base 360; simple hasta un año natural, P = 100 / (1 + d·i/360);
+    compuesta a más de un año, P = 100 / (1 + i)^(d/360) (Orden ETD/18/2022, art. 14). **Se
+    corrige** la ficha, que decía base 365 para los plazos largos.
+  - **NZD Act/365 fijo:** convenios de la NZFMA (mercado monetario y BKBM). Ya no avisa.
+  - **Gilt:** IUDSNPY e IUDMNPY son las rentabilidades nominales a la par a 5 y 10 años (IADB).
+  - **BIS 2025:** 9,6 billones de dólares diarios en abril de 2025 (+28 % frente a 2022).
+  - **SOFR:** se publica hacia las 8:00 de Nueva York (14:00 de Madrid) con el dato del día
+    hábil anterior. Sus condiciones de uso exigen un aviso fijo junto a los datos (`AVISO_SOFR`).
+  - **SONIA (corrige D-062):** se publica a las 9:00 de Londres del día hábil siguiente solo
+    para licenciatarios; gratis, en la IADB, «por las 10:00 del día hábil siguiente a su primera
+    publicación». En la web se ve el dato de dos días hábiles antes y se dice así. Los datos de la
+    IADB llevan la atribución de la Open Government Licence v3.0 (`AVISO_OGL`).
+  - **Euribor:** EMMI lo publica hacia las 11:00; gratis solo con 24 horas de retraso, con
+    registro y para uso no comercial; publicarlo exige licencia. Se mantiene fuera (D-062).
+  - **Curva diaria española:** el Banco de España publica en BIEST la rentabilidad diaria del
+    mercado secundario a 3, 5 y 10 años (`D_G0B1F0ZN`, `D_G0B1F0ZO`, `D_G0B1F0ZP`, tabla ti_1_3).
+    Se añaden como `es3y`, `es5y` y `es10y`; la portada usa el 10 años diario. La prima de riesgo
+    sigue con la media mensual del BCE (misma fuente para los dos países): el dato español es la
+    media de las operaciones y el del Bundesbank una curva ajustada, no son comparables.
+  - **Rangos y variantes de los ratios:** la Central de Balances publica medias por sector, no
+    rangos recomendados; pasan a «ℹ️ Supuesto» con la sugerencia de comparar con ella.
+- **Avisos de licencia en la web:** `aviso` en la serie → `historicos.json` → se muestra (en
+  inglés, como lo piden las fuentes) en Tipos de interés, Históricos, Renta fija y Mis líneas.
+- **Siguen pendientes:**
+  - **Interés legal del dinero de 2026:** la última fijación en el BOE es la Ley 31/2022 (DA
+    42.ª: 3,25 % para 2023) y los presupuestos están prorrogados; no se ha encontrado en la
+    legislación consolidada una norma posterior. La tabla del Banco de España está en
+    `clientebancario.bde.es`, fuera del acceso de este entorno.
+  - **CRR art. 224:** EUR-Lex exige un desafío de AWS que el entorno no permite.
+  - **CNY (SHIBOR):** la web del SHIBOR no responde desde el entorno.
+  - **Composición de índices:** pendiente de una revisión propia con STOXX, BME y los demás
+    proveedores.
+  - **Pages:** widgets de TradingView y enlaces del buscador de empresas.

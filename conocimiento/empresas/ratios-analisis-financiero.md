@@ -7,7 +7,7 @@ etiquetas: [ratios, ebitda, deuda-financiera-neta, dscr, liquidez, rentabilidad,
 operaciones: [analisis-estados-financieros]
 patrones: [P-018, P-019, P-026]
 fecha_creacion: 2026-11-25
-ultima_revision: 2026-11-27
+ultima_revision: 2026-12-11
 fuentes: ["Manuales generales de análisis de estados financieros", "Plan General de Contabilidad (estructura del balance y de la cuenta de pérdidas y ganancias)"]
 ---
 
@@ -39,8 +39,8 @@ Se agrupan en cinco bloques. Todos los importes, del mismo ejercicio y en la mis
 
 **Rango recomendado y valoración** (con icono y texto, nunca solo color) en cada ratio. Son
 **referencias generales de manuales de análisis**, dependen del sector y del tamaño, y **no son
-criterios de ningún banco** (⚠️ Pendiente de verificar; conviene contrastarlos con las medias del
-sector, p. ej. la Central de Balances del Banco de España):
+criterios de ningún banco** (ℹ️ supuesto orientativo; para comparar con empresas del mismo
+sector y tamaño, usa las medias de la Central de Balances del Banco de España):
 
 | Ratio | Rango recomendado |
 | --- | --- |
@@ -72,7 +72,7 @@ puntos fuertes y débiles, la evolución y una conclusión; se descarga en Markd
   **no es significativo** y no se calcula. Con DFN < 0 la empresa tiene **caja neta positiva**.
 - DSCR: ≥ 1,20x aceptable; < 1,00x no cubre el servicio de la deuda; entre medias, ajustado.
 
-⚠️ Pendiente de verificar: variantes habituales de las definiciones.
+ℹ️ Supuesto: variantes habituales de las definiciones.
 - **Autonomía financiera:** aquí, patrimonio neto / activo total. También se calcula como
   patrimonio neto / pasivo exigible.
 - **Pasivo:** se toma como pasivo exigible = activo total − patrimonio neto. El patrimonio neto

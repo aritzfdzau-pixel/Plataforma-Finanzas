@@ -40,7 +40,7 @@ export default {
           { id: 'cuota', etiqueta: 'Cuota (sistema francés)', valor: cuota, formato: 'eur' },
           { id: 'recibido', etiqueta: 'Importe neto recibido', valor: capital * (1 - v.comision), formato: 'eur' },
         );
-        avisos.push('⚠️ Pendiente de verificar: la TAE con comisiones se calcula con periodos iguales (1/m de año); la normativa del Banco de España mide el tiempo en días/365, lo que puede dar diferencias mínimas.');
+        avisos.push('ℹ️ La TAE se calcula con periodos iguales de 1/m de año, como admite la Circular 5/2012 del Banco de España (anejo 7: «doce meses normalizados»; un mes normalizado = 365/12 días).');
       }
     }
     return {

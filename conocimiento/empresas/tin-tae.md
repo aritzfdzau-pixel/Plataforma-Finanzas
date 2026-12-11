@@ -7,7 +7,7 @@ etiquetas: [tin, tae, tipo-efectivo, transparencia, banco-de-espana]
 operaciones: [tin-tae]
 patrones: [P-003, P-004, P-005]
 fecha_creacion: 2026-11-24
-ultima_revision: 2026-11-24
+ultima_revision: 2026-12-11
 fuentes: ["Banco de España — Portal del Cliente Bancario (TIN y TAE)", "Circular 5/2012 del Banco de España (transparencia)"]
 ---
 
@@ -28,8 +28,9 @@ fuentes: ["Banco de España — Portal del Cliente Bancario (TIN y TAE)", "Circu
   mayor que el TIN.
 - Con comisiones (p. ej. de apertura), se busca el tipo que iguala lo que **realmente se
   recibe** con las cuotas que se pagan (una TIR) y se anualiza.
-- ⚠️ Pendiente de verificar: la normativa mide el tiempo en días/365; aquí se usan periodos
-  iguales de 1/m de año, lo que puede dar diferencias mínimas.
+- Se usan periodos iguales de 1/m de año. La Circular 5/2012 del Banco de España (anejo 7) lo
+  admite: el año puede expresarse en 365 días, 52 semanas o «doce meses normalizados» de
+  365/12 días.
 
 ## Fórmulas
 $$
@@ -68,4 +69,4 @@ Verificado con LibreOffice Calc (`INT.EFECTIVO`, `TASA.NOMINAL`, `TASA`).
 
 ## Fuentes
 - Banco de España — Portal del Cliente Bancario: conceptos de TIN y TAE.
-- Circular 5/2012 del Banco de España, sobre transparencia (cálculo de la TAE).
+- Circular 5/2012 del Banco de España, sobre transparencia (cálculo de la TAE, anejo 7: intervalos en años o fracciones de año; 365 días, 52 semanas o doce meses normalizados).
