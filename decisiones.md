@@ -996,6 +996,32 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
 - **Retrasos:** cada símbolo lleva su etiqueta («tiempo real (indicativo)» o «con retraso»);
   las bolsas europeas suelen ir con unos 15 minutos.
 
+## D-062 · 2026-12-11 · Ajuste · SOFR y SONIA cada 15 minutos; el Euribor diario sigue fuera
+
+- **Qué:** SOFR y SONIA ya no esperan a la descarga diaria de las 08:00 (D-041). En cada
+  publicación (cada 15 minutos) se piden a la fuente oficial que las publica primero y los datos
+  nuevos se añaden a la serie (`intradia` en `scripts/series-oficiales.js`, `aplicarIntradia` en
+  `scripts/historicos.js`):
+  - SOFR: API de mercados de la Fed de Nueva York (`/api/rates/secured/sofr/last/10.json`, sin
+    clave). La historia sigue llegando de FRED una vez al día.
+  - SONIA: IADB del Banco de Inglaterra, últimos 15 días.
+- **Retraso:** como mucho unos 15 minutos (el reloj de D-041) más el medio minuto de la
+  publicación desde que la fuente lo publica. Son tipos a un día que se fijan una vez al día con
+  el dato del día hábil anterior: no hay un valor «en directo» que seguir durante la sesión.
+  ⚠️ Pendiente de verificar los horarios: SOFR hacia las 08:00 de Nueva York (14:00 de Madrid);
+  SONIA hacia las 09:00 de Londres (10:00 de Madrid).
+- **Seguridad:** si la fuente intradía falla, se avisa en el registro y se sigue con lo que
+  había; no toca `generado` ni `estado`, así que la descarga diaria no cambia. ⚠️ Pendiente de
+  verificar con la respuesta real los campos del JSON de la Fed de Nueva York (`refRates`,
+  `effectiveDate`, `percentRate`) y las condiciones de uso de ambas fuentes: desde el entorno de
+  desarrollo no se llega a esos sitios; el registro de Actions muestra cada comprobación.
+- **Web:** `historicos.json` se pide con `cache: 'no-cache'`. La zona «Tipos de interés» muestra
+  «comprobado a las HH:MM» (hora de Madrid) en SOFR y SONIA.
+- **Euribor:** no cambia. El Euribor diario es de EMMI y su uso necesita licencia (como fija el
+  plan y D-044): se sigue usando la media mensual oficial del BCE y del Banco de España, y la
+  zona enlaza a la web de EMMI para consultarlo. No hay Euribor a 2 meses: los plazos son 1
+  semana, 1, 3, 6 y 12 meses.
+
 ## D-063 · 2026-12-11 · Ajuste · Advertencias que se cierran sin red externa
 
 - **Decisión (Aritz):** cerrar las advertencias que no necesitan consultar fuentes externas.
