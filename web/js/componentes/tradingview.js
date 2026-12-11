@@ -14,7 +14,10 @@ export const ORIGEN = 'https://www.tradingview-widget.com';
 const RUTA = '/embed-widget/';
 // Fase 8: mapa de calor de componentes (stock-heatmap) y gráfica simple de un valor
 // (symbol-overview). ⚠️ Pendiente de verificar en la web publicada (D-037).
-const TIPOS = new Set(['tickers', 'market-quotes', 'events', 'stock-heatmap', 'symbol-overview']);
+// D-061: gráfico avanzado (advanced-chart), con velas, temporalidades, herramientas de dibujo e
+// indicadores. ⚠️ Pendiente de verificar en la web publicada. Sus dibujos NO se guardan: viven
+// dentro del iframe y se pierden al recargar (para guardarlos está «Mis líneas»).
+const TIPOS = new Set(['tickers', 'market-quotes', 'events', 'stock-heatmap', 'symbol-overview', 'advanced-chart']);
 
 /** Símbolo de TradingView para un par (proveedor ICE / FX_IDC; comprobado, D-026). */
 export const simbolo = (par) => `FX_IDC:${par}`;
@@ -67,6 +70,23 @@ export const configMapaCalor = (fuente, tema) => ({
 export const configGrafico = (simbolo, nombre, tema) => ({
   colorTheme: tema, symbols: [[nombre, `${simbolo}|12M`]], chartOnly: false, scalePosition: 'right',
   scaleMode: 'Normal', chartType: 'area', dateRanges: ['1m|30', '3m|60', '12m|1D', '60m|1W', 'all|1M'],
+});
+
+/** Temporalidades del gráfico avanzado (valor del widget → nombre en pantalla). */
+export const INTERVALOS = Object.freeze([
+  ['1', '1 minuto'], ['5', '5 minutos'], ['15', '15 minutos'], ['60', '1 hora'], ['240', '4 horas'],
+  ['D', '1 día'], ['W', '1 semana'], ['M', '1 mes'],
+]);
+
+/**
+ * Gráfico avanzado de un símbolo: velas japonesas (style 1), barra lateral de dibujo, rangos de
+ * fechas, buscador de símbolos y hora de Madrid. `detalles`: panel derecho con el último precio.
+ */
+export const configAvanzado = (simbolo, tema, { intervalo = 'D', detalles = false } = {}) => ({
+  colorTheme: tema, theme: tema, symbol: simbolo, interval: INTERVALOS.some(([v]) => v === intervalo) ? intervalo : 'D',
+  timezone: 'Europe/Madrid', style: '1', locale: 'es', autosize: true,
+  allow_symbol_change: true, hide_side_toolbar: false, hide_top_toolbar: false, withdateranges: true,
+  details: Boolean(detalles), hotlist: false, calendar: false, save_image: true, studies: [],
 });
 
 /** Calendario: zona euro (eu y sus mayores economías), EE. UU., Reino Unido y Japón. */

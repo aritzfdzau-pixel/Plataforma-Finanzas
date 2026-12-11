@@ -42,6 +42,21 @@ export function gruposIndices() {
   })).filter((g) => g.simbolos.length);
 }
 
+/**
+ * Símbolos del gráfico avanzado (D-061): los índices de arriba y algunas referencias de renta fija
+ * y divisas. En el propio gráfico se puede buscar cualquier otro símbolo.
+ * ⚠️ Pendiente de verificar en la web publicada (los de TVC pueden ir con retraso).
+ */
+export const SIMBOLOS_GRAFICO = Object.freeze([
+  ...INDICES.map((i) => ({ id: i.id, grupo: 'Índices', nombre: i.nombre, simbolo: i.simbolo, etiqueta: i.etiqueta, tipoSimbolo: i.tipoSimbolo })),
+  { id: 'US10Y', grupo: 'Renta fija (yield)', nombre: 'Bono EE. UU. 10 años', simbolo: 'TVC:US10Y', etiqueta: ETIQUETA_RETRASO, tipoSimbolo: 'rentabilidad calculada por TradingView (TVC)' },
+  { id: 'DE10Y', grupo: 'Renta fija (yield)', nombre: 'Bund alemán 10 años', simbolo: 'TVC:DE10Y', etiqueta: ETIQUETA_RETRASO, tipoSimbolo: 'rentabilidad calculada por TradingView (TVC)' },
+  { id: 'ES10Y', grupo: 'Renta fija (yield)', nombre: 'Bono España 10 años', simbolo: 'TVC:ES10Y', etiqueta: ETIQUETA_RETRASO, tipoSimbolo: 'rentabilidad calculada por TradingView (TVC)' },
+  { id: 'EURUSD', grupo: 'Divisas', nombre: 'EUR/USD', simbolo: 'FX_IDC:EURUSD', etiqueta: ETIQUETA_TR, tipoSimbolo: 'cotización de divisas (ICE)' },
+]);
+
+export const simboloGraficoPorId = (id) => SIMBOLOS_GRAFICO.find((x) => x.id === String(id ?? '').toUpperCase()) ?? SIMBOLOS_GRAFICO[0];
+
 // --- Renta fija soberana ----------------------------------------------------
 // Series de datos/historicos.json (scripts/series-oficiales.js). Rentabilidad (yield) en %.
 export const PAISES_RF = Object.freeze([

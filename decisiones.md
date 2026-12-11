@@ -956,3 +956,42 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
 - **Excel en inglés:** abre la plantilla «;» con cada fila en una sola celda; al guardarla como
   .xlsx, esas filas se vuelven a separar por «;» (`separarCeldasUnicas`, sirve para todas las
   operaciones).
+
+## D-061 · 2026-12-09 · Ajuste · Gráfico avanzado de TradingView y «Mis líneas» que se guardan
+
+- **Qué:** el panel de Renta variable y renta fija tiene dos pestañas nuevas, con botones en la
+  portada.
+  - **Gráfico avanzado:** el widget `advanced-chart` de TradingView, en el mismo iframe aislado
+    (D-019). Tiene velas, temporalidades, barra de dibujo, indicadores, buscador de símbolos y
+    hora de Madrid. Los símbolos están en `lib/mercados.js` (`SIMBOLOS_GRAFICO`): los índices,
+    los bonos a 10 años de EE. UU., Alemania y España, y el EUR/USD. ⚠️ Pendiente de verificar
+    en la web publicada que el widget carga (desde el entorno de desarrollo no se llega a
+    TradingView).
+  - **Mis líneas:** gráfico SVG propio con línea de tendencia, horizontal, vertical, canal
+    paralelo, retroceso de Fibonacci, rectángulo, medir y texto. Cada línea tiene opciones de
+    color, grosor, estilo, extender, mostrar valores, nombre, ocultar y borrar. Hay imán,
+    deshacer, «ocultar todas» y ajuste fino de cada punto.
+- **Por qué dos:** el widget de TradingView no guarda dibujos y lo que pasa dentro de su
+  iframe no se puede leer desde la web. Además, no hay cotizaciones de acciones publicables
+  gratis (D-035). Por eso las líneas que se guardan van en un gráfico propio. Sus datos son las
+  series oficiales de `historicos.json` (bonos, tipos, divisas) o un CSV del usuario.
+- **Guardado:** las líneas se guardan en `localStorage` (`mis-lineas:v1`) por fecha y valor, no
+  por píxeles, así que no se mueven con el zoom. Los CSV subidos también se guardan para que el
+  gráfico reaparezca. Hay copia de seguridad en JSON: exportar, e importar fusionando sin
+  duplicar. Nada sale del navegador. Si no se puede guardar (modo privado, sin espacio), se
+  avisa y se recomienda exportar.
+- **Cálculos:** P-034 (`operativa/lib/tecnico.js`): recta y pendiente, canal paralelo,
+  Fibonacci, medir e imán. Los tests comparan con LibreOffice (`tec_*`).
+- **Explicado para tontos:** `web/js/lib/guia-graficos.js` tiene 64 explicaciones (qué es, para
+  qué sirve, cómo se usa y ejemplo inventado), en seis bloques:
+  - lo básico del gráfico;
+  - cada botón de la barra de TradingView;
+  - cada tipo de línea;
+  - cada opción de línea;
+  - los indicadores;
+  - los conceptos (soporte, resistencia…).
+
+  Cada herramienta y cada opción de «Mis líneas» lleva además su ayuda junto al botón. Hay una
+  ficha nueva: `conocimiento/bolsa-inversion/graficos-y-lineas.md`.
+- **Retrasos:** cada símbolo lleva su etiqueta («tiempo real (indicativo)» o «con retraso»);
+  las bolsas europeas suelen ir con unos 15 minutos.

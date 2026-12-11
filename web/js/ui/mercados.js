@@ -9,8 +9,10 @@ import { numero } from '../lib/formato.js';
 import { fechaEs } from '../lib/divisas.js';
 import {
   INDICES, MERCADOS, gruposIndices, indicePorId, PAISES_RF, LINEA_RF, ultimoYCambio, curvaPais, ETIQUETA_TR,
+  SIMBOLOS_GRAFICO, simboloGraficoPorId,
 } from '../lib/mercados.js';
-import { iframeWidget, configCinta, configGrupos, configMapaCalor, configGrafico } from '../componentes/tradingview.js';
+import { iframeWidget, configCinta, configGrupos, configMapaCalor, configGrafico, configAvanzado, INTERVALOS } from '../componentes/tradingview.js';
+import { pintarGuia } from './guia-graficos.js';
 import { cargarHistoricos, verSerieEnHistoricos } from './historicos.js';
 import { proyectarSerie } from './proyecciones.js';
 
@@ -53,7 +55,10 @@ export async function pintarCabeceraMercados(cuerpo, abrirPanel) {
   vaciar(cuerpo).append(
     h('p', { class: 'mercados__subtitulo' }, 'Equities · índices'), widget, etiquetas,
     h('p', { class: 'mercados__subtitulo' }, 'Fixed income · bono a 10 años (yield) y prima de riesgo'), rf,
-    h('button', { type: 'button', class: 'button', onclick: () => abrirPanel({}) }, 'Abrir panel de renta variable y renta fija'));
+    h('p', { class: 'estr__acciones' },
+      h('button', { type: 'button', class: 'button', onclick: () => abrirPanel({}) }, 'Abrir panel de renta variable y renta fija'),
+      h('button', { type: 'button', class: 'button', onclick: () => abrirPanel({ pestana: 'grafico' }) }, '📈 Gráfico avanzado'),
+      h('button', { type: 'button', class: 'button', onclick: () => abrirPanel({ pestana: 'lineas' }) }, '✏️ Mis líneas (se guardan)')));
 
   const datos = await cargarHistoricos();
   const porId = new Map((datos?.series ?? []).map((s) => [s.id, s]));
@@ -73,13 +78,15 @@ export async function pintarCabeceraMercados(cuerpo, abrirPanel) {
 // Panel a pantalla grande (<dialog>)
 // ------------------------------------------------------------------------------------
 const PESTANAS = [
-  ['indices', 'Índices'], ['componentes', 'Componentes'], ['renta-fija', 'Renta fija (Fixed income)'], ['historico', 'Histórico y proyección'],
+  ['indices', 'Índices'], ['grafico', 'Gráfico avanzado'], ['lineas', 'Mis líneas (se guardan)'], ['componentes', 'Componentes'],
+  ['renta-fija', 'Renta fija (Fixed income)'], ['historico', 'Histórico y proyección'],
 ];
 
 /** Pinta el panel y devuelve un controlador para navegar ({ pestana, indice, valor, pais, serie }). */
 export function pintarPanelMercados(dialogo, cerrar) {
   const contenido = dialogo.querySelector('.panel__contenido');
-  const estado = { pestana: 'indices', indice: 'IBEX35', valor: null, pais: 'ES', mapa: 'SPX', serie: null };
+  const estado = { pestana: 'indices', indice: 'IBEX35', valor: null, pais: 'ES', mapa: 'SPX', serie: null, simbolo: 'SPX', intervalo: 'D', detalles: false };
+  let lineas = null; // controlador de «Mis líneas» (para soltar su observador al cambiar de pestaña)
   const lista = h('div', { class: 'pestanas', role: 'tablist', 'aria-label': 'Renta variable y renta fija' });
   const panel = h('div', { role: 'tabpanel', id: 'panel-mercados-activo', class: 'mercados__panel' });
   vaciar(contenido).append(h('section', { class: 'panel__seccion' }, lista, panel));
@@ -106,13 +113,21 @@ export function pintarPanelMercados(dialogo, cerrar) {
       }, titulo));
     }
     panel.setAttribute('aria-labelledby', `tab-rv-${estado.pestana}`);
+    lineas?.destruir(); lineas = null;
     vaciar(panel);
     if (estado.pestana === 'indices') pestanaIndices(panel, estado, pintar);
+    else if (estado.pestana === 'grafico') pestanaGrafico(panel, estado, pintar);
+    else if (estado.pestana === 'lineas') {
+      const zona = h('div', { class: 'ml' }); panel.append(zona, pintarGuia({ ids: ['lineas', 'opciones', 'conceptos'], titulo: 'Qué es cada línea y cada opción (explicado paso a paso)' }));
+      const { pintarMisLineas } = await import('./lineas.js');
+      lineas = await pintarMisLineas(zona, { cargarHistoricos });
+    }
     else if (estado.pestana === 'componentes') await pestanaComponentes(panel, estado, pintar);
     else if (estado.pestana === 'renta-fija') await pestanaRentaFija(panel, estado, pintar, botonesSerie);
     else await pestanaHistorico(panel, estado, pintar, botonesSerie, irZona);
   };
-  alCambiarTema(() => { if (dialogo.open) pintar(); });
+  // «Mis líneas» no depende del tema (usa los colores de la web): no se repinta para no perder el estado.
+  alCambiarTema(() => { if (dialogo.open && estado.pestana !== 'lineas') pintar(); });
   pintar();
   return {
     ir(destino = {}) {
@@ -120,6 +135,27 @@ export function pintarPanelMercados(dialogo, cerrar) {
       pintar();
     },
   };
+}
+
+/** Gráfico avanzado de TradingView (D-061): velas, temporalidades, dibujo e indicadores. */
+function pestanaGrafico(panel, estado, pintar) {
+  const s = simboloGraficoPorId(estado.simbolo);
+  const grupos = [...new Set(SIMBOLOS_GRAFICO.map((x) => x.grupo))];
+  panel.append(
+    h('div', { class: 'ml__fila' },
+      h('div', { class: 'campo campo--linea' }, h('label', { for: 'rv-simbolo' }, 'Símbolo'),
+        h('select', { id: 'rv-simbolo', onchange: (e) => { estado.simbolo = e.target.value; pintar(); } },
+          grupos.map((g) => h('optgroup', { label: g }, SIMBOLOS_GRAFICO.filter((x) => x.grupo === g).map((x) => h('option', { value: x.id, selected: x.id === s.id }, x.nombre)))))),
+      h('div', { class: 'campo campo--linea' }, h('label', { for: 'rv-intervalo', title: 'Cuánto tiempo resume cada vela.' }, 'Temporalidad (cada vela)'),
+        h('select', { id: 'rv-intervalo', onchange: (e) => { estado.intervalo = e.target.value; pintar(); } },
+          INTERVALOS.map(([v, n]) => h('option', { value: v, selected: v === estado.intervalo }, n)))),
+      h('label', { class: 'ml__casilla', title: 'Panel a la derecha con el último precio, el cambio del día y datos del símbolo.' },
+        h('input', { type: 'checkbox', checked: estado.detalles, onchange: (e) => { estado.detalles = e.target.checked; pintar(); } }), ' Panel de detalles')),
+    h('p', {}, chip(s.etiqueta), h('small', { class: 'campo__ayuda' }, ` ${s.tipoSimbolo}. Dentro del gráfico puedes buscar cualquier otro símbolo pulsando su nombre. Datos de TradingView, solo para mirar (no se opera). ⚠️ Pendiente de verificar en la web publicada que el gráfico carga.`)),
+    h('p', { class: 'aviso' }, '✏️ Lo que dibujes en este gráfico se borra al recargar la página (TradingView no deja guardarlo desde una web externa). Para líneas que se queden guardadas, usa ',
+      h('button', { type: 'button', class: 'button button--mini', onclick: () => { estado.pestana = 'lineas'; pintar(); } }, 'Mis líneas (se guardan)'), '.'),
+    h('div', { class: 'tv-marco tv-marco--avanzado' }, iframeWidget('advanced-chart', configAvanzado(s.simbolo, tema(), { intervalo: estado.intervalo, detalles: estado.detalles }), `Gráfico avanzado de ${s.nombre} (TradingView)`)),
+    pintarGuia({ abierta: true }));
 }
 
 function pestanaIndices(panel, estado, pintar) {

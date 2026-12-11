@@ -59,7 +59,7 @@ test('TradingView: solo widgets permitidos, del dominio de widgets y config en e
   assert.equal(conf.locale, 'es');
   assert.equal(conf.colorTheme, 'dark');
   assert.deepEqual(conf.symbols, [{ proName: 'FX_IDC:EURUSD', title: 'EUR/USD' }]);
-  assert.throws(() => urlWidget('advanced-chart', {}));
+  assert.throws(() => urlWidget('crypto-mkt-screener', {}));
 });
 
 test('TradingView: cotizaciones agrupadas y calendario filtrado por EUR, USD, GBP y JPY', () => {
