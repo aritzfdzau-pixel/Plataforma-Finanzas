@@ -22,11 +22,15 @@ const BCE = (clave) => `https://data-api.ecb.europa.eu/service/data/${clave}?for
 const BBK = (plazo) => `https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R${plazo}XX.R.A.A._Z._Z.A?format=sdmx_csv&lastNObservations=780`;
 const hace3Anios = () => { const d = new Date(); d.setUTCFullYear(d.getUTCFullYear() - 3); return d; };
 const MESES_BOE = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const BOE = (codigo) => {
-  const d = hace3Anios();
+const BOE = (codigo, dias = null) => {
+  const d = dias ? new Date(Date.now() - dias * 864e5) : hace3Anios();
   const desde = `${String(d.getUTCDate()).padStart(2, '0')}/${MESES_BOE[d.getUTCMonth()]}/${d.getUTCFullYear()}`;
   return `https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=${desde}&Dateto=now&SeriesCodes=${codigo}&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N`;
 };
+// Comprobación intradía (D-062): fuente que publica primero, con pocos días (respuesta pequeña).
+// ⚠️ Pendiente de verificar horarios: SOFR, hacia las 08:00 de Nueva York (14:00 de Madrid), del
+// día hábil anterior; SONIA, hacia las 09:00 de Londres (10:00 de Madrid), del día hábil anterior.
+const NYFED_SOFR = 'https://markets.newyorkfed.org/api/rates/secured/sofr/last/10.json';
 const FRED = (id) => `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${hace3Anios().toISOString().slice(0, 10)}`;
 const ETQ_OFICIAL = (org) => `referencia oficial (${org})`;
 const bono = (id, pais, plazo, nombre, etiqueta, formato, url, extra = {}) => ({
@@ -47,9 +51,11 @@ export const SERIES_OFICIALES = Object.freeze([
     ({ id: `euribor-${id}`, nombre: `Euribor a ${plazo}, media mensual (BCE)`, tipo: 'tipo', unidad: '%', etiqueta: 'referencia BCE', formato: 'bce-csv', url: BCE(`FM/M.U2.EUR.RT.MM.${clave}.HSTA`), grupo: 'monetario' })),
   { id: 'fed-sup', nombre: 'Fondos federales de la Reserva Federal, límite superior del objetivo', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Reserva Federal'), formato: 'fred-csv', url: FRED('DFEDTARU'), grupo: 'monetario' },
   { id: 'fed-inf', nombre: 'Fondos federales de la Reserva Federal, límite inferior del objetivo', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Reserva Federal'), formato: 'fred-csv', url: FRED('DFEDTARL'), grupo: 'monetario' },
-  { id: 'sofr', nombre: 'SOFR (tipo a un día garantizado del dólar)', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Reserva Federal'), formato: 'fred-csv', url: FRED('SOFR'), grupo: 'monetario' },
+  { id: 'sofr', nombre: 'SOFR (tipo a un día garantizado del dólar)', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Reserva Federal'), formato: 'fred-csv', url: FRED('SOFR'), grupo: 'monetario',
+    intradia: { formato: 'nyfed-json', url: NYFED_SOFR, fuente: 'Fed de Nueva York' } },
   { id: 'boe-bank-rate', nombre: 'Bank Rate del Banco de Inglaterra', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Banco de Inglaterra'), formato: 'boe-csv', url: BOE('IUDBEDR'), grupo: 'monetario' },
-  { id: 'sonia', nombre: 'SONIA (tipo a un día de la libra)', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Banco de Inglaterra'), formato: 'boe-csv', url: BOE('IUDSOIA'), grupo: 'monetario' },
+  { id: 'sonia', nombre: 'SONIA (tipo a un día de la libra)', tipo: 'tipo', unidad: '%', etiqueta: ETQ_OFICIAL('Banco de Inglaterra'), formato: 'boe-csv', url: BOE('IUDSOIA'), grupo: 'monetario',
+    intradia: { formato: 'boe-csv', url: BOE('IUDSOIA', 15), fuente: 'Banco de Inglaterra' } },
   { id: 'eurusd', nombre: 'EUR/USD (tipo de referencia BCE)', tipo: 'precio', unidad: 'USD por EUR', etiqueta: 'referencia BCE', formato: 'bce-csv', url: BCE('EXR/D.USD.EUR.SP00.A') },
   { id: 'eurgbp', nombre: 'EUR/GBP (tipo de referencia BCE)', tipo: 'precio', unidad: 'GBP por EUR', etiqueta: 'referencia BCE', formato: 'bce-csv', url: BCE('EXR/D.GBP.EUR.SP00.A') },
   { id: 'eurjpy', nombre: 'EUR/JPY (tipo de referencia BCE)', tipo: 'precio', unidad: 'JPY por EUR', etiqueta: 'referencia BCE', formato: 'bce-csv', url: BCE('EXR/D.JPY.EUR.SP00.A') },

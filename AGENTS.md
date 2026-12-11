@@ -200,6 +200,9 @@ Piezas de la interfaz genérica (fase 7, D-033):
   aislado, como los demás; sus dibujos no se guardan. Las líneas que se guardan van en
   `web/js/ui/lineas.js` (SVG propio, `localStorage` con try/catch, copia JSON), con cálculos de
   P-034 y la guía sencilla en `web/js/lib/guia-graficos.js`.
+- **SOFR y SONIA intradía (D-062):** las series con `intradia` se comprueban en cada
+  publicación y se fusionan con `aplicarIntradia` sin tocar `generado` ni `estado`. El Euribor
+  diario no se descarga nunca (licencia de EMMI).
 - Una división por cero no rompe la operación: el ratio afectado muestra "no calculable" o
   "no significativo" y un aviso que lo explica.
 
