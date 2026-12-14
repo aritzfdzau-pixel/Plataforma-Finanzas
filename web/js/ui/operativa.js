@@ -9,11 +9,13 @@ import { CATEGORIAS, nombreCategoria } from '../lib/categorias.js';
 import { tablaACsv } from '../lib/csv.js';
 import { informeOperacion, informeOperacionAMarkdown, columnasResultados, filaResultado as filaInforme } from '../lib/informe.js';
 import { importarExtracto, MAX_BYTES_EXTRACTO } from '../lib/extracto.js';
-import { importarDatos, plantillaOperacion } from '../lib/importar-datos.js';
+import { importarDatos, plantillaOperacion, plantillaOperacionXlsx } from '../lib/importar-datos.js';
 import { lineasCambios } from '../lib/coberturas.js';
 import { cargarHistoricos } from './historicos.js';
 import { cargarTiposBce } from './divisas.js';
 import { tipoBce, aTextoCampo, fechaEs } from '../lib/divisas.js';
+
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 const ETIQUETAS_CONVENCIONES = {
   base: 'Base de cálculo', periodicidad: 'Periodicidad', nominalEfectivo: 'Nominal / efectivo', comisiones: 'Comisiones',
@@ -183,7 +185,7 @@ export async function pintarOperacion(contenedor, id, params = {}, { prefijo = '
   recalcular();
 }
 
-/** Descarga un texto como archivo (generado en el navegador). */
+/** Descarga un texto (o bytes, p. ej. un .xlsx) como archivo generado en el navegador. */
 function descargarTexto(texto, nombre, tipo = 'text/csv;charset=utf-8') {
   const url = URL.createObjectURL(new Blob([texto], { type: tipo }));
   const a = h('a', { href: url, download: nombre });
@@ -233,15 +235,20 @@ function bloqueImportar(op, textos, form, prefijo, recalcular) {
   });
   const ayuda = op.importador === 'extracto'
     ? 'Sirve la plantilla de la operación o un extracto de cuenta con columnas «Fecha valor» (o «Fecha»), «Importe» (o «Cargo» y «Abono») y/o «Saldo»; del extracto solo se leen esas columnas.'
-    : `Descarga la plantilla, rellena la columna «Valor» y súbela. También vale una hoja propia con el nombre de cada campo (como aparece en el formulario) y su valor al lado, o los nombres en una fila y los valores debajo.${op.dosAnios ? ' Con dos columnas de importes («concepto; año actual; año anterior») se rellenan los dos ejercicios.' : ''}`;
+    : `Descarga la plantilla: cada fila tiene el dato a incluir, su explicación y su formato. Rellena la columna «Importe / dato» (en amarillo en el Excel) y súbela. También vale una hoja propia con el nombre de cada campo (como aparece en el formulario) y su valor al lado, o los nombres en una fila y los valores debajo.${op.dosAnios ? ' Con dos columnas de importes («concepto; año actual; año anterior») se rellenan los dos ejercicios.' : ''}`;
   return h('fieldset', { class: 'op__grupo importar' },
     h('legend', {}, 'Importar datos (Excel o CSV)'),
     h('label', { for: archivo.id }, 'Archivo .xlsx o .csv'),
     archivo,
-    h('p', {}, h('button', {
-      type: 'button', class: 'button button--mini',
-      onclick: () => descargarTexto(plantillaOperacion(op, textos), `plantilla-${op.id}.csv`),
-    }, 'Descargar plantilla con los datos actuales (CSV)')),
+    h('p', { class: 'importar__descargas' },
+      h('button', {
+        type: 'button', class: 'button button--mini',
+        onclick: () => descargarTexto(plantillaOperacionXlsx(op, textos), `plantilla-${op.id}.xlsx`, XLSX_MIME),
+      }, 'Descargar plantilla con los datos actuales (Excel)'),
+      h('button', {
+        type: 'button', class: 'button button--mini',
+        onclick: () => descargarTexto(plantillaOperacion(op, textos), `plantilla-${op.id}.csv`),
+      }, 'CSV')),
     h('small', { class: 'campo__ayuda' }, `${ayuda} El archivo se lee en tu navegador y no se envía ni se guarda.`),
     mensaje);
 }

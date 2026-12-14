@@ -174,9 +174,10 @@ Piezas de la interfaz genérica (fase 7, D-033):
   `visibleSi: { campo, valor }` (oculto → `null`, no se valida) y los tipos `casilla`, `fecha`
   (dd/mm/aaaa → ISO) y `lineas` (texto de varias líneas que interpreta la operación, D-044).
   Todas las operaciones muestran «Importar datos (Excel o CSV)»: rellena todos los campos desde la
-  plantilla de la operación (columnas Campo; Descripción; Valor) o desde una hoja propia con los
-  nombres del formulario, y permite descargar la plantilla con los datos actuales
-  (`web/js/lib/importar-datos.js`, D-050). `dosAnios: { sufijo, casilla }` lee una segunda columna
+  plantilla de la operación (columnas Dato a incluir; Explicación del dato; Importe / dato, en
+  Excel o CSV) o desde una hoja propia con los nombres del formulario, y permite descargar la
+  plantilla con los datos actuales (`web/js/lib/importar-datos.js`, D-050, D-069). **Cada campo
+  nuevo necesita su explicación** en `operativa/operaciones/_explicaciones.js` (un test lo exige). `dosAnios: { sufijo, casilla }` lee una segunda columna
   de importes como año anterior. `rellenarCambios: '<campo>'` rellena ese campo con los tipos BCE y la
   volatilidad de 1 año de Históricos («divisa; tipo; volatilidad %», D-052). Con `importador: 'extracto'`, un archivo sin nombres de campo se
   lee como extracto de cuenta: solo fecha, importe y saldo (`web/js/lib/extracto.js`, D-045).

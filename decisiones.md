@@ -1135,3 +1135,26 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
 - **Decisión (Aritz):** el botón «Pantalla completa» de D-066 y D-067 también en Proyecciones y
   escenarios, con el mismo comportamiento (abre la zona a pantalla grande y activa el modo del
   navegador).
+
+## D-069 · 2026-12-14 · Ajuste · Plantillas de importación con explicación de cada dato
+
+- **Decisión (Aritz):** que las plantillas de todas las operaciones que admiten importar datos
+  sean muy claras, con tres columnas: 1. **Dato a incluir**; 2. **Explicación del dato**;
+  3. **Importe / dato**.
+- **Dato a incluir:** la etiqueta del formulario con su unidad. Si dos datos se llaman igual (año
+  actual y anterior, plazo en días o en meses), se añade lo que los distingue.
+- **Explicación del dato:** qué es, de dónde sale y, si hace falta, un ejemplo
+  (`operativa/operaciones/_explicaciones.js`, una por cada uno de los 281 campos; un test exige
+  que no falte ni sobre ninguna). Debajo, el formato, generado según el tipo: importe en euros,
+  porcentaje sin «%», fecha dd/mm/aaaa, opciones válidas, «sí»/«no», una fila por línea… En los
+  datos que solo se usan con cierta opción, se dice cuándo. Las notas «⚠️ Pendiente de verificar»
+  de la ayuda se copian.
+- **Excel (.xlsx) además del CSV:** botón principal «Descargar plantilla … (Excel)», con cabecera
+  fija en negrita, columnas anchas, texto ajustado, la columna del dato en amarillo y formato de
+  texto (Excel no cambia «3,00» ni las fechas), apaisada y ajustada al ancho al imprimir. Se
+  genera sin librerías (`web/js/lib/xlsx.js`: ZIP sin comprimir + XML) y se ha comprobado que la
+  abren LibreOffice y openpyxl. El CSV sigue disponible; en él, las partes de la explicación van
+  separadas por espacios (no todos los programas leen bien los saltos de línea dentro de una celda).
+- **Compatibilidad:** se siguen leyendo las plantillas anteriores («Campo;Descripción;Valor» con
+  el código del campo) y las hojas propias.
+- Solo conocimiento general en las explicaciones; ninguna condición de una entidad concreta.
