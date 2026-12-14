@@ -11,7 +11,7 @@ import {
   INDICES, MERCADOS, gruposIndices, indicePorId, PAISES_RF, LINEA_RF, ultimoYCambio, curvaPais, ETIQUETA_TR,
   SIMBOLOS_GRAFICO, simboloGraficoPorId,
 } from '../lib/mercados.js';
-import { iframeWidget, configCinta, configGrupos, configMapaCalor, configGrafico, configAvanzado, INTERVALOS } from '../componentes/tradingview.js';
+import { iframeWidget, configCinta, configGrupos, configMapaCalor, configGrafico, configAvanzado, INTERVALOS, urlGraficoTradingView } from '../componentes/tradingview.js';
 import { pintarGuia } from './guia-graficos.js';
 import { cargarHistoricos, verSerieEnHistoricos, notaAvisos } from './historicos.js';
 import { proyectarSerie } from './proyecciones.js';
@@ -116,7 +116,7 @@ export function pintarPanelMercados(dialogo, cerrar) {
     lineas?.destruir(); lineas = null;
     vaciar(panel);
     if (estado.pestana === 'indices') pestanaIndices(panel, estado, pintar);
-    else if (estado.pestana === 'grafico') pestanaGrafico(panel, estado, pintar);
+    else if (estado.pestana === 'grafico') await pestanaGrafico(panel, estado, pintar);
     else if (estado.pestana === 'lineas') {
       const zona = h('div', { class: 'ml' }); panel.append(zona, pintarGuia({ ids: ['lineas', 'opciones', 'conceptos'], titulo: 'Qué es cada línea y cada opción (explicado paso a paso)' }));
       const { pintarMisLineas } = await import('./lineas.js');
@@ -137,21 +137,40 @@ export function pintarPanelMercados(dialogo, cerrar) {
   };
 }
 
-/** Gráfico avanzado de TradingView (D-061): velas, temporalidades, dibujo e indicadores. */
-function pestanaGrafico(panel, estado, pintar) {
-  const s = simboloGraficoPorId(estado.simbolo);
+/** Símbolo elegido: los fijos (índices, bonos, divisas) o una acción de la composición («VALOR:<símbolo>»). */
+function simboloElegido(id, comp) {
+  const t = String(id ?? '');
+  if (t.startsWith('VALOR:') && comp) {
+    const tv = t.slice(6);
+    for (const ind of comp.indices) {
+      const v = ind.valores.find((x) => x.tv === tv);
+      if (v) return { id: t, nombre: `${v.nombre} (${v.ticker})`, simbolo: v.tv, etiqueta: ETIQUETA_TR, tipoSimbolo: `acción de ${ind.nombre} (${v.tv})` };
+    }
+  }
+  return simboloGraficoPorId(t);
+}
+
+/** Gráfico avanzado de TradingView (D-061): velas, temporalidades, dibujo e indicadores. Incluye las acciones de cada índice (D-071). */
+async function pestanaGrafico(panel, estado, pintar) {
+  const comp = await cargarComposicion();
+  const s = simboloElegido(estado.simbolo, comp);
   const grupos = [...new Set(SIMBOLOS_GRAFICO.map((x) => x.grupo))];
+  const opcionesAcciones = (comp?.indices ?? []).map((ind) => h('optgroup', { label: `Acciones · ${ind.nombre}` },
+    ind.valores.map((v) => h('option', { value: `VALOR:${v.tv}`, selected: `VALOR:${v.tv}` === s.id }, `${v.nombre} (${v.ticker})`))));
   panel.append(
     h('div', { class: 'ml__fila' },
       h('div', { class: 'campo campo--linea' }, h('label', { for: 'rv-simbolo' }, 'Símbolo'),
         h('select', { id: 'rv-simbolo', onchange: (e) => { estado.simbolo = e.target.value; pintar(); } },
-          grupos.map((g) => h('optgroup', { label: g }, SIMBOLOS_GRAFICO.filter((x) => x.grupo === g).map((x) => h('option', { value: x.id, selected: x.id === s.id }, x.nombre)))))),
+          grupos.map((g) => h('optgroup', { label: g }, SIMBOLOS_GRAFICO.filter((x) => x.grupo === g).map((x) => h('option', { value: x.id, selected: x.id === s.id }, x.nombre)))),
+          opcionesAcciones)),
       h('div', { class: 'campo campo--linea' }, h('label', { for: 'rv-intervalo', title: 'Cuánto tiempo resume cada vela.' }, 'Temporalidad (cada vela)'),
         h('select', { id: 'rv-intervalo', onchange: (e) => { estado.intervalo = e.target.value; pintar(); } },
           INTERVALOS.map(([v, n]) => h('option', { value: v, selected: v === estado.intervalo }, n)))),
       h('label', { class: 'ml__casilla', title: 'Panel a la derecha con el último precio, el cambio del día y datos del símbolo.' },
         h('input', { type: 'checkbox', checked: estado.detalles, onchange: (e) => { estado.detalles = e.target.checked; pintar(); } }), ' Panel de detalles')),
-    h('p', {}, chip(s.etiqueta), h('small', { class: 'campo__ayuda' }, ` ${s.tipoSimbolo}. Dentro del gráfico puedes buscar cualquier otro símbolo pulsando su nombre. Datos de TradingView, solo para mirar (no se opera). ⚠️ Pendiente de verificar en la web publicada que el gráfico carga.`)),
+    h('p', {}, chip(s.etiqueta), h('small', { class: 'campo__ayuda' }, ` ${s.tipoSimbolo}. Elige una acción en la lista (están las de cada índice) o busca cualquier otro símbolo pulsando su nombre dentro del gráfico. Datos de TradingView, solo para mirar (no se opera). `)),
+    h('p', { class: 'aviso' }, 'Si el gráfico sale en blanco o con el aviso «solo disponible en TradingView», es que TradingView no deja ver ese mercado en gráficos insertados en otras webs (pasa con algunas bolsas). Ábrelo en su web: ',
+      h('a', { href: urlGraficoTradingView(s.simbolo), target: '_blank', rel: 'noopener noreferrer' }, `${s.simbolo} en TradingView ↗`), '. ⚠️ Pendiente de verificar en la web publicada qué mercados carga.'),
     h('p', { class: 'aviso' }, '✏️ Lo que dibujes en este gráfico se borra al recargar la página (TradingView no deja guardarlo desde una web externa). Para líneas que se queden guardadas, usa ',
       h('button', { type: 'button', class: 'button button--mini', onclick: () => { estado.pestana = 'lineas'; pintar(); } }, 'Mis líneas (se guardan)'), '.'),
     h('div', { class: 'tv-marco tv-marco--avanzado' }, iframeWidget('advanced-chart', configAvanzado(s.simbolo, tema(), { intervalo: estado.intervalo, detalles: estado.detalles }), `Gráfico avanzado de ${s.nombre} (TradingView)`)),
@@ -193,6 +212,8 @@ async function pestanaComponentes(panel, estado, pintar) {
     grafico.append(
       h('h3', { class: 'panel__subtitulo' }, `${valor.nombre} (${valor.ticker})`),
       h('p', {}, chip(ETIQUETA_TR), h('small', { class: 'campo__ayuda' }, ` Gráfica de TradingView (${valor.tv}). Sin histórico propio de acciones (D-035): para analizarlo o proyectarlo, sube su CSV en Históricos.`)),
+      h('p', {}, h('button', { type: 'button', class: 'button button--mini', onclick: () => { estado.pestana = 'grafico'; estado.simbolo = `VALOR:${valor.tv}`; pintar(); } }, '📈 Abrir en el gráfico avanzado (velas e indicadores)'),
+        ' ', h('a', { href: urlGraficoTradingView(valor.tv), target: '_blank', rel: 'noopener noreferrer' }, 'Ver en TradingView ↗')),
       h('div', { class: 'tv-marco tv-marco--grafico' }, iframeWidget('symbol-overview', configGrafico(valor.tv, valor.nombre, tema()), `Gráfica de ${valor.nombre} (TradingView)`)));
   }
   panel.append(
@@ -208,7 +229,8 @@ async function pestanaComponentes(panel, estado, pintar) {
       h('thead', {}, h('tr', {}, ['Valor', 'Ticker', 'Sector', ''].map((t) => h('th', { scope: 'col' }, t)))),
       h('tbody', {}, ind.valores.map((v) => h('tr', { class: v.ticker === estado.valor ? 'is-activa' : '' },
         h('th', { scope: 'row' }, v.nombre), h('td', { class: 'num' }, v.ticker), h('td', {}, v.sector),
-        h('td', {}, h('button', { type: 'button', class: 'button button--mini', onclick: () => { estado.valor = v.ticker; history.replaceState(null, '', `#rv=${ind.id}&valor=${encodeURIComponent(v.ticker)}`); pintar(); } }, 'Gráfica'))))))));
+        h('td', {}, h('button', { type: 'button', class: 'button button--mini', onclick: () => { estado.valor = v.ticker; history.replaceState(null, '', `#rv=${ind.id}&valor=${encodeURIComponent(v.ticker)}`); pintar(); } }, 'Gráfica'),
+          ' ', h('button', { type: 'button', class: 'button button--mini', title: 'Gráfico avanzado: velas, temporalidades, dibujo e indicadores', onclick: () => { estado.pestana = 'grafico'; estado.simbolo = `VALOR:${v.tv}`; pintar(); } }, 'Velas'))))))));
   if (valor) grafico.scrollIntoView({ block: 'nearest' });
 }
 

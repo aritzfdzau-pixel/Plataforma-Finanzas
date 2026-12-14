@@ -89,6 +89,12 @@ export const configAvanzado = (simbolo, tema, { intervalo = 'D', detalles = fals
   details: Boolean(detalles), hotlist: false, calendar: false, save_image: true, studies: [],
 });
 
+/**
+ * Enlace normal (no iframe) al gráfico del símbolo en la web de TradingView, para los mercados
+ * que TradingView no deja ver en gráficos insertados en otras webs (D-071).
+ */
+export const urlGraficoTradingView = (simbolo) => `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(simbolo)}`;
+
 /** Calendario: zona euro (eu y sus mayores economías), EE. UU., Reino Unido y Japón. */
 export const PAISES_CALENDARIO = 'eu,de,fr,it,es,us,gb,jp';
 export const configCalendario = (tema) => ({
