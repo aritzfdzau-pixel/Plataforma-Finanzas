@@ -77,8 +77,8 @@ botonProy.addEventListener('click', () => expandir(zonaProy, botonProy, !zonaPro
 const zonaTipos = document.getElementById('zona-tipos');
 const botonTipos = document.getElementById('expandir-tipos');
 botonTipos.addEventListener('click', () => expandir(zonaTipos, botonTipos, !zonaTipos.classList.contains('zona--expandida')));
-// Pantalla completa del navegador (D-066, D-067): la zona se abre además a pantalla grande.
-for (const [zona, boton, id] of [[zonaTipos, botonTipos, 'completa-tipos'], [zonaOp, botonExpandir, 'completa-operativa'], [zonaHist, botonHist, 'completa-historicos']]) {
+// Pantalla completa del navegador (D-066 a D-068): la zona se abre además a pantalla grande.
+for (const [zona, boton, id] of [[zonaTipos, botonTipos, 'completa-tipos'], [zonaOp, botonExpandir, 'completa-operativa'], [zonaHist, botonHist, 'completa-historicos'], [zonaProy, botonProy, 'completa-proyecciones']]) {
   prepararBotonPantallaCompleta(document.getElementById(id), {
     alEntrar: () => { if (!zona.classList.contains('zona--expandida')) expandir(zona, boton, true); },
   });
