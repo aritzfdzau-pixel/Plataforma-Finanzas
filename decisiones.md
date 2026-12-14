@@ -1129,3 +1129,9 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
 - Mismo comportamiento que en Tipos de interés: abre la zona a pantalla grande y activa el modo
   del navegador. Esc o el mismo botón salen del modo (la zona sigue a pantalla grande); cerrar la
   pantalla grande sale de los dos.
+
+## D-068 · 2026-12-14 · Ajuste · Pantalla completa también en Proyecciones
+
+- **Decisión (Aritz):** el botón «Pantalla completa» de D-066 y D-067 también en Proyecciones y
+  escenarios, con el mismo comportamiento (abre la zona a pantalla grande y activa el modo del
+  navegador).
