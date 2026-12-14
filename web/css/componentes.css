@@ -294,6 +294,7 @@ body.sin-scroll { overflow: hidden; }
   background: var(--color-surface);
   border-bottom: var(--border-width) solid var(--color-border);
 }
+.panel__acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .panel__contenido { max-width: var(--max-width); margin: 0 auto; padding: var(--space-3) var(--space-4) var(--space-5); }
 .panel__seccion + .panel__seccion { margin-top: var(--space-5); padding-top: var(--space-4); border-top: var(--border-width) solid var(--color-border); }
 .panel__subtitulo { margin: 0 0 var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }

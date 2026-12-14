@@ -1,5 +1,6 @@
 // Punto de entrada de la interfaz (módulo ES, sin dependencias).
 import { leerRuta } from './ui/rutas.js';
+import { prepararBotonPantallaCompleta, salirPantallaCompleta } from './ui/pantalla-completa.js';
 import { pintarListado, pintarOperacion, marcarOperacionActiva, abrirGrupo } from './ui/operativa.js';
 import { pintarFichas, pintarFicha } from './ui/conocimiento.js';
 import { pintarMapa } from './ui/mapa.js';
@@ -64,6 +65,7 @@ function expandir(zona, boton, si) {
   boton.setAttribute('aria-pressed', String(si));
   boton.textContent = si ? 'Cerrar pantalla grande' : 'Pantalla grande';
   document.body.classList.toggle('sin-scroll', si);
+  if (!si) salirPantallaCompleta(); // al cerrar la pantalla grande también se sale del modo del navegador
 }
 const zonaHist = document.getElementById('zona-historicos');
 const botonHist = document.getElementById('expandir-historicos');
@@ -75,6 +77,10 @@ botonProy.addEventListener('click', () => expandir(zonaProy, botonProy, !zonaPro
 const zonaTipos = document.getElementById('zona-tipos');
 const botonTipos = document.getElementById('expandir-tipos');
 botonTipos.addEventListener('click', () => expandir(zonaTipos, botonTipos, !zonaTipos.classList.contains('zona--expandida')));
+// Pantalla completa del navegador (D-066): Tipos se abre además a pantalla grande.
+prepararBotonPantallaCompleta(document.getElementById('completa-tipos'), {
+  alEntrar: () => { if (!zonaTipos.classList.contains('zona--expandida')) expandir(zonaTipos, botonTipos, true); },
+});
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || document.getElementById('paleta').open || panelDivisas.open || panelMercados.open) return;
   if (zonaOp.classList.contains('zona--expandida')) expandir(zonaOp, botonExpandir, false);
@@ -94,6 +100,8 @@ function abrirDivisas() {
 document.getElementById('abrir-divisas').addEventListener('click', abrirDivisas);
 document.getElementById('expandir-divisas').addEventListener('click', abrirDivisas);
 document.getElementById('cerrar-divisas').addEventListener('click', cerrarDivisas);
+prepararBotonPantallaCompleta(document.getElementById('completa-divisas'));
+panelDivisas.addEventListener('close', salirPantallaCompleta);
 pintarCabeceraDivisas(document.getElementById('cuerpo-divisas'), abrirDivisas);
 
 // ---- Renta variable y renta fija ----
@@ -108,6 +116,8 @@ function abrirMercados(destino = {}) {
 document.getElementById('abrir-mercados').addEventListener('click', () => abrirMercados({}));
 document.getElementById('expandir-mercados').addEventListener('click', () => abrirMercados({}));
 document.getElementById('cerrar-mercados').addEventListener('click', cerrarMercados);
+prepararBotonPantallaCompleta(document.getElementById('completa-mercados'));
+panelMercados.addEventListener('close', salirPantallaCompleta);
 pintarCabeceraMercados(document.getElementById('cuerpo-mercados'), abrirMercados);
 
 // ---- Tipos de interés (D-044) ----

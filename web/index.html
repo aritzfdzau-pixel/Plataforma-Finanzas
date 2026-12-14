@@ -65,6 +65,7 @@
         <div class="zona__herramientas">
           <span class="chip">referencias oficiales (fuente en cada bloque)</span>
           <button type="button" class="button" id="expandir-tipos" aria-pressed="false">Pantalla grande</button>
+          <button type="button" class="button" id="completa-tipos" title="Modo pantalla completa del navegador (Esc para salir)" hidden>Pantalla completa</button>
         </div>
       </div>
       <div class="zona__cuerpo zona__cuerpo--tipos" id="cuerpo-tipos">
@@ -151,7 +152,10 @@
   <dialog id="panel-divisas" class="panel" aria-labelledby="t-panel-divisas">
     <header class="panel__cabecera">
       <h2 class="zona__titulo" id="t-panel-divisas">Divisas (FX)</h2>
-      <button type="button" class="button" id="cerrar-divisas">Cerrar</button>
+      <div class="panel__acciones">
+        <button type="button" class="button" id="completa-divisas" title="Modo pantalla completa del navegador (Esc para salir)" hidden>Pantalla completa</button>
+        <button type="button" class="button" id="cerrar-divisas">Cerrar</button>
+      </div>
     </header>
     <div class="panel__contenido"></div>
   </dialog>
@@ -159,7 +163,10 @@
   <dialog id="panel-mercados" class="panel" aria-labelledby="t-panel-mercados">
     <header class="panel__cabecera">
       <h2 class="zona__titulo" id="t-panel-mercados">Renta variable y renta fija (Equities &amp; Fixed income)</h2>
-      <button type="button" class="button" id="cerrar-mercados">Cerrar</button>
+      <div class="panel__acciones">
+        <button type="button" class="button" id="completa-mercados" title="Modo pantalla completa del navegador (Esc para salir)" hidden>Pantalla completa</button>
+        <button type="button" class="button" id="cerrar-mercados">Cerrar</button>
+      </div>
     </header>
     <div class="panel__contenido"></div>
   </dialog>
