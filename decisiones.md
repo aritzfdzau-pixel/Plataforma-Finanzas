@@ -1184,3 +1184,22 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   que se muestra en préstamo y en póliza).
 - Todos los parámetros son supuestos de estudio con ejemplos inventados; ninguno es de una
   entidad concreta.
+
+## D-071 · 2026-12-14 · Corrección · Acciones en el gráfico avanzado de Mercados
+
+- **Problema (Aritz):** en Mercados › Gráfico avanzado no se podían abrir los gráficos de las
+  acciones.
+- **Causa:** el selector del gráfico avanzado solo ofrecía índices, divisas y materias primas;
+  las acciones de la composición de cada índice no estaban en él ni se podían enviar al gráfico
+  desde Componentes. Comprobado con un navegador contra el widget de TradingView: con el símbolo
+  de una acción (BME:SAN, NASDAQ:AAPL, XETR:SAP) el gráfico se pinta con normalidad, así que el
+  fallo estaba en la web y no en el widget.
+- **Corrección:**
+  - el selector añade un grupo «Acciones · <índice>» por cada índice de
+    `conocimiento/mercados/composicion-indices.json`, con todos sus valores;
+  - en Componentes, cada fila tiene un botón «Velas» que abre ese valor en el gráfico avanzado,
+    y el índice tiene «Abrir en el gráfico avanzado» y un enlace «Ver en TradingView ↗»;
+  - bajo el gráfico, un enlace abre el mismo símbolo en tradingview.com por si el widget
+    embebido no muestra algún mercado.
+- ⚠️ Pendiente de verificar en la web publicada qué mercados carga el widget embebido para
+  todos los valores (algunos datos llegan con retraso de 15 min o al cierre, según la bolsa).
