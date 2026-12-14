@@ -1109,3 +1109,16 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   Proyecciones (Esc cierra). A pantalla grande los bloques se colocan en columnas.
 - **Corrección:** `notaAvisos` devolvía `null` sin avisos y `Element.append` lo pintaba como texto
   «null»; ahora devuelve una cadena vacía.
+
+## D-066 · 2026-12-14 · Ajuste · Modo pantalla completa del navegador
+
+- **Decisión (Aritz):** además de ocupar toda la ventana (D-065), poder usar el modo pantalla
+  completa del navegador, que oculta sus barras.
+- **Dónde:** botón «Pantalla completa» en la cabecera de los paneles de Divisas y de Renta
+  variable y fija, y en la zona de Tipos de interés (que se abre además a pantalla grande).
+- **Cómo:** Fullscreen API sobre toda la página (`<html>`), no sobre el panel, para que los
+  `<dialog>` y las zonas a pantalla grande se vean igual. Esc sale (lo gestiona el navegador);
+  al cerrar el panel o la pantalla grande también se sale. El botón pasa a «Salir de pantalla
+  completa» y lleva `aria-pressed` según el estado real.
+- **Sin soporte** (p. ej. Safari en iPhone, que solo lo permite en vídeos): el botón no aparece y
+  sigue funcionando la pantalla grande de D-065.
