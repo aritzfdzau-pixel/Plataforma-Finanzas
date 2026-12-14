@@ -1122,3 +1122,10 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   completa» y lleva `aria-pressed` según el estado real.
 - **Sin soporte** (p. ej. Safari en iPhone, que solo lo permite en vídeos): el botón no aparece y
   sigue funcionando la pantalla grande de D-065.
+
+## D-067 · 2026-12-14 · Ajuste · Pantalla completa también en Operativa e Históricos
+
+- **Decisión (Aritz):** el botón «Pantalla completa» de D-066 también en Operativa e Históricos.
+- Mismo comportamiento que en Tipos de interés: abre la zona a pantalla grande y activa el modo
+  del navegador. Esc o el mismo botón salen del modo (la zona sigue a pantalla grande); cerrar la
+  pantalla grande sale de los dos.
