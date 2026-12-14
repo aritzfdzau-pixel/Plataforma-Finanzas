@@ -77,10 +77,12 @@ botonProy.addEventListener('click', () => expandir(zonaProy, botonProy, !zonaPro
 const zonaTipos = document.getElementById('zona-tipos');
 const botonTipos = document.getElementById('expandir-tipos');
 botonTipos.addEventListener('click', () => expandir(zonaTipos, botonTipos, !zonaTipos.classList.contains('zona--expandida')));
-// Pantalla completa del navegador (D-066): Tipos se abre además a pantalla grande.
-prepararBotonPantallaCompleta(document.getElementById('completa-tipos'), {
-  alEntrar: () => { if (!zonaTipos.classList.contains('zona--expandida')) expandir(zonaTipos, botonTipos, true); },
-});
+// Pantalla completa del navegador (D-066, D-067): la zona se abre además a pantalla grande.
+for (const [zona, boton, id] of [[zonaTipos, botonTipos, 'completa-tipos'], [zonaOp, botonExpandir, 'completa-operativa'], [zonaHist, botonHist, 'completa-historicos']]) {
+  prepararBotonPantallaCompleta(document.getElementById(id), {
+    alEntrar: () => { if (!zona.classList.contains('zona--expandida')) expandir(zona, boton, true); },
+  });
+}
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || document.getElementById('paleta').open || panelDivisas.open || panelMercados.open) return;
   if (zonaOp.classList.contains('zona--expandida')) expandir(zonaOp, botonExpandir, false);
