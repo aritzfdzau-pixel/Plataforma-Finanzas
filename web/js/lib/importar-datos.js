@@ -46,7 +46,8 @@ export function nombresPlantilla(op) {
   const opcionDe = (c) => {
     const v = c.visibleSi; if (!v) return null;
     const otro = op.campos.find((x) => x.id === v.campo);
-    return otro?.opciones?.find((o) => o.valor === v.valor)?.etiqueta ?? null;
+    const valores = [v.valor].flat();
+    return valores.map((x) => otro?.opciones?.find((o) => o.valor === x)?.etiqueta).filter(Boolean).join(' o ') || null;
   };
   for (const c of op.campos) {
     let nombre = base(c);
@@ -194,8 +195,9 @@ export function formatoCampo(c, op, { condicion = true } = {}) {
   else f = `Número; decimales con coma${u ? ` (en ${u})` : ''}.`;
   if (condicion && c.visibleSi && op) {
     const otro = op.campos.find((x) => x.id === c.visibleSi.campo);
-    const opcion = otro?.opciones?.find((o) => o.valor === c.visibleSi.valor)?.etiqueta ?? (c.visibleSi.valor === 'si' ? 'sí' : c.visibleSi.valor);
-    if (otro) f += ` Solo se usa si «${otro.etiqueta}» es «${opcion}»; si no, se ignora.`;
+    const opcion = [c.visibleSi.valor].flat()
+      .map((x) => `«${otro?.opciones?.find((o) => o.valor === x)?.etiqueta ?? (x === 'si' ? 'sí' : x)}»`).join(' o ');
+    if (otro) f += ` Solo se usa si «${otro.etiqueta}» es ${opcion}; si no, se ignora.`;
   }
   return f;
 }

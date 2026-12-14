@@ -153,6 +153,28 @@ f('ava_anual', 'Idem: % anual equivalente = coste / 100.000 x 365/365', '(4*MAX(
 f('ava2_total', 'Aval 10.000 a 200 días: CEILING(200 x 4/365) periodos x MAX(25; 30) + 0,5 % + 50', 'CEILING(200*4/365;1)*MAX(10000*0.01/4;30)+10000*0.005+50')
 f('ava2_anual', 'Idem: % anual equivalente (base 365)', '(CEILING(200*4/365;1)*MAX(10000*0.01/4;30)+10000*0.005+50)/10000*365/200')
 
+# --- P-035 · RAROC de una operación de crédito (D-070); ejemplos inventados ---
+# Préstamo 1.000.000; 5 años; cliente 5,50 %; fondos 3,00 %; apertura 0,50 % (repartida en 5 años);
+# costes 0,40 %; PD 1 %; LGD 45 %; ponderación 100 %; capital 11 %; impuesto 25 %; coste de capital 11 %.
+f('rar_p_raroc', 'RAROC préstamo = ((5,5%-3%)·1.000.000 + 0,5%·1.000.000/5 − 0,4%·1.000.000 − 1%·45%·1.000.000)·(1−25%) / (1.000.000·100%·11%)',
+  '((0.055-0.03)*1000000+0.005*1000000/5-0.004*1000000-0.01*0.45*1000000)*(1-0.25)/(1000000*1*0.11)')
+f('rar_p_va', 'Valor añadido préstamo = beneficio − 11% · capital',
+  '((0.055-0.03)*1000000+0.005*1000000/5-0.004*1000000-0.01*0.45*1000000)*(1-0.25)-0.11*1000000*1*0.11')
+f('rar_p_tmin', 'Tipo mínimo préstamo = 3% + (11%·110.000/(1−25%) − 1.000 + 4.000 + 4.500)/1.000.000',
+  '0.03+(0.11*110000/(1-0.25)-0.005*1000000/5+0.004*1000000+0.01*0.45*1000000)/1000000')
+f('rar_p_rf', 'RAROC préstamo con el capital remunerado al 2 % (tipo sin riesgo)',
+  '((0.055-0.03)*1000000+0.005*1000000/5-0.004*1000000-0.01*0.45*1000000+0.02*110000)*(1-0.25)/110000')
+# Póliza: límite 500.000; dispuesto medio 300.000; CCF 50 %; cliente 5,00 %; no disponibilidad 0,15 %.
+f('rar_c_raroc', 'RAROC póliza: EAD = 300.000 + 50%·200.000',
+  '((0.05-0.03)*300000+0.005*500000/5+0.0015*200000-0.004*500000-0.01*0.45*(300000+0.5*200000))*(1-0.25)/((300000+0.5*200000)*1*0.11)')
+f('rar_c_tmin', 'Tipo mínimo póliza sobre el dispuesto',
+  '0.05+(0.11*(300000+0.5*200000)*0.11/(1-0.25)-((0.05-0.03)*300000+0.005*500000/5+0.0015*200000-0.004*500000-0.01*0.45*(300000+0.5*200000)))/300000')
+# Aval: 200.000; CCF 50 %; comisión de riesgo 1 %; formalización 0,50 % en 5 años.
+f('rar_a_raroc', 'RAROC aval: EAD = 50%·200.000; sin intereses',
+  '(0.01*200000+0.005*200000/5-0.004*200000-0.01*0.45*0.5*200000)*(1-0.25)/(0.5*200000*1*0.11)')
+f('rar_a_cmin', 'Comisión de riesgo mínima del aval',
+  '0.01+(0.11*0.5*200000*0.11/(1-0.25)-(0.01*200000+0.005*200000/5-0.004*200000-0.01*0.45*0.5*200000))/200000')
+
 # --- Fase 8: renta fija y renta variable ---
 f('rf_prima_es', 'Prima de riesgo: 4,066 % - 3,416 % en pb', '(4.066-3.416)*100')
 f('rf_pendiente', 'Pendiente 10a-2a: 3,3121 % - 3,0168 % en pb', '(3.3121-3.0168)*100')

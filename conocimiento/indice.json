@@ -327,6 +327,31 @@
       "ultima_revision": "2026-12-11"
     },
     {
+      "ruta": "conocimiento/empresas/raroc.md",
+      "titulo": "RAROC: rentabilidad ajustada al riesgo de un préstamo, crédito o aval",
+      "idioma": "es",
+      "traduccion": null,
+      "categoria": "empresas",
+      "etiquetas": [
+        "raroc",
+        "rentabilidad-ajustada-al-riesgo",
+        "perdida-esperada",
+        "capital",
+        "pd",
+        "lgd",
+        "ead",
+        "pricing",
+        "eva"
+      ],
+      "operaciones": [
+        "raroc-operacion"
+      ],
+      "patrones": [
+        "P-035"
+      ],
+      "ultima_revision": "2026-12-14"
+    },
+    {
       "ruta": "conocimiento/empresas/ratios-analisis-financiero.md",
       "titulo": "Análisis de estados financieros: ratios de una empresa",
       "idioma": "es",
@@ -1012,6 +1037,25 @@
         "comisiones",
         "tae",
         "coste-total"
+      ]
+    },
+    {
+      "id": "raroc-operacion",
+      "titulo": "RAROC de un préstamo, crédito o aval",
+      "tituloIngles": "Risk-adjusted return on capital (RAROC)",
+      "resumen": "Rentabilidad ajustada al riesgo de una operación: margen, pérdida esperada, capital consumido, RAROC frente al coste de capital y tipo mínimo.",
+      "categoria": "empresas",
+      "ficha": "conocimiento/empresas/raroc.md",
+      "etiquetas": [
+        "raroc",
+        "rentabilidad-ajustada-al-riesgo",
+        "perdida-esperada",
+        "capital",
+        "pd",
+        "lgd",
+        "ead",
+        "pricing",
+        "eva"
       ]
     },
     {
@@ -1772,6 +1816,18 @@
         "graficos-y-lineas (Mis líneas",
         "panel de renta variable)"
       ],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-035",
+      "nombre": "RAROC de una operación de crédito (préstamo, póliza o aval) en un año tipo: EAD con CCF, margen, pérdida esperada, capital, RAROC, valor añadido y tipo o comisión mínima",
+      "funciones": [
+        "rarocOperacion"
+      ],
+      "operaciones": [
+        "raroc-operacion"
+      ],
+      "otros": [],
       "estado": "Estable"
     }
   ]

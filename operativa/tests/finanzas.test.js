@@ -521,3 +521,34 @@ test('P-032 coberturaTramo: EUR, divisa con garantía en EUR, misma divisa y gar
   assert.throws(() => F.coberturaTramo({ importe: 0 }));
   assert.throws(() => F.coberturaTramo({ importe: 100, recorte: 1.5 }));
 });
+
+// Referencia: LibreOffice Calc, celdas rar_* de referencias.fods (ejemplos inventados).
+test('P-035 rarocOperacion = LibreOffice (rar_*): préstamo, póliza y aval; tipo mínimo y capital remunerado', () => {
+  const prestamo = { producto: 'prestamo', importe: 1000000, plazoAnios: 5, tipoCliente: 0.055, costeFondos: 0.03, apertura: 0.005,
+    opex: 0.004, pd: 0.01, lgd: 0.45, ponderacion: 1, ratioCapital: 0.11, tipoSinRiesgo: 0, impuesto: 0.25, costeCapital: 0.11 };
+  const p = F.rarocOperacion(prestamo);
+  cerca(p.raroc, ref('rar_p_raroc'));
+  cerca(p.valorAnadido, ref('rar_p_va'));
+  cerca(p.tipoMinimo, ref('rar_p_tmin'));
+  assert.equal(p.ead, 1000000);
+  // Con el tipo mínimo, el RAROC es exactamente el coste de capital.
+  cerca(F.rarocOperacion({ ...prestamo, tipoCliente: p.tipoMinimo }).raroc, 0.11);
+  cerca(F.rarocOperacion({ ...prestamo, tipoSinRiesgo: 0.02 }).raroc, ref('rar_p_rf'));
+
+  const c = F.rarocOperacion({ ...prestamo, producto: 'credito', importe: 500000, dispuesto: 300000, ccf: 0.5, tipoCliente: 0.05, noDisponibilidad: 0.0015 });
+  assert.equal(c.ead, 400000); assert.equal(c.noDispuesto, 200000);
+  cerca(c.raroc, ref('rar_c_raroc'));
+  cerca(c.tipoMinimo, ref('rar_c_tmin'));
+
+  const a = F.rarocOperacion({ ...prestamo, producto: 'aval', importe: 200000, ccf: 0.5, comisionRiesgo: 0.01 });
+  assert.equal(a.intereses, 0); assert.equal(a.ead, 100000);
+  cerca(a.raroc, ref('rar_a_raroc'));
+  cerca(a.comisionMinima, ref('rar_a_cmin'));
+  assert.equal(a.tipoMinimo, null);
+
+  // Sin capital (aval con CCF 0) el RAROC no se puede calcular; datos imposibles dan error.
+  assert.equal(F.rarocOperacion({ ...prestamo, producto: 'aval', importe: 1000, ccf: 0 }).raroc, null);
+  assert.throws(() => F.rarocOperacion({ ...prestamo, producto: 'credito', dispuesto: 2000000, ccf: 0.5 }));
+  assert.throws(() => F.rarocOperacion({ ...prestamo, pd: 1.5 }));
+  assert.throws(() => F.rarocOperacion({ ...prestamo, importe: 0 }));
+});

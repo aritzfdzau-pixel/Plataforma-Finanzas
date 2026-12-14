@@ -501,6 +501,38 @@
    "descripcion": "Idem: % anual equivalente (base 365)",
    "valor": 0.034675
   },
+  "rar_p_raroc": {
+   "descripcion": "RAROC préstamo = ((5,5%-3%)·1.000.000 + 0,5%·1.000.000/5 − 0,4%·1.000.000 − 1%·45%·1.000.000)·(1−25%) / (1.000.000·100%·11%)",
+   "valor": 0.119318181818182
+  },
+  "rar_p_va": {
+   "descripcion": "Valor añadido préstamo = beneficio − 11% · capital",
+   "valor": 1025.0
+  },
+  "rar_p_tmin": {
+   "descripcion": "Tipo mínimo préstamo = 3% + (11%·110.000/(1−25%) − 1.000 + 4.000 + 4.500)/1.000.000",
+   "valor": 0.0536333333333333
+  },
+  "rar_p_rf": {
+   "descripcion": "RAROC préstamo con el capital remunerado al 2 % (tipo sin riesgo)",
+   "valor": 0.134318181818182
+  },
+  "rar_c_raroc": {
+   "descripcion": "RAROC póliza: EAD = 300.000 + 50%·200.000",
+   "valor": 0.0511363636363637
+  },
+  "rar_c_tmin": {
+   "descripcion": "Tipo mínimo póliza sobre el dispuesto",
+   "valor": 0.0615111111111111
+  },
+  "rar_a_raroc": {
+   "descripcion": "RAROC aval: EAD = 50%·200.000; sin intereses",
+   "valor": 0.0647727272727273
+  },
+  "rar_a_cmin": {
+   "descripcion": "Comisión de riesgo mínima del aval",
+   "valor": 0.0133166666666667
+  },
   "rf_prima_es": {
    "descripcion": "Prima de riesgo: 4,066 % - 3,416 % en pb",
    "valor": 65.0

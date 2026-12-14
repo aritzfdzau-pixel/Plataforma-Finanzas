@@ -5,14 +5,15 @@ import { leerNumero, leerSerie, leerFecha } from './formato.js';
 export const TIPOS_CAMPO = ['numero', 'entero', 'porcentaje', 'seleccion', 'serie', 'casilla', 'fecha', 'lineas'];
 
 /**
- * Un campo con `visibleSi: { campo, valor }` solo se muestra (y se lee) cuando el campo
+ * Un campo con `visibleSi: { campo, valor }` (valor o lista de valores) solo se muestra (y se lee) cuando el campo
  * `campo` tiene el texto `valor`; si no, su valor es null.
  */
 export function campoVisible(c, textos = {}, campos = []) {
   if (!c.visibleSi) return true;
   const ref = campos.find((x) => x.id === c.visibleSi.campo);
   const texto = textos[c.visibleSi.campo] ?? ref?.defecto ?? '';
-  return texto === c.visibleSi.valor;
+  const v = c.visibleSi.valor; // un valor o una lista de valores (D-070)
+  return Array.isArray(v) ? v.includes(texto) : texto === v;
 }
 
 /**
