@@ -1007,6 +1007,82 @@ export function coberturaTramo({
 }
 
 // ---------------------------------------------------------------------------
+// P-035 · RAROC de una operación de crédito (año tipo, D-070)
+// ---------------------------------------------------------------------------
+/**
+ * Rentabilidad ajustada al riesgo (RAROC) de un año tipo de una operación de crédito.
+ * Todos los tipos en tanto por uno y anuales; importes en EUR.
+ *   EAD = dispuesto + CCF × no dispuesto            (préstamo: CCF no se usa)
+ *   Margen = (tipo cliente − coste de fondos) × dispuesto + comisiones anuales
+ *   BAI = margen − costes operativos − PD × LGD × EAD + tipo sin riesgo × capital
+ *   Capital = EAD × ponderación × ratio de capital;   RAROC = BAI × (1 − impuesto) / capital
+ * Devuelve también el valor añadido (beneficio − coste de capital × capital) y el tipo o la
+ * comisión mínima para que el RAROC iguale el coste de capital.
+ * @param {object} p
+ * @param {'prestamo'|'credito'|'aval'} p.producto
+ * @param {number} p.importe       importe del préstamo, límite o importe avalado
+ * @param {number} [p.dispuesto]   saldo medio dispuesto (solo crédito)
+ * @param {number} [p.ccf]         factor de conversión del no dispuesto o del aval
+ */
+export function rarocOperacion(p) {
+  const n = (x, nombre) => { comprobarFinito(x, nombre); return x; };
+  const { producto } = p;
+  if (!['prestamo', 'credito', 'aval'].includes(producto)) throw new Error('Producto no válido');
+  const importe = n(p.importe, 'importe');
+  if (importe <= 0) throw new Error('El importe debe ser positivo');
+  const plazo = n(p.plazoAnios, 'plazo');
+  if (plazo <= 0) throw new Error('El plazo debe ser positivo');
+  for (const k of ['tipoCliente', 'costeFondos', 'comisionRiesgo', 'apertura', 'noDisponibilidad', 'otrosIngresos', 'opex', 'pd', 'lgd', 'ponderacion', 'ratioCapital', 'tipoSinRiesgo', 'impuesto', 'costeCapital', 'ccf']) {
+    if (p[k] !== undefined) n(p[k], k);
+  }
+  const v = (k) => p[k] ?? 0;
+  if (v('pd') < 0 || v('pd') > 1 || v('lgd') < 0 || v('lgd') > 1) throw new Error('PD y LGD deben estar entre 0 % y 100 %');
+  if (v('ccf') < 0 || v('ccf') > 1) throw new Error('El CCF debe estar entre 0 % y 100 %');
+  if (v('impuesto') < 0 || v('impuesto') >= 1) throw new Error('El impuesto debe estar entre 0 % y 100 %');
+
+  let dispuesto = 0; let noDispuesto = 0; let ead;
+  if (producto === 'prestamo') { dispuesto = importe; ead = importe; }
+  else if (producto === 'credito') {
+    dispuesto = n(p.dispuesto, 'dispuesto');
+    if (dispuesto < 0 || dispuesto > importe) throw new Error('El saldo dispuesto debe estar entre 0 y el límite');
+    noDispuesto = importe - dispuesto;
+    ead = dispuesto + v('ccf') * noDispuesto;
+  } else ead = v('ccf') * importe;
+
+  const intereses = v('tipoCliente') * dispuesto;
+  const costeFondos = v('costeFondos') * dispuesto;
+  const margenFinanciero = intereses - costeFondos;
+  const comisionApertura = v('apertura') * importe / plazo; // repartida a lo largo del plazo
+  const comisionNoDisponibilidad = v('noDisponibilidad') * noDispuesto;
+  const comisionRiesgo = producto === 'aval' ? v('comisionRiesgo') * importe : 0;
+  const comisiones = comisionApertura + comisionNoDisponibilidad + comisionRiesgo + v('otrosIngresos');
+  const margenOrdinario = margenFinanciero + comisiones;
+  const costesOperativos = v('opex') * importe;
+  const perdidaEsperada = v('pd') * v('lgd') * ead;
+  const capital = ead * v('ponderacion') * v('ratioCapital');
+  const rendimientoCapital = v('tipoSinRiesgo') * capital;
+  const bai = margenOrdinario - costesOperativos - perdidaEsperada + rendimientoCapital;
+  const beneficio = bai * (1 - v('impuesto'));
+  const raroc = capital > 0 ? beneficio / capital : null;
+  const valorAnadido = beneficio - v('costeCapital') * capital;
+
+  // Lo que falta (o sobra) antes de impuestos para llegar al coste de capital, repartido en el
+  // tipo al cliente (préstamo y crédito) o en la comisión de riesgo (aval).
+  const baiObjetivo = (v('costeCapital') * capital) / (1 - v('impuesto'));
+  const hueco = baiObjetivo - bai;
+  let tipoMinimo = null; let comisionMinima = null;
+  if (producto !== 'aval' && dispuesto > 0) tipoMinimo = v('tipoCliente') + hueco / dispuesto;
+  if (producto === 'aval') comisionMinima = v('comisionRiesgo') + hueco / importe;
+
+  return {
+    dispuesto, noDispuesto, ead, intereses, costeFondos, margenFinanciero, comisionApertura,
+    comisionNoDisponibilidad, comisionRiesgo, comisiones, margenOrdinario, costesOperativos,
+    perdidaEsperada, capital, rendimientoCapital, bai, beneficio, raroc, valorAnadido,
+    tipoMinimo, comisionMinima,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Validaciones comunes
 // ---------------------------------------------------------------------------
 function comprobarPares(a, b) {

@@ -1158,3 +1158,29 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
 - **Compatibilidad:** se siguen leyendo las plantillas anteriores («Campo;Descripción;Valor» con
   el código del campo) y las hojas propias.
 - Solo conocimiento general en las explicaciones; ninguna condición de una entidad concreta.
+
+## D-070 · 2026-12-14 · Fase · RAROC de un préstamo, crédito o aval (Empresas)
+
+- **Decisión (Aritz):** añadir en Operativa › Empresas el cálculo del RAROC de una operación de
+  crédito.
+- **Operación `raroc-operacion`** con un año tipo (importes anuales estables) para tres
+  productos:
+  - **préstamo:** todo dispuesto;
+  - **póliza o línea de crédito:** saldo medio dispuesto, comisión de no disponibilidad y CCF
+    sobre el no dispuesto;
+  - **aval:** sin intereses, comisión de riesgo y CCF sobre el importe avalado.
+- **Cálculo (P-035, `rarocOperacion`):** EAD; margen ordinario (intereses − coste de fondos +
+  comisiones, con la apertura repartida entre los años del plazo); pérdida esperada PD × LGD ×
+  EAD; capital = EAD × ponderación × ratio de capital (método estándar simplificado, ℹ️
+  supuesto); remuneración opcional del capital al tipo sin riesgo; RAROC = beneficio después de
+  impuestos / capital. Misma definición de beneficio que el RAROC del Estructurador (P-033).
+- **Resultados:** RAROC con semáforo frente al coste de capital, valor añadido, y el tipo mínimo
+  al cliente (o la comisión de riesgo mínima en un aval) con el que el RAROC iguala el coste de
+  capital, más la cuenta de resultados y la exposición desglosadas.
+- **Verificación:** referencias `rar_*` calculadas en LibreOffice Calc (préstamo, póliza, aval,
+  tipo y comisión mínimos, capital remunerado); el test comprueba además que con el tipo mínimo
+  el RAROC es exactamente el coste de capital.
+- **Interfaz genérica:** `visibleSi.valor` admite ahora una lista de valores (p. ej. un campo
+  que se muestra en préstamo y en póliza).
+- Todos los parámetros son supuestos de estudio con ejemplos inventados; ninguno es de una
+  entidad concreta.
