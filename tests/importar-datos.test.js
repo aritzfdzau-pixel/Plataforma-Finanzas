@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { OPERACIONES, cargarOperacion } from '../operativa/operaciones/indice.js';
 import { leerCampos } from '../web/js/lib/campos.js';
-import { importarDatos, plantillaOperacion, datosDesdeFilas } from '../web/js/lib/importar-datos.js';
+import { importarDatos, plantillaOperacion, plantillaOperacionXlsx, nombresPlantilla, filasPlantilla, datosDesdeFilas } from '../web/js/lib/importar-datos.js';
+import { celdaCsv } from '../web/js/lib/csv.js';
+import { EXPLICACIONES } from '../operativa/operaciones/_explicaciones.js';
 import { leerFilasXlsx } from '../web/js/lib/extracto.js';
 
 const leer = (n) => new Uint8Array(readFileSync(new URL(`./fixtures/${n}`, import.meta.url)));
@@ -21,13 +23,61 @@ for (const id of OPERACIONES) {
   test(`plantilla de ${id}: se descarga con todos los campos y, al subirla, da el mismo resultado`, async () => {
     const op = await cargarOperacion(id);
     const plantilla = plantillaOperacion(op, defectos(op));
-    assert.match(plantilla, /^﻿Campo;Descripción;Valor\r\n/);
-    for (const c of op.campos) assert.ok(plantilla.includes(`\r\n${c.id};`), `falta el campo ${c.id}`);
+    assert.match(plantilla, /^﻿Dato a incluir;Explicación del dato;Importe \/ dato\r\n/);
+    const nombres = nombresPlantilla(op);
+    assert.equal(new Set([...nombres.values()]).size, op.campos.length, 'nombres repetidos');
+    for (const c of op.campos) assert.ok(plantilla.includes(`\r\n${celdaCsv(nombres.get(c.id))};`), `falta el campo ${c.id}`);
     const r = await importarDatos(op, `plantilla-${id}.csv`, csv(plantilla));
     assert.deepEqual(r.sinDato, []);
     assert.deepEqual(res(await calcular(op, r.textos)), res(await calcular(op, defectos(op))));
   });
 }
+
+for (const id of OPERACIONES) {
+  test(`plantilla Excel de ${id} (D-069): cada dato con su explicación y, al subirla, da el mismo resultado`, async () => {
+    const op = await cargarOperacion(id);
+    const xlsx = plantillaOperacionXlsx(op, defectos(op));
+    const filas = await leerFilasXlsx(xlsx);
+    assert.deepEqual(filas[0], ['Dato a incluir', 'Explicación del dato', 'Importe / dato']);
+    for (const f of filas.slice(1)) {
+      if (f[1].startsWith('↑')) continue; // segunda y siguientes filas de un dato de varias líneas
+      assert.ok(f[1].length > 40, `explicación corta en «${f[0]}»`);
+      assert.match(f[1], /\nFormato: /, `sin formato en «${f[0]}»`);
+    }
+    const r = await importarDatos(op, `plantilla-${id}.xlsx`, xlsx);
+    assert.deepEqual(r.sinDato, []);
+    assert.deepEqual(r.avisos, []);
+    assert.deepEqual(res(await calcular(op, r.textos)), res(await calcular(op, defectos(op))));
+  });
+}
+
+test('D-069: todas las operaciones tienen la explicación de cada dato y no sobra ninguna', async () => {
+  for (const id of OPERACIONES) {
+    const op = await cargarOperacion(id);
+    const ids = new Set(op.campos.map((c) => c.id));
+    for (const c of op.campos) assert.ok(EXPLICACIONES[id]?.[c.id], `${id}: falta la explicación de ${c.id}`);
+    for (const k of Object.keys(EXPLICACIONES[id] ?? {})) assert.ok(ids.has(k), `${id}: sobra la explicación de ${k}`);
+  }
+  assert.deepEqual(Object.keys(EXPLICACIONES).sort(), [...OPERACIONES].sort());
+});
+
+test('D-069: las notas ⚠️ de la ayuda pasan a la plantilla y los campos condicionales dicen cuándo se usan', async () => {
+  const op = await cargarOperacion('intereses-demora');
+  const fila = (nombre) => filasPlantilla(op, defectos(op)).find((f) => f[0].startsWith(nombre));
+  assert.match(fila('Interés legal')[1], /⚠️ Pendiente de verificar/);
+  const dep = await cargarOperacion('deposito-plazo');
+  const meses = filasPlantilla(dep, defectos(dep)).find((f) => f[0] === 'Plazo — meses');
+  assert.ok(meses, 'nombre distinto para los dos plazos');
+  assert.match(meses[1], /Solo si los intereses se cobran periódicamente/);
+});
+
+test('D-069: se siguen leyendo las plantillas anteriores («Campo;Descripción;Valor» con el código)', async () => {
+  const op = await cargarOperacion('avales');
+  const antigua = '\ufeffCampo;Descripción;Valor\r\nimporte;Importe avalado (EUR);250.000\r\nperiodicidad;Liquidación;12\r\n';
+  const r = await importarDatos(op, 'antigua.csv', csv(antigua));
+  assert.equal(r.textos.importe, '250.000');
+  assert.equal(r.textos.periodicidad, '12');
+});
 
 test('plantilla con valores cambiados: casilla, selección, fechas y varias líneas', async () => {
   const op = await cargarOperacion('saldos-medios');

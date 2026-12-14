@@ -551,6 +551,7 @@ small.nota-licencia { display: block; flex-basis: 100%; }
   .tipos__tabla th, .tipos__tabla td { padding-left: var(--space-1); padding-right: var(--space-1); }
 }
 .importar input[type="file"] { max-width: 100%; font: inherit; font-size: var(--fs-xs); }
+.importar__descargas { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .importar__mensaje p { margin: var(--space-2) 0 0; font-size: var(--fs-xs); }
 .importar__mensaje .avisos { margin: var(--space-1) 0 0; font-size: var(--fs-2xs); }
 

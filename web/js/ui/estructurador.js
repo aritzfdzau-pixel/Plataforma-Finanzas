@@ -17,7 +17,7 @@ import {
   VARIABLES_SENSIBILIDAD, METRICAS_SENSIBILIDAD, RUPTURAS, sensibilidadTornado, tablaSensibilidad, puntoRuptura,
 } from '../../../operativa/lib/estructuracion.js';
 import { cargarHistoricos } from './historicos.js';
-import { importarDatos, plantillaOperacion } from '../lib/importar-datos.js';
+import { importarDatos, plantillaOperacion, plantillaOperacionXlsx } from '../lib/importar-datos.js';
 import { MAX_BYTES_EXTRACTO } from '../lib/extracto.js';
 import { leerCampos } from '../lib/campos.js';
 
@@ -979,10 +979,11 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
       h('div', { class: 'estr__guardar-cuerpo' },
         h('div', { class: 'campo' }, h('label', { for: archivo.id }, 'Archivo .xlsx, .csv o .json'), archivo),
         h('p', { class: 'estr__acciones' },
-          h('button', { type: 'button', class: 'button button--mini', onclick: () => descargarTexto(plantillaOperacion(op, op.textosDe(cfg)), `plantilla-${op.id}.csv`) }, 'Descargar plantilla con los datos actuales (CSV)'),
+          h('button', { type: 'button', class: 'button button--mini', onclick: () => descargarTexto(plantillaOperacionXlsx(op, op.textosDe(cfg)), `plantilla-${op.id}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') }, 'Descargar plantilla con los datos actuales (Excel)'),
+          h('button', { type: 'button', class: 'button button--mini', onclick: () => descargarTexto(plantillaOperacion(op, op.textosDe(cfg)), `plantilla-${op.id}.csv`) }, 'CSV'),
           h('button', { type: 'button', class: 'button button--mini', onclick: () => descargarTexto(`${JSON.stringify(cfg, null, 2)}\n`, 'estructura-financiacion.json', 'application/json;charset=utf-8') }, 'Exportar todo (JSON)')),
         h('small', { class: 'campo__ayuda' },
-          'Excel o CSV: descarga la plantilla, rellena la columna «Valor» y súbela (también vale una hoja propia con el nombre de cada campo y su valor al lado). Solo se cambian los campos que traiga el archivo. ',
+          'Excel o CSV: descarga la plantilla (cada fila trae el dato a incluir, su explicación y su formato), rellena la columna «Importe / dato» y súbela (también vale una hoja propia con el nombre de cada campo y su valor al lado). Solo se cambian los campos que traiga el archivo. ',
           'La plantilla lleva los datos principales (tramos A y B, supuestos iguales todos los años); para guardar y recuperar todo (tramos extra, series año a año, IRS…) usa el JSON. ',
           'El archivo se lee en tu navegador y no se envía ni se guarda.'),
         mensaje));
