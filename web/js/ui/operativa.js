@@ -19,6 +19,11 @@ const ETIQUETAS_CONVENCIONES = {
   base: 'Base de cálculo', periodicidad: 'Periodicidad', nominalEfectivo: 'Nominal / efectivo', comisiones: 'Comisiones',
 };
 
+// Grupos plegables (D-065): cada categoría se abre al pulsar su nombre. Se recuerda cuáles abrió
+// el usuario (en memoria) y la operación activa, para que filtrar o volver no los cierre.
+const gruposAbiertos = new Set();
+let operacionActiva = null;
+
 export function pintarListado(contenedor, operaciones, filtro = '') {
   vaciar(contenedor);
   const elementos = operaciones.map((o) => ({ ...o, categoriaNombre: nombreCategoria(o.categoria) }));
@@ -27,16 +32,42 @@ export function pintarListado(contenedor, operaciones, filtro = '') {
     contenedor.append(h('p', { class: 'vacio' }, 'Ninguna operación coincide con la búsqueda.'));
     return;
   }
+  const filtrando = filtro.trim() !== '';
   for (const cat of CATEGORIAS) {
     const ops = visibles.filter((o) => o.categoria === cat.slug);
     if (ops.length === 0) continue;
-    contenedor.append(h('div', { class: `grupo cat cat--${cat.slug}` },
-      h('h3', { class: 'grupo__titulo' }, cat.nombre),
+    const grupo = h('details', { class: `grupo cat cat--${cat.slug}`, 'data-categoria': cat.slug },
+      h('summary', { class: 'grupo__titulo' }, cat.nombre, h('span', { class: 'grupo__n' }, ` · ${ops.length}`)),
       h('ul', { class: 'lista' }, ops.map((o) => h('li', {},
-        h('a', { class: 'lista__item', href: `#op=${encodeURIComponent(o.id)}`, 'data-id': o.id },
+        h('a', { class: `lista__item${o.id === operacionActiva ? ' is-activo' : ''}`, href: `#op=${encodeURIComponent(o.id)}`, 'data-id': o.id },
           h('span', { class: 'lista__titulo' }, o.titulo),
-          h('span', { class: 'lista__resumen' }, o.resumen)))))));
+          h('span', { class: 'lista__resumen' }, o.resumen))))));
+    // Al filtrar se abren todos los grupos con resultados; sin filtro, los que abrió el usuario
+    // y el de la operación activa.
+    grupo.open = filtrando || gruposAbiertos.has(cat.slug) || ops.some((o) => o.id === operacionActiva);
+    grupo.addEventListener('toggle', () => {
+      if (filtrando) return;
+      if (grupo.open) gruposAbiertos.add(cat.slug); else gruposAbiertos.delete(cat.slug);
+    });
+    contenedor.append(grupo);
   }
+}
+
+/** Marca la operación activa (o ninguna con null) y abre su grupo. */
+export function marcarOperacionActiva(contenedor, id) {
+  operacionActiva = id;
+  for (const a of contenedor.querySelectorAll('.lista__item')) {
+    const activa = id !== null && a.dataset.id === id;
+    a.classList.toggle('is-activo', activa);
+    if (activa) { const g = a.closest('details'); if (g && !g.open) { g.open = true; gruposAbiertos.add(g.dataset.categoria); } }
+  }
+}
+
+/** Abre el grupo de una categoría (p. ej. desde la zona de Tipos de interés) y lo devuelve. */
+export function abrirGrupo(contenedor, slug) {
+  const g = contenedor.querySelector(`details.grupo[data-categoria="${slug}"]`);
+  if (g) { g.open = true; gruposAbiertos.add(slug); }
+  return g;
 }
 
 /**

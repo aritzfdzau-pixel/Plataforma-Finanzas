@@ -36,6 +36,19 @@
   letter-spacing: var(--tracking-label); text-transform: uppercase;
   color: var(--cat-color);
 }
+/* Operativa: grupos plegables por categoría (D-065). */
+details.grupo { margin-bottom: 0; border-bottom: var(--border-width) solid var(--color-border); }
+details.grupo > summary.grupo__titulo {
+  display: flex; align-items: center; gap: var(--space-1);
+  margin: 0; padding: var(--space-2) var(--space-1);
+  cursor: pointer; list-style: none;
+}
+details.grupo > summary.grupo__titulo::-webkit-details-marker { display: none; }
+details.grupo > summary.grupo__titulo::before { content: "▸"; color: var(--color-text-muted); }
+details.grupo[open] > summary.grupo__titulo::before { content: "▾"; }
+details.grupo > summary.grupo__titulo:hover { background: var(--color-surface-raised); }
+details.grupo > .lista { padding-bottom: var(--space-2); }
+.grupo__n { color: var(--color-text-muted); font-weight: var(--fw-regular); }
 .lista { list-style: none; margin: 0; padding: 0; }
 .lista__item {
   display: block;
@@ -262,16 +275,16 @@ body.sin-scroll { overflow: hidden; }
   .tv-marco--grafico-fx { height: 18rem; }
 }
 
-/* Panel completo de divisas */
+/* Paneles de Divisas y de Renta variable y fija: ocupan toda la ventana (D-065). */
 .panel {
-  width: min(72rem, calc(100vw - 2 * var(--space-4)));
-  max-height: calc(100vh - 2 * var(--space-4));
-  margin: var(--space-4) auto;
+  width: 100vw; height: 100vh; height: 100dvh;
+  max-width: none; max-height: none;
+  margin: 0;
   padding: 0;
   color: var(--color-text);
   background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border: 0;
+  border-radius: 0;
 }
 .panel::backdrop { background: var(--color-bg); opacity: 0.8; }
 .panel__cabecera {
@@ -281,7 +294,7 @@ body.sin-scroll { overflow: hidden; }
   background: var(--color-surface);
   border-bottom: var(--border-width) solid var(--color-border);
 }
-.panel__contenido { padding: var(--space-3) var(--space-4) var(--space-5); }
+.panel__contenido { max-width: var(--max-width); margin: 0 auto; padding: var(--space-3) var(--space-4) var(--space-5); }
 .panel__seccion + .panel__seccion { margin-top: var(--space-5); padding-top: var(--space-4); border-top: var(--border-width) solid var(--color-border); }
 .panel__subtitulo { margin: 0 0 var(--space-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
 .panel p { font-size: var(--fs-xs); }
@@ -507,6 +520,14 @@ a.noticia__titulo:hover { color: var(--color-accent); text-decoration: underline
 
 /* ---------- Tipos de interés (D-044) ---------- */
 .zona__cuerpo--tipos { justify-content: flex-start; align-items: stretch; }
+/* Tipos a pantalla grande (D-065): los bloques en columnas; el pie y los avisos, a todo el ancho. */
+.zona--tipos.zona--expandida .zona__cuerpo--tipos {
+  flex: none; display: grid; align-content: start; gap: var(--space-3) var(--space-5);
+  grid-template-columns: repeat(auto-fill, minmax(min(30rem, 100%), 1fr));
+  max-width: var(--max-width); margin: 0 auto; width: 100%;
+}
+.zona--tipos.zona--expandida .zona__cuerpo--tipos > :not(.tipos__bloque) { grid-column: 1 / -1; }
+.zona--tipos.zona--expandida .tipos__bloque + .tipos__bloque { margin-top: 0; }
 .tipos__bloque + .tipos__bloque { margin-top: var(--space-3); }
 .tipos__tabla { width: 100%; }
 .tipos__tabla th[scope="row"] { text-align: left; font-weight: var(--fw-regular); white-space: normal; }
