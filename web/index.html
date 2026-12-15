@@ -29,6 +29,7 @@
       <h1 class="marca">Terminal <span class="marca__acento">financiero</span></h1>
       <div class="topbar__acciones">
         <button type="button" class="topbar__buscar" id="abrir-paleta" aria-keyshortcuts="/"><kbd>/</kbd> Buscar<span class="solo-escritorio"> operaciones, fichas, índices y valores</span></button>
+        <button type="button" class="button" data-preguntar-claude="" title="Abre claude.ai con tu cuenta para hacer una pregunta">Preguntar a Claude</button>
         <button type="button" class="button" id="cambiar-tema" aria-pressed="false">Modo claro</button>
       </div>
     </header>
@@ -38,6 +39,7 @@
         <h2 class="zona__titulo" id="t-divisas"><button type="button" class="zona__titulo-boton" id="abrir-divisas">Divisas (FX)</button></h2>
         <div class="zona__herramientas">
           <span class="chip">tiempo real (indicativo) · referencia BCE</span>
+          <button type="button" class="button" data-preguntar-claude="divisas" title="Copia tu pregunta y los datos de este apartado y abre claude.ai con tu cuenta">Preguntar a Claude</button>
           <button type="button" class="button" id="expandir-divisas" aria-haspopup="dialog">Pantalla grande</button>
         </div>
       </div>
@@ -51,6 +53,7 @@
         <h2 class="zona__titulo" id="t-mercados"><button type="button" class="zona__titulo-boton" id="abrir-mercados">Renta variable y renta fija <span class="zona__en">(Equities &amp; Fixed income)</span></button></h2>
         <div class="zona__herramientas">
           <span class="chip">tiempo real (indicativo) · con retraso · referencias oficiales</span>
+          <button type="button" class="button" data-preguntar-claude="mercados" title="Copia tu pregunta y los datos de este apartado y abre claude.ai con tu cuenta">Preguntar a Claude</button>
           <button type="button" class="button" id="expandir-mercados" aria-haspopup="dialog">Pantalla grande</button>
         </div>
       </div>
@@ -64,6 +67,7 @@
         <h2 class="zona__titulo" id="t-tipos">Tipos de interés <span class="zona__en">(Interest rates)</span></h2>
         <div class="zona__herramientas">
           <span class="chip">referencias oficiales (fuente en cada bloque)</span>
+          <button type="button" class="button" data-preguntar-claude="tipos" title="Copia tu pregunta y los datos de este apartado y abre claude.ai con tu cuenta">Preguntar a Claude</button>
           <button type="button" class="button" id="expandir-tipos" aria-pressed="false">Pantalla grande</button>
           <button type="button" class="button" id="completa-tipos" title="Modo pantalla completa del navegador (Esc para salir)" hidden>Pantalla completa</button>
         </div>
@@ -85,6 +89,7 @@
             <li class="chip cat cat--macroeconomia">Macroeconomía</li>
             <li class="chip cat cat--tipos-interes">Tipos de interés</li>
           </ul>
+          <button type="button" class="button" data-preguntar-claude="operativa" title="Copia tu pregunta y los datos de este apartado y abre claude.ai con tu cuenta">Preguntar a Claude</button>
           <button type="button" class="button" id="expandir-operativa" aria-pressed="false">Pantalla grande</button>
           <button type="button" class="button" id="completa-operativa" title="Modo pantalla completa del navegador (Esc para salir)" hidden>Pantalla completa</button>
         </div>
@@ -107,6 +112,7 @@
         <h2 class="zona__titulo" id="t-historicos">Históricos</h2>
         <div class="zona__herramientas">
           <span class="chip">referencias oficiales (BCE, BdE y otros)</span>
+          <button type="button" class="button" data-preguntar-claude="historicos" title="Copia tu pregunta y los datos de este apartado y abre claude.ai con tu cuenta">Preguntar a Claude</button>
           <button type="button" class="button" id="expandir-historicos" aria-pressed="false">Pantalla grande</button>
           <button type="button" class="button" id="completa-historicos" title="Modo pantalla completa del navegador (Esc para salir)" hidden>Pantalla completa</button>
         </div>
@@ -121,6 +127,7 @@
         <h2 class="zona__titulo" id="t-proyecciones">Proyecciones y escenarios</h2>
         <div class="zona__herramientas">
           <span class="chip">escenarios hipotéticos · no predicciones</span>
+          <button type="button" class="button" data-preguntar-claude="proyecciones" title="Copia tu pregunta y los datos de este apartado y abre claude.ai con tu cuenta">Preguntar a Claude</button>
           <button type="button" class="button" id="expandir-proyecciones" aria-pressed="false">Pantalla grande</button>
           <button type="button" class="button" id="completa-proyecciones" title="Modo pantalla completa del navegador (Esc para salir)" hidden>Pantalla completa</button>
         </div>
@@ -134,6 +141,7 @@
       <div class="zona__cabecera">
         <h2 class="zona__titulo" id="t-conocimiento">Conocimiento</h2>
         <div class="zona__herramientas" role="group" aria-label="Vista del conocimiento">
+          <button type="button" class="button" data-preguntar-claude="conocimiento" title="Copia tu pregunta y los datos de este apartado y abre claude.ai con tu cuenta">Preguntar a Claude</button>
           <button type="button" class="button" id="ver-lista" aria-pressed="true">Lista</button>
           <button type="button" class="button" id="ver-mapa" aria-pressed="false">Mapa</button>
         </div>
@@ -148,7 +156,7 @@
 
     <footer class="pie">
       <p>Herramienta de estudio; resultados orientativos.</p>
-      <p>Ningún dato que introduzcas sale de tu navegador.</p>
+      <p>Ningún dato que introduzcas sale de tu navegador, salvo el texto que tú copies con «Preguntar a Claude».</p>
     </footer>
   </div>
 
@@ -156,6 +164,7 @@
     <header class="panel__cabecera">
       <h2 class="zona__titulo" id="t-panel-divisas">Divisas (FX)</h2>
       <div class="panel__acciones">
+        <button type="button" class="button" data-preguntar-claude="divisas" title="Copia tu pregunta y los datos de este apartado y abre claude.ai con tu cuenta">Preguntar a Claude</button>
         <button type="button" class="button" id="completa-divisas" title="Modo pantalla completa del navegador (Esc para salir)" hidden>Pantalla completa</button>
         <button type="button" class="button" id="cerrar-divisas">Cerrar</button>
       </div>
@@ -167,6 +176,7 @@
     <header class="panel__cabecera">
       <h2 class="zona__titulo" id="t-panel-mercados">Renta variable y renta fija (Equities &amp; Fixed income)</h2>
       <div class="panel__acciones">
+        <button type="button" class="button" data-preguntar-claude="mercados" title="Copia tu pregunta y los datos de este apartado y abre claude.ai con tu cuenta">Preguntar a Claude</button>
         <button type="button" class="button" id="completa-mercados" title="Modo pantalla completa del navegador (Esc para salir)" hidden>Pantalla completa</button>
         <button type="button" class="button" id="cerrar-mercados">Cerrar</button>
       </div>

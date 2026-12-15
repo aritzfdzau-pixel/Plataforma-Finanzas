@@ -13,6 +13,7 @@ import { pintarBuscadorEmpresas } from './ui/empresas.js';
 import { pintarZonaTipos } from './ui/tipos.js';
 import { elementosBusqueda, destinoDeRuta } from './lib/mercados.js';
 import { h } from './ui/dom.js';
+import { iniciarPreguntarClaude } from './ui/preguntar-claude.js';
 
 // ---- Tema ----
 const raiz = document.documentElement;
@@ -133,6 +134,18 @@ pintarZonaTipos(document.getElementById('cuerpo-tipos'), () => {
 });
 pintarHistoricos(document.getElementById('cuerpo-historicos'));
 pintarProyecciones(document.getElementById('cuerpo-proyecciones'));
+
+// ---- Preguntar a Claude (D-072): solo copia y abre claude.ai; la plataforma no envía nada ----
+const raizApartado = {
+  divisas: () => (panelDivisas.open ? panelDivisas.querySelector('.panel__contenido') : document.querySelector('.zona--divisas')),
+  mercados: () => (panelMercados.open ? panelMercados.querySelector('.panel__contenido') : document.getElementById('zona-mercados')),
+  tipos: () => zonaTipos,
+  operativa: () => (detalleOp.hidden || !detalleOp.querySelector('.op__titulo, h2, h3') ? zonaOp : detalleOp),
+  historicos: () => zonaHist,
+  proyecciones: () => zonaProy,
+  conocimiento: () => (visorFicha.hidden ? document.querySelector('.zona--conocimiento') : visorFicha),
+};
+iniciarPreguntarClaude((apartado) => raizApartado[apartado]?.() ?? null);
 
 async function iniciar() {
   let indice;
