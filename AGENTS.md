@@ -38,6 +38,9 @@ Lo aprendido solo existe si queda escrito aquí, en el catálogo de `patrones/` 
 - GitHub Pages es público: nada personal en lo publicado.
 - Ningún dato introducido por el usuario sale del navegador (sin `fetch` de envío, sin
   analítica, sin cookies de terceros).
+  Única excepción, decidida por Aritz (D-072): «Preguntar a Claude» copia al portapapeles el
+  texto que el usuario revisa y abre claude.ai en una pestaña nueva con su propia cuenta; solo
+  cuando él lo pulsa, sin `fetch`, sin claves y sin abrir la CSP.
 
 ## 3. Derechos de autor
 - Solo se publican fichas propias. Nada de manuales, apuntes de terceros ni texto de artículos.

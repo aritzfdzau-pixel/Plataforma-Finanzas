@@ -1203,3 +1203,26 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
     embebido no muestra algún mercado.
 - ⚠️ Pendiente de verificar en la web publicada qué mercados carga el widget embebido para
   todos los valores (algunos datos llegan con retraso de 15 min o al cierre, según la bolsa).
+
+## D-072 · 2026-12-15 · Fase · Botón «Preguntar a Claude»
+
+- **Decisión (Aritz):** poder preguntar a Claude desde la plataforma con el plan de claude.ai que
+  ya tiene, sin pagar la API. Acepta una excepción a «ningún dato sale del navegador».
+- **Cómo funciona:**
+  - hay un botón «Preguntar a Claude» en la barra superior, en cada apartado y en los paneles
+    de Divisas y de Renta variable y fija;
+  - abre un diálogo con la pregunta, el apartado cuyos datos de pantalla se incluyen y el texto
+    exacto que se copiará, editable para que el usuario borre lo que no quiera compartir;
+  - «Copiar y abrir Claude» copia el texto al portapapeles y abre `claude.ai/new` en una pestaña
+    nueva con la pregunta precargada (`?q=`). Si el texto es largo, solo se copia y el usuario lo
+    pega. «Solo copiar» no abre nada.
+- **Qué se incluye:** el texto visible del apartado (o del panel o la operación abiertos), con
+  el valor de cada campo y las tablas fila a fila. Lo plegado u oculto no se incluye.
+- **Privacidad:** la plataforma no envía nada: sin `fetch`, sin claves y con la CSP sin cambios
+  (`connect-src 'self'`). Un test lo comprueba. El texto solo sale cuando el usuario pulsa el
+  botón y va a su propia cuenta de Claude. El diálogo recuerda no incluir datos de clientes ni
+  condiciones internas de ningún banco. AGENTS.md §2 recoge la excepción.
+- **Ninguna IA calcula:** el mensaje avisa de que los importes los ha calculado la plataforma y
+  pide a Claude que explique el razonamiento.
+- ⚠️ Pendiente de verificar que claude.ai sigue precargando la pregunta con `?q=`. Si no lo
+  hace, el texto ya está copiado y basta con pegarlo.
