@@ -1,0 +1,71 @@
+// Tests del resumen de fórmulas de asesoramiento financiero (D-073): los casos de prueba del
+// listado de Aritz, por grupos. Tolerancia: 0,01 en la última cifra que se muestra.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cargarOperacion } from '../operaciones/indice.js';
+import { leerCampos } from '../../web/js/lib/campos.js';
+import * as F from '../lib/finanzas.js';
+
+/** Tolerancia 0,01 en la última cifra: |real − esperado| ≤ una unidad de la última cifra del dato
+ * esperado (0,01 si se da con 2 decimales; 0,0001 con 4). */
+function aprox(real, esperado, decimales, msg = '') {
+  const tol = 10 ** -decimales;
+  assert.ok(Math.abs(real - esperado) <= tol + 1e-12, `${msg} obtenido ${real}, esperado ${esperado} (±${tol})`);
+}
+/** Ejecuta la operación con sus valores por defecto modificados por `textos`. */
+async function ejecutar(id, textos = {}) {
+  const op = await cargarOperacion(id);
+  const { valores, errores } = leerCampos(op.campos, textos);
+  assert.deepEqual(errores, {});
+  return op.calcular(valores);
+}
+async function falla(id, textos, patron) {
+  const op = await cargarOperacion(id);
+  const { valores, errores } = leerCampos(op.campos, textos);
+  assert.deepEqual(errores, {});
+  assert.throws(() => op.calcular(valores), patron);
+}
+const valor = (res, id) => {
+  const r = res.resultados.find((x) => x.id === id);
+  assert.ok(r, `falta el resultado ${id}`);
+  return r.valor;
+};
+
+// --- A · Fundamentos financieros y tipos de interés -------------------------
+test('A1 · capitalización compuesta: 1.000 al 5 % 3 años = 1.157,63', async () => {
+  const r = await ejecutar('capitalizacion', { capital: '1.000', tipo: '5', anios: '3', periodicidad: '1' });
+  aprox(valor(r, 'compuesto'), 1157.63, 2);
+});
+test('A2 · capitalización simple: Cn = 1.150 e intereses 150', async () => {
+  const r = await ejecutar('capitalizacion', { capital: '1.000', tipo: '5', anios: '3', periodicidad: '1' });
+  aprox(valor(r, 'simple'), 1150, 2);
+  aprox(valor(r, 'interesesSimple'), 150, 2);
+});
+test('A3-A5 · conversor de tipos: TIN, TAE y tipo de subperiodo', async () => {
+  const r = await ejecutar('equivalencia-tipos', { conversion: 'subperiodo', dato: 'periodico', tipo: '0,5', k: '12' });
+  aprox(valor(r, 'nominal') * 100, 6, 4, 'TIN');
+  aprox(valor(r, 'efectivo') * 100, 6.1678, 4, 'TAE');
+  const s = await ejecutar('equivalencia-tipos', { conversion: 'subperiodo', dato: 'efectivo', tipo: '6', k: '12' });
+  aprox(valor(s, 'periodico') * 100, 0.4868, 4, 'ik');
+  const t = await ejecutar('equivalencia-tipos', { conversion: 'subperiodo', dato: 'nominal', tipo: '6', k: '12' });
+  aprox(valor(t, 'periodico') * 100, 0.5, 4);
+  await falla('equivalencia-tipos', { conversion: 'subperiodo', k: '0' }, /k|Subperiodos/);
+});
+test('A6 · rentabilidad efectiva anual: 1.000 → 1.500 en 5 años = 8,4472 %', async () => {
+  const r = await ejecutar('rentabilidad-efectiva', { modo: 're', inicial: '1.000', final: '1.500', anios: '5' });
+  aprox(valor(r, 're') * 100, 8.4472, 4);
+  await falla('rentabilidad-efectiva', { modo: 're', inicial: '0' }, /mayor que 0/);
+});
+test('A7 · TGR de 10 %, −5 % y 8 % = 4,11 %', async () => {
+  const r = await ejecutar('rentabilidad-efectiva', { modo: 'tgr', rentabilidades: '10; -5; 8' });
+  aprox(valor(r, 'tgr') * 100, 4.11, 2);
+  await falla('rentabilidad-efectiva', { modo: 'tgr', rentabilidades: '10; -100' }, /−100 %/);
+});
+test('A8 · Fisher: nominal 5 %, inflación 2 % → real 2,941 %; y despejes inversos', async () => {
+  const r = await ejecutar('tipo-real', { incognita: 'real', nominal: '5', inflacion: '2' });
+  aprox(valor(r, 'real') * 100, 2.941, 3);
+  const n = await ejecutar('tipo-real', { incognita: 'nominal', real: '2,941176470588', inflacion: '2' });
+  aprox(valor(n, 'nominal') * 100, 5, 4);
+  const p = await ejecutar('tipo-real', { incognita: 'inflacion', nominal: '5', real: '2,941176470588' });
+  aprox(valor(p, 'inflacion') * 100, 2, 4);
+});

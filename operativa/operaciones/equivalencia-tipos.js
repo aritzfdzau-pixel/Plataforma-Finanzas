@@ -1,5 +1,5 @@
-import { cambioBase, descuentoAInteres, interesADescuento, tinATae, taeATin } from '../lib/finanzas.js';
-import { entero, exigir, PERIODICIDADES, NOMBRE_PERIODICIDAD } from './_comun.js';
+import { cambioBase, descuentoAInteres, interesADescuento, tinATae, taeATin, conversorTipos } from '../lib/finanzas.js';
+import { entero, exigir, PERIODICIDADES, NOMBRE_PERIODICIDAD, RESUMEN_FORMULAS, TEMAS } from './_comun.js';
 
 const NOMBRE_BASE = { 'ACT/360': 'Act/360', 'ACT/365': 'Act/365' };
 
@@ -9,16 +9,28 @@ export default {
   tituloIngles: 'Rate equivalence (day count, discount, nominal and effective)',
   categoria: 'tipos-interes',
   ficha: 'conocimiento/tipos-interes/equivalencia-de-tipos.md',
-  resumen: 'Pasa un tipo de Act/360 a Act/365, de descuento a interés (y al revés) y de nominal a efectivo.',
+  resumen: 'Conversor de tipos: subperiodo (ik), nominal (TIN) y efectivo (TAE) con cualquier k; cambio de base Act/360 ↔ Act/365 y de descuento a interés.',
+  tema: TEMAS.A,
+  fichaFormulas: RESUMEN_FORMULAS,
+  formula: ['TIN: i = ik · k', 'TAE: i = (1 + ik)^k − 1', 'Subperiodo equivalente: ik = (1 + i)^(1/k) − 1'],
   campos: [
     { id: 'conversion', etiqueta: 'Conversión', tipo: 'seleccion', defecto: 'base',
       opciones: [
+        { valor: 'subperiodo', etiqueta: 'Conversor de tipos: ik ↔ TIN ↔ TAE (k libre)' },
         { valor: 'base', etiqueta: 'Cambio de base (Act/360 ↔ Act/365)' },
         { valor: 'descuento', etiqueta: 'Tipo de descuento → tipo de interés' },
         { valor: 'interes', etiqueta: 'Tipo de interés → tipo de descuento' },
         { valor: 'efectivo', etiqueta: 'Nominal ↔ efectivo (TIN ↔ TAE)' },
       ] },
-    { id: 'tipo', etiqueta: 'Tipo de partida', unidad: '% anual', tipo: 'porcentaje', defecto: '3,00' },
+    { id: 'dato', etiqueta: 'Tipo que conoces', tipo: 'seleccion', defecto: 'periodico', visibleSi: { campo: 'conversion', valor: 'subperiodo' },
+      opciones: [
+        { valor: 'periodico', etiqueta: 'Tipo del subperiodo (ik), p. ej. mensual' },
+        { valor: 'nominal', etiqueta: 'Tipo nominal anual (TIN)' },
+        { valor: 'efectivo', etiqueta: 'Tipo efectivo anual (TAE)' },
+      ] },
+    { id: 'k', etiqueta: 'Subperiodos al año (k)', unidad: 'veces', tipo: 'entero', defecto: '12', visibleSi: { campo: 'conversion', valor: 'subperiodo' },
+      ayuda: '12 mensual, 4 trimestral, 2 semestral, 365 diario…' },
+    { id: 'tipo', etiqueta: 'Tipo de partida', unidad: '%', tipo: 'porcentaje', defecto: '3,00', ayuda: 'Anual, salvo en el conversor si eliges el tipo del subperiodo (ik).' },
     { id: 'baseOrigen', etiqueta: 'Base del tipo de partida', tipo: 'seleccion', defecto: 'ACT/360', visibleSi: { campo: 'conversion', valor: 'base' },
       opciones: [{ valor: 'ACT/360', etiqueta: 'Act/360 → Act/365' }, { valor: 'ACT/365', etiqueta: 'Act/365 → Act/360' }] },
     { id: 'diasDescuento', etiqueta: 'Plazo', unidad: 'días', tipo: 'entero', defecto: '90', visibleSi: { campo: 'conversion', valor: 'descuento' } },
@@ -29,6 +41,24 @@ export default {
   ],
   calcular(v) {
     exigir(Number.isFinite(v.tipo) && v.tipo > -1, 'Tipo no válido');
+    if (v.conversion === 'subperiodo') {
+      const k = entero(v.k, 'Subperiodos al año (k)');
+      exigir(k <= 366, 'Subperiodos al año (k): como máximo 366');
+      const r = conversorTipos({ dato: v.dato, valor: v.tipo, k });
+      return {
+        resultados: [
+          { id: 'periodico', etiqueta: `Tipo del subperiodo (ik), k = ${k}`, valor: r.periodico, formato: 'pct:4', destacado: v.dato !== 'periodico' },
+          { id: 'nominal', etiqueta: 'Tipo nominal anual (TIN) = ik · k', valor: r.nominal, formato: 'pct:4', destacado: v.dato !== 'nominal' },
+          { id: 'efectivo', etiqueta: 'Tipo efectivo anual (TAE) = (1 + ik)^k − 1', valor: r.efectivo, formato: 'pct:4', destacado: v.dato !== 'efectivo' },
+          { id: 'diferencia', etiqueta: 'TAE − TIN', valor: r.efectivo - r.nominal, formato: 'pp:4' },
+        ],
+        convenciones: {
+          base: `${k} subperiodos iguales de 1/${k} de año`, periodicidad: `Capitalización compuesta ${k} veces al año`,
+          nominalEfectivo: 'TIN = tipo nominal (ik · k); TAE = tipo efectivo anual', comisiones: 'Sin comisiones (con comisiones: Conversor TIN ↔ TAE de Empresas)',
+        },
+        avisos: ['La TAE solo coincide con el TIN si k = 1; cuanto más frecuente es la capitalización, mayor es la diferencia.'],
+      };
+    }
     if (v.conversion === 'base') {
       const destino = v.baseOrigen === 'ACT/360' ? 'ACT/365' : 'ACT/360';
       const r = cambioBase(v.tipo, v.baseOrigen, destino);

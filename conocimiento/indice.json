@@ -724,14 +724,16 @@
       ],
       "operaciones": [
         "capitalizacion",
-        "deposito-plazo"
+        "deposito-plazo",
+        "rentabilidad-efectiva"
       ],
       "patrones": [
         "P-001",
         "P-002",
         "P-003",
         "P-009",
-        "P-028"
+        "P-028",
+        "P-037"
       ],
       "ultima_revision": "2026-11-27"
     },
@@ -759,7 +761,8 @@
         "P-003",
         "P-028",
         "P-029",
-        "P-031"
+        "P-031",
+        "P-036"
       ],
       "ultima_revision": "2026-11-27"
     },
@@ -1246,10 +1249,27 @@
       ]
     },
     {
+      "id": "rentabilidad-efectiva",
+      "titulo": "Rentabilidad efectiva anual y tasa geométrica (TGR)",
+      "tituloIngles": "Effective annual return and geometric mean return",
+      "resumen": "Rentabilidad anual equivalente entre un capital inicial y uno final, o tasa geométrica de una serie de rentabilidades anuales.",
+      "categoria": "tipos-interes",
+      "ficha": "conocimiento/tipos-interes/capitalizacion-y-depositos.md",
+      "etiquetas": [
+        "interes-simple",
+        "interes-compuesto",
+        "capitalizacion-continua",
+        "deposito",
+        "plazo-fijo",
+        "tae",
+        "fgd"
+      ]
+    },
+    {
       "id": "equivalencia-tipos",
       "titulo": "Equivalencia de tipos (bases, descuento, nominal y efectivo)",
       "tituloIngles": "Rate equivalence (day count, discount, nominal and effective)",
-      "resumen": "Pasa un tipo de Act/360 a Act/365, de descuento a interés (y al revés) y de nominal a efectivo.",
+      "resumen": "Conversor de tipos: subperiodo (ik), nominal (TIN) y efectivo (TAE) con cualquier k; cambio de base Act/360 ↔ Act/365 y de descuento a interés.",
       "categoria": "tipos-interes",
       "ficha": "conocimiento/tipos-interes/equivalencia-de-tipos.md",
       "etiquetas": [
@@ -1266,7 +1286,7 @@
       "id": "tipo-real",
       "titulo": "Tipo de interés real (Fisher)",
       "tituloIngles": "Real interest rate (Fisher)",
-      "resumen": "Rentabilidad o coste descontando la inflación, exacto y aproximado, y poder adquisitivo de un capital.",
+      "resumen": "Ecuación de Fisher: despeja el tipo real, el nominal o la inflación; exacto y aproximado, y poder adquisitivo de un capital.",
       "categoria": "tipos-interes",
       "ficha": "conocimiento/tipos-interes/equivalencia-de-tipos.md",
       "etiquetas": [
@@ -1760,9 +1780,10 @@
     },
     {
       "id": "P-031",
-      "nombre": "Tipo de interés real (ecuación de Fisher)",
+      "nombre": "Tipo de interés real (ecuación de Fisher), despejando cualquiera de las tres variables",
       "funciones": [
-        "tipoReal"
+        "tipoReal",
+        "fisher"
       ],
       "operaciones": [
         "tipo-real"
@@ -1828,6 +1849,158 @@
         "raroc-operacion"
       ],
       "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-036",
+      "nombre": "Conversor de tipos: subperiodo (ik), nominal (TIN) y efectivo anual (TAE) con cualquier k",
+      "funciones": [
+        "conversorTipos"
+      ],
+      "operaciones": [
+        "equivalencia-tipos"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-037",
+      "nombre": "Rentabilidad efectiva anual entre dos capitales y tasa geométrica de rentabilidad (TGR)",
+      "funciones": [
+        "rentabilidadEfectiva",
+        "tasaGeometrica"
+      ],
+      "operaciones": [
+        "rentabilidad-efectiva"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-038",
+      "nombre": "Estadística descriptiva: media, varianza y desviación típica poblacionales (n) y muestrales (n − 1)",
+      "funciones": [
+        "estadisticaDescriptiva"
+      ],
+      "operaciones": [],
+      "otros": [
+        "estadistica-descriptiva"
+      ],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-039",
+      "nombre": "Esperanza matemática, varianza y desviación de escenarios con probabilidad",
+      "funciones": [
+        "esperanzaMatematica"
+      ],
+      "operaciones": [],
+      "otros": [
+        "esperanza-escenarios"
+      ],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-040",
+      "nombre": "Distribución normal: intervalos μ ± kσ con su probabilidad y curva de densidad",
+      "funciones": [
+        "intervalosNormal",
+        "densidadNormal",
+        "curvaNormal"
+      ],
+      "operaciones": [],
+      "otros": [
+        "distribucion-normal"
+      ],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-041",
+      "nombre": "PIB por el lado del gasto y balanza comercial",
+      "funciones": [
+        "pibGasto"
+      ],
+      "operaciones": [],
+      "otros": [
+        "pib-gasto"
+      ],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-042",
+      "nombre": "Cambio fixing y diferenciales comprador y vendedor",
+      "funciones": [
+        "fixingDivisa"
+      ],
+      "operaciones": [],
+      "otros": [
+        "fx-fixing-diferenciales"
+      ],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-043",
+      "nombre": "Ratios bursátiles: BPA, pay-out, PER, earnings yield y rentabilidad por dividendo",
+      "funciones": [
+        "ratiosBursatiles"
+      ],
+      "operaciones": [],
+      "otros": [
+        "ratios-bursatiles"
+      ],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-044",
+      "nombre": "Flujos descontados de un bono con TIR única o curva de tipos por plazo",
+      "funciones": [
+        "flujosBono"
+      ],
+      "operaciones": [
+        "bono-precio-rentabilidad"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-045",
+      "nombre": "Cupón corrido y precio sucio",
+      "funciones": [
+        "cuponCorrido"
+      ],
+      "operaciones": [],
+      "otros": [
+        "cupon-corrido"
+      ],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-046",
+      "nombre": "Precio y rentabilidad de una letra o activo a corto (interés simple, base 365 o 360)",
+      "funciones": [
+        "precioLetra",
+        "rentabilidadLetra"
+      ],
+      "operaciones": [],
+      "otros": [
+        "letra-tesoro"
+      ],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-047",
+      "nombre": "Fondos y carteras: rentabilidad anualizada, riesgo de una cartera de dos activos y ratios de Sharpe, Treynor e información",
+      "funciones": [
+        "anualizarRentabilidad",
+        "carteraDosActivos",
+        "evaluacionFondo"
+      ],
+      "operaciones": [],
+      "otros": [
+        "fondo-rentabilidad",
+        "cartera-dos-activos",
+        "evaluador-fondos"
+      ],
       "estado": "Estable"
     }
   ]

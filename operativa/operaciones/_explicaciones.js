@@ -151,13 +151,15 @@ export const EXPLICACIONES = {
     gastos: 'Otros gastos fijos por efecto: correo, timbre… (0 si no hay).',
   },
   'equivalencia-tipos': {
-    conversion: 'Qué conversión quieres hacer: cambio de base, de tipo de descuento a tipo de interés (o al revés), o de nominal (TIN) a efectivo (TAE).',
-    tipo: 'Tipo de interés anual del que partes.',
+    conversion: 'Qué conversión quieres hacer: conversor ik ↔ TIN ↔ TAE, cambio de base, de tipo de descuento a tipo de interés (o al revés), o de nominal (TIN) a efectivo (TAE).',
+    tipo: 'Tipo de interés del que partes, en %. Es anual salvo en el conversor si eliges el tipo del subperiodo (ik).',
     baseOrigen: 'Base en la que está el tipo de partida. Solo para el cambio de base.',
     diasDescuento: 'Días de la operación. Solo para pasar de tipo de descuento a tipo de interés.',
     diasInteres: 'Días de la operación. Solo para pasar de tipo de interés a tipo de descuento.',
     sentido: 'Dirección de la conversión entre TIN y TAE. Solo para nominal ↔ efectivo.',
     periodicidad: 'Cuántas veces al año se liquidan los intereses. Solo para nominal ↔ efectivo.',
+    dato: 'Solo en el conversor de tipos: qué tipo conoces. El tipo del subperiodo (ik) es el de cada periodo (p. ej. 0,5 % mensual); el TIN es el nominal anual y la TAE el efectivo anual.',
+    k: 'Solo en el conversor de tipos: cuántos subperiodos tiene el año (12 si es mensual, 4 trimestral, 2 semestral).',
   },
   'escenario-euribor': {
     capital: 'Capital que queda por devolver de la hipoteca hoy.',
@@ -330,6 +332,15 @@ export const EXPLICACIONES = {
     inflacion: 'Inflación anual (IPC o IPCA interanual), como dato o como escenario.',
     capital: 'Importe, si quieres ver la pérdida o ganancia de poder adquisitivo en euros. Opcional.',
     anios: 'Años, si quieres el efecto acumulado. Opcional.',
+    incognita: 'Qué variable de la ecuación de Fisher quieres despejar: el tipo real, el nominal o la inflación. Las otras dos son los datos.',
+    real: 'Tipo de interés real anual: lo que se gana (o se paga) descontada la inflación. Solo si calculas el nominal o la inflación.',
+  },
+  'rentabilidad-efectiva': {
+    modo: 'Qué quieres calcular: la rentabilidad anual equivalente entre dos capitales, o la tasa geométrica de una serie de rentabilidades.',
+    inicial: 'Capital invertido al principio (C0). Ejemplo: 1.000 €.',
+    final: 'Capital al final del plazo (Cn), con los rendimientos incluidos. Ejemplo: 1.500 €.',
+    anios: 'Años entre la inversión y el final (n). Admite decimales: 18 meses = 1,5.',
+    rentabilidades: 'Rentabilidad de cada periodo, en %, del más antiguo al más reciente. Ejemplo: 10, −5 y 8.',
   },
   'van-tir': {
     flujos: 'Flujos de caja del proyecto, uno por fila: el primero es el de hoy (la inversión, en negativo) y después uno por periodo (cobros en positivo, pagos en negativo).',

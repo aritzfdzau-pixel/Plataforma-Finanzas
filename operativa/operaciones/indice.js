@@ -30,6 +30,7 @@ export const OPERACIONES = [
   'estructurador-financiacion',
   'sensibilidad-financiacion',
   'raroc-operacion',
+  'rentabilidad-efectiva',
 ];
 
 /**
