@@ -50,3 +50,16 @@ export const BASES_OPCIONES = [
   { valor: 'ACT/365', etiqueta: 'Act/365 (días reales / 365)' },
   { valor: 'ACT/360', etiqueta: 'Act/360 (días reales / 360)' },
 ];
+
+/** Ficha con el resumen de fórmulas de asesoramiento financiero (D-073), enlazada desde cada calculadora. */
+export const RESUMEN_FORMULAS = 'conocimiento/tipos-interes/resumen-formulas-asesoramiento.md';
+/** Temas del resumen de fórmulas (de qué bloque viene cada calculadora). */
+export const TEMAS = Object.freeze({
+  A: 'Fundamentos financieros y tipos de interés',
+  B: 'Estadística y riesgo',
+  C: 'Macroeconomía',
+  D: 'Mercado de divisas',
+  E: 'Renta variable',
+  F: 'Renta fija',
+  G: 'Fondos y carteras',
+});

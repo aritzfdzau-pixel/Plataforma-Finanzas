@@ -39,10 +39,13 @@
         "swap",
         "riesgo-de-cambio"
       ],
-      "operaciones": [],
+      "operaciones": [
+        "fx-fixing-diferenciales"
+      ],
       "patrones": [
         "P-007",
-        "P-008"
+        "P-008",
+        "P-042"
       ],
       "ultima_revision": "2026-12-11"
     },
@@ -468,12 +471,15 @@
         "yield"
       ],
       "operaciones": [
-        "bono-precio-rentabilidad"
+        "bono-precio-rentabilidad",
+        "cupon-corrido"
       ],
       "patrones": [
         "P-023",
         "P-024",
-        "P-004"
+        "P-004",
+        "P-044",
+        "P-045"
       ],
       "ultima_revision": "2026-12-11"
     },
@@ -491,13 +497,72 @@
         "curva-de-tipos",
         "tesoro-publico"
       ],
-      "operaciones": [],
+      "operaciones": [
+        "letra-tesoro"
+      ],
       "patrones": [
         "P-001",
         "P-002",
-        "P-004"
+        "P-004",
+        "P-046"
       ],
       "ultima_revision": "2026-12-11"
+    },
+    {
+      "ruta": "conocimiento/bolsa-inversion/estadistica-y-riesgo.md",
+      "titulo": "Estadística para la inversión: varianza, esperanza y distribución normal",
+      "idioma": "es",
+      "traduccion": null,
+      "categoria": "bolsa-inversion",
+      "etiquetas": [
+        "estadistica",
+        "varianza",
+        "desviacion-tipica",
+        "esperanza-matematica",
+        "escenarios",
+        "distribucion-normal",
+        "campana-de-gauss",
+        "riesgo"
+      ],
+      "operaciones": [
+        "estadistica-descriptiva",
+        "esperanza-escenarios",
+        "distribucion-normal"
+      ],
+      "patrones": [
+        "P-038",
+        "P-039",
+        "P-040"
+      ],
+      "ultima_revision": "2026-12-18"
+    },
+    {
+      "ruta": "conocimiento/bolsa-inversion/fondos-de-inversion.md",
+      "titulo": "Fondos de inversión y carteras: rentabilidad, diversificación y ratios de evaluación",
+      "idioma": "es",
+      "traduccion": null,
+      "categoria": "bolsa-inversion",
+      "etiquetas": [
+        "fondos-de-inversion",
+        "valor-liquidativo",
+        "rentabilidad-anualizada",
+        "cartera",
+        "diversificacion",
+        "correlacion",
+        "sharpe",
+        "treynor",
+        "ratio-de-informacion",
+        "tracking-error"
+      ],
+      "operaciones": [
+        "fondo-rentabilidad",
+        "cartera-dos-activos",
+        "evaluador-fondos"
+      ],
+      "patrones": [
+        "P-047"
+      ],
+      "ultima_revision": "2026-12-18"
     },
     {
       "ruta": "conocimiento/bolsa-inversion/graficos-y-lineas.md",
@@ -569,6 +634,29 @@
         "P-016"
       ],
       "ultima_revision": "2026-11-24"
+    },
+    {
+      "ruta": "conocimiento/bolsa-inversion/ratios-bursatiles.md",
+      "titulo": "Ratios bursátiles: BPA, pay-out, PER y earnings yield",
+      "idioma": "es",
+      "traduccion": null,
+      "categoria": "bolsa-inversion",
+      "etiquetas": [
+        "renta-variable",
+        "bpa",
+        "per",
+        "pay-out",
+        "earnings-yield",
+        "dividendo",
+        "valoracion"
+      ],
+      "operaciones": [
+        "ratios-bursatiles"
+      ],
+      "patrones": [
+        "P-043"
+      ],
+      "ultima_revision": "2026-12-18"
     },
     {
       "ruta": "conocimiento/bolsa-inversion/rentabilidad-volatilidad.md",
@@ -680,8 +768,12 @@
         "m3",
         "oferta-monetaria"
       ],
-      "operaciones": [],
-      "patrones": [],
+      "operaciones": [
+        "pib-gasto"
+      ],
+      "patrones": [
+        "P-041"
+      ],
       "ultima_revision": "2026-11-24"
     },
     {
@@ -724,14 +816,16 @@
       ],
       "operaciones": [
         "capitalizacion",
-        "deposito-plazo"
+        "deposito-plazo",
+        "rentabilidad-efectiva"
       ],
       "patrones": [
         "P-001",
         "P-002",
         "P-003",
         "P-009",
-        "P-028"
+        "P-028",
+        "P-037"
       ],
       "ultima_revision": "2026-11-27"
     },
@@ -759,7 +853,8 @@
         "P-003",
         "P-028",
         "P-029",
-        "P-031"
+        "P-031",
+        "P-036"
       ],
       "ultima_revision": "2026-11-27"
     },
@@ -810,6 +905,78 @@
       "ultima_revision": "2026-12-11"
     },
     {
+      "ruta": "conocimiento/tipos-interes/resumen-formulas-asesoramiento.en.md",
+      "titulo": "Financial advisory formula summary",
+      "idioma": "en",
+      "traduccion": "resumen-formulas-asesoramiento.md",
+      "categoria": "tipos-interes",
+      "etiquetas": [
+        "formula-summary",
+        "financial-advice",
+        "interest-rates",
+        "statistics",
+        "macroeconomics",
+        "fx",
+        "equities",
+        "fixed-income",
+        "investment-funds"
+      ],
+      "operaciones": [],
+      "patrones": [
+        "P-001",
+        "P-036",
+        "P-037",
+        "P-031",
+        "P-038",
+        "P-039",
+        "P-040",
+        "P-041",
+        "P-042",
+        "P-043",
+        "P-044",
+        "P-045",
+        "P-046",
+        "P-047"
+      ],
+      "ultima_revision": "2026-12-18"
+    },
+    {
+      "ruta": "conocimiento/tipos-interes/resumen-formulas-asesoramiento.md",
+      "titulo": "Resumen de fórmulas de asesoramiento financiero",
+      "idioma": "es",
+      "traduccion": "resumen-formulas-asesoramiento.en.md",
+      "categoria": "tipos-interes",
+      "etiquetas": [
+        "resumen-de-formulas",
+        "asesoramiento-financiero",
+        "tipos-de-interes",
+        "estadistica",
+        "macroeconomia",
+        "divisas",
+        "renta-variable",
+        "renta-fija",
+        "fondos-de-inversion"
+      ],
+      "operaciones": [],
+      "patrones": [
+        "P-001",
+        "P-036",
+        "P-037",
+        "P-031",
+        "P-038",
+        "P-039",
+        "P-040",
+        "P-041",
+        "P-042",
+        "P-043",
+        "P-044",
+        "P-045",
+        "P-046",
+        "P-047"
+      ],
+      "ultima_revision": "2026-12-18"
+    },
+    {
       "ruta": "conocimiento/tipos-interes/saldos-medios-y-liquidacion-de-cuentas.md",
       "titulo": "Saldo medio y liquidación de intereses de una cuenta",
       "idioma": "es",
@@ -849,6 +1016,24 @@
         "exportacion",
         "importacion",
         "cobertura"
+      ]
+    },
+    {
+      "id": "fx-fixing-diferenciales",
+      "titulo": "Cambio fixing y diferenciales comprador y vendedor",
+      "tituloIngles": "FX fixing and bid/offer spreads",
+      "resumen": "Cambio medio (fixing) entre el comprador y el vendedor y el diferencial de cada uno sobre el fixing, en %.",
+      "categoria": "fx",
+      "ficha": "conocimiento/fx/mercado-de-divisas.md",
+      "etiquetas": [
+        "forex",
+        "cotizacion",
+        "bid-ask",
+        "tipo-cruzado",
+        "spot",
+        "tom-next",
+        "swap",
+        "riesgo-de-cambio"
       ]
     },
     {
@@ -1116,7 +1301,7 @@
       "id": "bono-precio-rentabilidad",
       "titulo": "Bono: precio ↔ rentabilidad (TIR)",
       "tituloIngles": "Bond price ↔ yield",
-      "resumen": "Precio de un bono a partir de su rentabilidad (o al revés) y cuánto cambia el precio si la rentabilidad sube.",
+      "resumen": "Precio de un bono a partir de su rentabilidad única (TIR) o de una curva de tipos por plazo, o la TIR a partir del precio; con la tabla de flujos descontados y cuánto cambia el precio si los tipos suben.",
       "categoria": "bolsa-inversion",
       "ficha": "conocimiento/bolsa-inversion/curva-de-tipos-y-prima-de-riesgo.md",
       "etiquetas": [
@@ -1127,6 +1312,153 @@
         "spread",
         "bonos",
         "yield"
+      ]
+    },
+    {
+      "id": "cupon-corrido",
+      "titulo": "Cupón corrido y precio sucio de un bono",
+      "tituloIngles": "Accrued interest and dirty price",
+      "resumen": "Parte del próximo cupón que corresponde al vendedor por los días transcurridos desde el último pago; con un precio, pasa de precio limpio (ex-cupón) a sucio o al revés.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/curva-de-tipos-y-prima-de-riesgo.md",
+      "etiquetas": [
+        "renta-fija",
+        "fixed-income",
+        "curva-de-tipos",
+        "prima-de-riesgo",
+        "spread",
+        "bonos",
+        "yield"
+      ]
+    },
+    {
+      "id": "letra-tesoro",
+      "titulo": "Letras del Tesoro: precio y rentabilidad",
+      "tituloIngles": "Treasury bills: price and yield",
+      "resumen": "Precio de una letra (o activo a corto plazo al descuento) a partir de su tipo, o rentabilidad obtenida entre el precio de compra y el de venta o amortización.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/deuda-publica-espanola.md",
+      "etiquetas": [
+        "renta-fija",
+        "letras-del-tesoro",
+        "bonos",
+        "obligaciones",
+        "curva-de-tipos",
+        "tesoro-publico"
+      ]
+    },
+    {
+      "id": "estadistica-descriptiva",
+      "titulo": "Varianza y desviación típica",
+      "tituloIngles": "Variance and standard deviation",
+      "resumen": "Media, varianza y desviación típica de una lista de datos (p. ej. rentabilidades): poblacional con n, como en el resumen, y muestral con n − 1.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/estadistica-y-riesgo.md",
+      "etiquetas": [
+        "estadistica",
+        "varianza",
+        "desviacion-tipica",
+        "esperanza-matematica",
+        "escenarios",
+        "distribucion-normal",
+        "campana-de-gauss",
+        "riesgo"
+      ]
+    },
+    {
+      "id": "esperanza-escenarios",
+      "titulo": "Esperanza matemática de escenarios",
+      "tituloIngles": "Expected value of scenarios",
+      "resumen": "Valor esperado de una inversión con varios escenarios, cada uno con su resultado y su probabilidad; también su varianza y desviación típica.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/estadistica-y-riesgo.md",
+      "etiquetas": [
+        "estadistica",
+        "varianza",
+        "desviacion-tipica",
+        "esperanza-matematica",
+        "escenarios",
+        "distribucion-normal",
+        "campana-de-gauss",
+        "riesgo"
+      ]
+    },
+    {
+      "id": "distribucion-normal",
+      "titulo": "Distribución normal (campana de Gauss)",
+      "tituloIngles": "Normal distribution (bell curve)",
+      "resumen": "Con la rentabilidad media (μ) y la volatilidad (σ), los intervalos μ ± σ, μ ± 2σ y μ ± 3σ y su probabilidad, con la campana dibujada.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/estadistica-y-riesgo.md",
+      "etiquetas": [
+        "estadistica",
+        "varianza",
+        "desviacion-tipica",
+        "esperanza-matematica",
+        "escenarios",
+        "distribucion-normal",
+        "campana-de-gauss",
+        "riesgo"
+      ]
+    },
+    {
+      "id": "fondo-rentabilidad",
+      "titulo": "Fondo de inversión: rentabilidad acumulada y anualizada",
+      "tituloIngles": "Investment fund: cumulative and annualised return",
+      "resumen": "Rentabilidad acumulada entre el valor liquidativo de suscripción y el de reembolso, y su equivalente anual compuesto según los días de inversión.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/fondos-de-inversion.md",
+      "etiquetas": [
+        "fondos-de-inversion",
+        "valor-liquidativo",
+        "rentabilidad-anualizada",
+        "cartera",
+        "diversificacion",
+        "correlacion",
+        "sharpe",
+        "treynor",
+        "ratio-de-informacion",
+        "tracking-error"
+      ]
+    },
+    {
+      "id": "cartera-dos-activos",
+      "titulo": "Riesgo de una cartera de dos activos",
+      "tituloIngles": "Two-asset portfolio risk",
+      "resumen": "Volatilidad de una cartera con dos activos según sus pesos, sus volatilidades y la correlación (o covarianza) entre ellos; muestra el efecto de la diversificación.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/fondos-de-inversion.md",
+      "etiquetas": [
+        "fondos-de-inversion",
+        "valor-liquidativo",
+        "rentabilidad-anualizada",
+        "cartera",
+        "diversificacion",
+        "correlacion",
+        "sharpe",
+        "treynor",
+        "ratio-de-informacion",
+        "tracking-error"
+      ]
+    },
+    {
+      "id": "evaluador-fondos",
+      "titulo": "Evaluador de fondos: Sharpe, Treynor y ratio de información",
+      "tituloIngles": "Fund evaluator: Sharpe, Treynor and information ratio",
+      "resumen": "Calcula a la vez los ratios de Sharpe, Treynor e información de un fondo y explica qué indica cada uno.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/fondos-de-inversion.md",
+      "etiquetas": [
+        "fondos-de-inversion",
+        "valor-liquidativo",
+        "rentabilidad-anualizada",
+        "cartera",
+        "diversificacion",
+        "correlacion",
+        "sharpe",
+        "treynor",
+        "ratio-de-informacion",
+        "tracking-error"
       ]
     },
     {
@@ -1144,6 +1476,23 @@
         "capitalizacion",
         "rentabilidad-total",
         "rebalanceo"
+      ]
+    },
+    {
+      "id": "ratios-bursatiles",
+      "titulo": "Ratios bursátiles: BPA, pay-out, PER y earnings yield",
+      "tituloIngles": "Stock ratios: EPS, payout, P/E and earnings yield",
+      "resumen": "Con el beneficio, el número de acciones, el precio y el dividendo: beneficio por acción, pay-out, PER, earnings yield y rentabilidad por dividendo.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/ratios-bursatiles.md",
+      "etiquetas": [
+        "renta-variable",
+        "bpa",
+        "per",
+        "pay-out",
+        "earnings-yield",
+        "dividendo",
+        "valoracion"
       ]
     },
     {
@@ -1212,6 +1561,25 @@
       ]
     },
     {
+      "id": "pib-gasto",
+      "titulo": "PIB por el lado del gasto",
+      "tituloIngles": "GDP by the expenditure approach",
+      "resumen": "PIB como suma de consumo, inversión, gasto público y exportaciones netas; balanza comercial y peso de cada componente.",
+      "categoria": "macroeconomia",
+      "ficha": "conocimiento/macroeconomia/indicadores-macroeconomicos.md",
+      "etiquetas": [
+        "pib",
+        "inflacion",
+        "ipc",
+        "ipca",
+        "deflactor",
+        "tipo-de-interes-real",
+        "fisher",
+        "m3",
+        "oferta-monetaria"
+      ]
+    },
+    {
       "id": "capitalizacion",
       "titulo": "Interés simple, compuesto y continuo",
       "tituloIngles": "Simple, compound and continuous interest",
@@ -1246,10 +1614,27 @@
       ]
     },
     {
+      "id": "rentabilidad-efectiva",
+      "titulo": "Rentabilidad efectiva anual y tasa geométrica (TGR)",
+      "tituloIngles": "Effective annual return and geometric mean return",
+      "resumen": "Rentabilidad anual equivalente entre un capital inicial y uno final, o tasa geométrica de una serie de rentabilidades anuales.",
+      "categoria": "tipos-interes",
+      "ficha": "conocimiento/tipos-interes/capitalizacion-y-depositos.md",
+      "etiquetas": [
+        "interes-simple",
+        "interes-compuesto",
+        "capitalizacion-continua",
+        "deposito",
+        "plazo-fijo",
+        "tae",
+        "fgd"
+      ]
+    },
+    {
       "id": "equivalencia-tipos",
       "titulo": "Equivalencia de tipos (bases, descuento, nominal y efectivo)",
       "tituloIngles": "Rate equivalence (day count, discount, nominal and effective)",
-      "resumen": "Pasa un tipo de Act/360 a Act/365, de descuento a interés (y al revés) y de nominal a efectivo.",
+      "resumen": "Conversor de tipos: subperiodo (ik), nominal (TIN) y efectivo (TAE) con cualquier k; cambio de base Act/360 ↔ Act/365 y de descuento a interés.",
       "categoria": "tipos-interes",
       "ficha": "conocimiento/tipos-interes/equivalencia-de-tipos.md",
       "etiquetas": [
@@ -1266,7 +1651,7 @@
       "id": "tipo-real",
       "titulo": "Tipo de interés real (Fisher)",
       "tituloIngles": "Real interest rate (Fisher)",
-      "resumen": "Rentabilidad o coste descontando la inflación, exacto y aproximado, y poder adquisitivo de un capital.",
+      "resumen": "Ecuación de Fisher: despeja el tipo real, el nominal o la inflación; exacto y aproximado, y poder adquisitivo de un capital.",
       "categoria": "tipos-interes",
       "ficha": "conocimiento/tipos-interes/equivalencia-de-tipos.md",
       "etiquetas": [
@@ -1760,9 +2145,10 @@
     },
     {
       "id": "P-031",
-      "nombre": "Tipo de interés real (ecuación de Fisher)",
+      "nombre": "Tipo de interés real (ecuación de Fisher), despejando cualquiera de las tres variables",
       "funciones": [
-        "tipoReal"
+        "tipoReal",
+        "fisher"
       ],
       "operaciones": [
         "tipo-real"
@@ -1826,6 +2212,158 @@
       ],
       "operaciones": [
         "raroc-operacion"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-036",
+      "nombre": "Conversor de tipos: subperiodo (ik), nominal (TIN) y efectivo anual (TAE) con cualquier k",
+      "funciones": [
+        "conversorTipos"
+      ],
+      "operaciones": [
+        "equivalencia-tipos"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-037",
+      "nombre": "Rentabilidad efectiva anual entre dos capitales y tasa geométrica de rentabilidad (TGR)",
+      "funciones": [
+        "rentabilidadEfectiva",
+        "tasaGeometrica"
+      ],
+      "operaciones": [
+        "rentabilidad-efectiva"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-038",
+      "nombre": "Estadística descriptiva: media, varianza y desviación típica poblacionales (n) y muestrales (n − 1)",
+      "funciones": [
+        "estadisticaDescriptiva"
+      ],
+      "operaciones": [
+        "estadistica-descriptiva"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-039",
+      "nombre": "Esperanza matemática, varianza y desviación de escenarios con probabilidad",
+      "funciones": [
+        "esperanzaMatematica"
+      ],
+      "operaciones": [
+        "esperanza-escenarios"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-040",
+      "nombre": "Distribución normal: intervalos μ ± kσ con su probabilidad y curva de densidad",
+      "funciones": [
+        "intervalosNormal",
+        "densidadNormal",
+        "curvaNormal"
+      ],
+      "operaciones": [
+        "distribucion-normal"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-041",
+      "nombre": "PIB por el lado del gasto y balanza comercial",
+      "funciones": [
+        "pibGasto"
+      ],
+      "operaciones": [
+        "pib-gasto"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-042",
+      "nombre": "Cambio fixing y diferenciales comprador y vendedor",
+      "funciones": [
+        "fixingDivisa"
+      ],
+      "operaciones": [
+        "fx-fixing-diferenciales"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-043",
+      "nombre": "Ratios bursátiles: BPA, pay-out, PER, earnings yield y rentabilidad por dividendo",
+      "funciones": [
+        "ratiosBursatiles"
+      ],
+      "operaciones": [
+        "ratios-bursatiles"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-044",
+      "nombre": "Flujos descontados de un bono con TIR única o curva de tipos por plazo",
+      "funciones": [
+        "flujosBono"
+      ],
+      "operaciones": [
+        "bono-precio-rentabilidad"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-045",
+      "nombre": "Cupón corrido y precio sucio",
+      "funciones": [
+        "cuponCorrido"
+      ],
+      "operaciones": [
+        "cupon-corrido"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-046",
+      "nombre": "Precio y rentabilidad de una letra o activo a corto (interés simple, base 365 o 360)",
+      "funciones": [
+        "precioLetra",
+        "rentabilidadLetra"
+      ],
+      "operaciones": [
+        "letra-tesoro"
+      ],
+      "otros": [],
+      "estado": "Estable"
+    },
+    {
+      "id": "P-047",
+      "nombre": "Fondos y carteras: rentabilidad anualizada, riesgo de una cartera de dos activos y ratios de Sharpe, Treynor e información",
+      "funciones": [
+        "anualizarRentabilidad",
+        "carteraDosActivos",
+        "evaluacionFondo"
+      ],
+      "operaciones": [
+        "fondo-rentabilidad",
+        "cartera-dos-activos",
+        "evaluador-fondos"
       ],
       "otros": [],
       "estado": "Estable"

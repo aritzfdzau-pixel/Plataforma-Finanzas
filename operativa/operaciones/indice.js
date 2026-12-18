@@ -30,6 +30,18 @@ export const OPERACIONES = [
   'estructurador-financiacion',
   'sensibilidad-financiacion',
   'raroc-operacion',
+  'rentabilidad-efectiva',
+  'estadistica-descriptiva',
+  'esperanza-escenarios',
+  'distribucion-normal',
+  'pib-gasto',
+  'fx-fixing-diferenciales',
+  'ratios-bursatiles',
+  'cupon-corrido',
+  'letra-tesoro',
+  'fondo-rentabilidad',
+  'cartera-dos-activos',
+  'evaluador-fondos',
 ];
 
 /**

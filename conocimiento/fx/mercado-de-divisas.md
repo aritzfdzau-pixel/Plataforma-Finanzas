@@ -4,8 +4,8 @@ idioma: es
 traduccion: ""
 categoria: fx
 etiquetas: [forex, cotizacion, bid-ask, tipo-cruzado, spot, tom-next, swap, riesgo-de-cambio]
-operaciones: []
-patrones: [P-007, P-008]
+operaciones: [fx-fixing-diferenciales]
+patrones: [P-007, P-008, P-042]
 fecha_creacion: 2026-11-24
 ultima_revision: 2026-12-11
 fuentes: ["BIS — Triennial Central Bank Survey (volumen del mercado de divisas)", "BCE — tipos de cambio de referencia del euro", "Hull, J. C. — Options, Futures and Other Derivatives"]
@@ -82,6 +82,16 @@ $$
 Las fracciones están escritas en unidades: $USD/EUR$ son dólares por euro (el par EUR/USD).
 Si las unidades se simplifican hasta dejar la divisa buscada por euro, la operación es correcta.
 
+**Fixing y diferenciales** (resumen de fórmulas). Con la cotización en divisa por euro, el **cambio
+comprador** (C, al que la entidad compra la divisa) es el mayor y el **vendedor** (V) el menor:
+
+$$
+FIX = \frac{C + V}{2} \qquad \text{Dif. comprador} = \frac{C - FIX}{FIX} \qquad \text{Dif. vendedor} = \frac{FIX - V}{FIX}
+$$
+
+Con C = 1,0950 y V = 1,0850 ([Cambio fixing y diferenciales](#op=fx-fixing-diferenciales)): FIX = 1,0900 y
+ambos diferenciales 0,4587 %.
+
 ## Ejemplo resuelto
 Cotizaciones inventadas: EUR/USD 1,0850/1,0852; USD/CHF 0,8800; USD/JPY 150,00; GBP/USD
 1,2700. Resultados calculados con LibreOffice Calc (referencias `bidask_*` y `cruce_*`):
@@ -113,6 +123,7 @@ Cotizaciones inventadas: EUR/USD 1,0850/1,0852; USD/CHF 0,8800; USD/JPY 150,00; 
 ## Operaciones relacionadas
 - [Seguro de cambio (forward)](#op=fx-forward)
 - [Conversión con el tipo de referencia del BCE](#op=fx-conversion-bce)
+- [Cambio fixing y diferenciales comprador y vendedor](#op=fx-fixing-diferenciales)
 
 ## Fuentes
 - BIS — *Triennial Central Bank Survey* de divisas y derivados OTC (volúmenes por divisa y plaza); nota de prensa de la encuesta de 2025 (bis.org/press/p250930.htm).

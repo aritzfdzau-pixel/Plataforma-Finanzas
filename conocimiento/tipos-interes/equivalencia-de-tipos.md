@@ -5,7 +5,7 @@ traduccion: ""
 categoria: tipos-interes
 etiquetas: [act-360, act-365, tipo-de-descuento, tipo-efectivo, tipo-real, fisher, inflacion]
 operaciones: [equivalencia-tipos, tipo-real]
-patrones: [P-001, P-003, P-028, P-029, P-031]
+patrones: [P-001, P-003, P-028, P-029, P-031, P-036]
 fecha_creacion: 2026-11-27
 ultima_revision: 2026-11-27
 fuentes: ["Banco de España — Portal del Cliente Bancario (TIN, TAE y base de cálculo)", "Tesoro Público — Letras del Tesoro (emisión al descuento)", "Fisher, I. (1930): The Theory of Interest (relación entre tipo nominal, real e inflación)"]

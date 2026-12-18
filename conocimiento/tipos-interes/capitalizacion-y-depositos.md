@@ -4,8 +4,8 @@ idioma: es
 traduccion: ""
 categoria: tipos-interes
 etiquetas: [interes-simple, interes-compuesto, capitalizacion-continua, deposito, plazo-fijo, tae, fgd]
-operaciones: [capitalizacion, deposito-plazo]
-patrones: [P-001, P-002, P-003, P-009, P-028]
+operaciones: [capitalizacion, deposito-plazo, rentabilidad-efectiva]
+patrones: [P-001, P-002, P-003, P-009, P-028, P-037]
 fecha_creacion: 2026-11-27
 ultima_revision: 2026-11-27
 fuentes: ["Banco de España — Portal del Cliente Bancario (depósitos a plazo, TIN y TAE)", "Circular 5/2012 del Banco de España (transparencia; cálculo de la TAE)", "Fondo de Garantía de Depósitos de Entidades de Crédito (cobertura de 100.000 €)"]
@@ -84,6 +84,7 @@ Verificado con LibreOffice Calc (`VF`, `EXP`, `INT.EFECTIVO`).
 - [Interés simple, compuesto y continuo](#op=capitalizacion)
 - [Depósito a plazo fijo](#op=deposito-plazo)
 - [Conversor TIN ↔ TAE](#op=tin-tae)
+- [Rentabilidad efectiva anual y tasa geométrica (TGR)](#op=rentabilidad-efectiva)
 
 ## Fuentes
 - Banco de España — Portal del Cliente Bancario: depósitos a plazo, TIN y TAE.

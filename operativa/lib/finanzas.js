@@ -1112,3 +1112,296 @@ function comprobarPrecios(precios) {
     if (p <= 0) throw new Error('Los precios deben ser positivos');
   });
 }
+
+// ===========================================================================
+// Resumen de fórmulas de asesoramiento financiero (D-073). Tipos en tanto por uno.
+// ===========================================================================
+function finito(x, nombre) {
+  if (!Number.isFinite(x)) throw new Error(`${nombre}: no es un número válido`);
+  return x;
+}
+function lista(x, nombre, min = 1) {
+  if (!Array.isArray(x) || x.length < min) throw new Error(`${nombre}: se necesitan al menos ${min} valores`);
+  x.forEach((v, k) => finito(v, `${nombre} (${k + 1})`));
+  return x;
+}
+
+// ---------------------------------------------------------------------------
+// P-036 · Conversor de tipos: subperiodo ik, nominal (TIN) y efectivo anual (TAE)
+// ---------------------------------------------------------------------------
+/**
+ * Con k subperiodos al año: i_k = TIN / k; TAE = (1 + i_k)^k − 1; i_k = (1 + TAE)^(1/k) − 1.
+ * `dato` dice qué se conoce ('periodico' | 'nominal' | 'efectivo'); devuelve los tres.
+ */
+export function conversorTipos({ dato, valor, k }) {
+  finito(valor, 'tipo');
+  if (!Number.isInteger(k) || k < 1) throw new Error('k debe ser un entero mayor o igual que 1');
+  let periodico;
+  if (dato === 'periodico') periodico = valor;
+  else if (dato === 'nominal') periodico = valor / k;
+  else if (dato === 'efectivo') {
+    if (valor <= -1) throw new Error('Tipo efectivo no válido');
+    periodico = (1 + valor) ** (1 / k) - 1;
+  } else throw new Error(`Dato desconocido: ${dato}`);
+  if (periodico <= -1) throw new Error('Tipo del subperiodo no válido');
+  return { periodico, nominal: periodico * k, efectivo: (1 + periodico) ** k - 1 };
+}
+
+// ---------------------------------------------------------------------------
+// P-037 · Rentabilidad efectiva anual y tasa geométrica de rentabilidad (TGR)
+// ---------------------------------------------------------------------------
+/** RE = (Cn / C0)^(1/n) − 1, con n en años (puede tener decimales). */
+export function rentabilidadEfectiva(inicial, final, anios) {
+  finito(inicial, 'capital inicial'); finito(final, 'capital final'); finito(anios, 'años');
+  if (inicial <= 0 || final < 0) throw new Error('El capital inicial debe ser mayor que 0 y el final no negativo');
+  if (anios <= 0) throw new Error('El plazo debe ser mayor que 0');
+  return (final / inicial) ** (1 / anios) - 1;
+}
+
+/** TGR = [Π(1 + R_t)]^(1/n) − 1 y rentabilidad acumulada Π(1 + R_t) − 1; también la media aritmética. */
+export function tasaGeometrica(rentabilidades) {
+  lista(rentabilidades, 'rentabilidades');
+  if (rentabilidades.some((r) => r <= -1)) throw new Error('Ninguna rentabilidad puede ser −100 % o menor');
+  const producto = rentabilidades.reduce((p, r) => p * (1 + r), 1);
+  return {
+    tgr: producto ** (1 / rentabilidades.length) - 1,
+    acumulada: producto - 1,
+    aritmetica: rentabilidades.reduce((s, r) => s + r, 0) / rentabilidades.length,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// P-031 (ampliación) · Ecuación de Fisher despejando cualquiera de las tres variables
+// ---------------------------------------------------------------------------
+/** (1 + nominal) = (1 + real) · (1 + inflación). `incognita`: 'real' | 'nominal' | 'inflacion'. */
+export function fisher({ incognita, nominal = null, real = null, inflacion = null }) {
+  const comprobar = (x, n) => { finito(x, n); if (x <= -1) throw new Error(`${n}: no válido (≤ −100 %)`); return x; };
+  if (incognita === 'real') return { nominal: comprobar(nominal, 'Nominal'), inflacion: comprobar(inflacion, 'Inflación'), real: (1 + nominal) / (1 + inflacion) - 1 };
+  if (incognita === 'nominal') return { real: comprobar(real, 'Real'), inflacion: comprobar(inflacion, 'Inflación'), nominal: (1 + real) * (1 + inflacion) - 1 };
+  if (incognita === 'inflacion') return { nominal: comprobar(nominal, 'Nominal'), real: comprobar(real, 'Real'), inflacion: (1 + nominal) / (1 + real) - 1 };
+  throw new Error(`Incógnita desconocida: ${incognita}`);
+}
+
+// ---------------------------------------------------------------------------
+// P-038 · Estadística descriptiva: media, varianza y desviación típica (n y n − 1)
+// ---------------------------------------------------------------------------
+/** Poblacional: Σ(x − x̄)² / n (la de los apuntes); muestral: / (n − 1). */
+export function estadisticaDescriptiva(x) {
+  lista(x, 'datos', 2);
+  const n = x.length;
+  const m = x.reduce((s, v) => s + v, 0) / n;
+  const sc = x.reduce((s, v) => s + (v - m) ** 2, 0);
+  return {
+    n, media: m,
+    varianza: sc / n, desviacion: Math.sqrt(sc / n),
+    varianzaMuestral: sc / (n - 1), desviacionMuestral: Math.sqrt(sc / (n - 1)),
+    minimo: Math.min(...x), maximo: Math.max(...x),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// P-039 · Esperanza matemática de escenarios (y su varianza)
+// ---------------------------------------------------------------------------
+/** E(x) = Σ x_i · P(x_i); Var = Σ P_i (x_i − E)². Las probabilidades (tanto por uno) deben sumar 1. */
+export function esperanzaMatematica(escenarios, tolerancia = 1e-6) {
+  if (!Array.isArray(escenarios) || escenarios.length < 1) throw new Error('Introduce al menos un escenario');
+  for (const [k, e] of escenarios.entries()) {
+    finito(e.valor, `Valor del escenario ${k + 1}`); finito(e.probabilidad, `Probabilidad del escenario ${k + 1}`);
+    if (e.probabilidad < 0 || e.probabilidad > 1) throw new Error(`Probabilidad del escenario ${k + 1}: debe estar entre 0 y 1 (0 % y 100 %)`);
+  }
+  const suma = escenarios.reduce((s, e) => s + e.probabilidad, 0);
+  if (Math.abs(suma - 1) > tolerancia) throw new Error(`Las probabilidades suman ${(suma * 100).toLocaleString('es-ES', { maximumFractionDigits: 4 })} %: deben sumar 100 %`);
+  const esperanza = escenarios.reduce((s, e) => s + e.valor * e.probabilidad, 0);
+  const varianza = escenarios.reduce((s, e) => s + e.probabilidad * (e.valor - esperanza) ** 2, 0);
+  return { esperanza, varianza, desviacion: Math.sqrt(varianza), suma };
+}
+
+// ---------------------------------------------------------------------------
+// P-040 · Distribución normal: intervalos μ ± kσ y curva de densidad
+// ---------------------------------------------------------------------------
+/** Probabilidad exacta de μ ± kσ (=2·NORM.S.DIST(k;1) − 1) y la redondeada de los apuntes. */
+export const PROBABILIDAD_SIGMAS = Object.freeze([
+  { k: 1, exacta: 0.6826894921370859, apuntes: 0.68 },
+  { k: 2, exacta: 0.9544997361036416, apuntes: 0.95 },
+  { k: 3, exacta: 0.9973002039367398, apuntes: 0.99 },
+]);
+
+export function densidadNormal(x, mu, sigma) {
+  return Math.exp(-(((x - mu) / sigma) ** 2) / 2) / (sigma * Math.sqrt(2 * Math.PI));
+}
+
+/** Intervalos μ ± σ, μ ± 2σ y μ ± 3σ con sus probabilidades. */
+export function intervalosNormal(mu, sigma) {
+  finito(mu, 'Media'); finito(sigma, 'Desviación típica');
+  if (sigma <= 0) throw new Error('La desviación típica debe ser mayor que 0');
+  return PROBABILIDAD_SIGMAS.map((p) => ({ ...p, inferior: mu - p.k * sigma, superior: mu + p.k * sigma }));
+}
+
+/** Puntos (x, densidad) de la campana entre μ − 4σ y μ + 4σ. */
+export function curvaNormal(mu, sigma, puntos = 161) {
+  intervalosNormal(mu, sigma);
+  return Array.from({ length: puntos }, (_, j) => {
+    const x = mu - 4 * sigma + (8 * sigma * j) / (puntos - 1);
+    return { x, y: densidadNormal(x, mu, sigma) };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// P-041 · PIB por el lado del gasto
+// ---------------------------------------------------------------------------
+/** PIB = C + I + G + (X − M); pesos de cada componente sobre el PIB. */
+export function pibGasto({ consumo, inversion, gasto, exportaciones, importaciones }) {
+  const d = { consumo, inversion, gasto, exportaciones, importaciones };
+  for (const [k, v] of Object.entries(d)) finito(v, k);
+  const balanza = exportaciones - importaciones;
+  const pib = consumo + inversion + gasto + balanza;
+  if (pib === 0) throw new Error('El PIB sale 0: no se pueden calcular los pesos');
+  return {
+    pib, balanza, demandaInterna: consumo + inversion + gasto,
+    pesos: { consumo: consumo / pib, inversion: inversion / pib, gasto: gasto / pib, balanza: balanza / pib },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// P-042 · Cambio fixing y diferenciales comprador y vendedor
+// ---------------------------------------------------------------------------
+/** FIX = (C + V) / 2; dif. comprador = (C − FIX) / FIX; dif. vendedor = (FIX − V) / FIX. */
+export function fixingDivisa(comprador, vendedor) {
+  finito(comprador, 'Cambio comprador'); finito(vendedor, 'Cambio vendedor');
+  if (comprador <= 0 || vendedor <= 0) throw new Error('Los cambios deben ser mayores que 0');
+  const fixing = (comprador + vendedor) / 2;
+  return {
+    fixing,
+    difComprador: (comprador - fixing) / fixing,
+    difVendedor: (fixing - vendedor) / fixing,
+    horquilla: comprador - vendedor,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// P-043 · Ratios bursátiles: BPA, pay-out, PER y earnings yield
+// ---------------------------------------------------------------------------
+export function ratiosBursatiles({ beneficio, acciones, precio, dividendo = null }) {
+  finito(beneficio, 'Beneficio neto'); finito(acciones, 'Número de acciones'); finito(precio, 'Precio');
+  if (acciones <= 0) throw new Error('El número de acciones debe ser mayor que 0');
+  if (precio <= 0) throw new Error('El precio debe ser mayor que 0');
+  const bpa = beneficio / acciones;
+  const r = { bpa, per: bpa !== 0 ? precio / bpa : null, earningsYield: bpa / precio, capitalizacion: precio * acciones, payout: null, rentabilidadDividendo: null };
+  if (dividendo !== null) {
+    finito(dividendo, 'Dividendo por acción');
+    if (dividendo < 0) throw new Error('El dividendo no puede ser negativo');
+    r.payout = bpa !== 0 ? dividendo / bpa : null;
+    r.rentabilidadDividendo = dividendo / precio;
+  }
+  return r;
+}
+
+// ---------------------------------------------------------------------------
+// P-044 · Flujos descontados de un bono (TIR única o curva de tipos por plazo)
+// ---------------------------------------------------------------------------
+/**
+ * `tiposPeriodo[t − 1]` es el tipo por periodo con el que se descuenta el flujo del periodo t:
+ * factor = 1 / (1 + r_t)^t. Cupón por periodo = nominal · cupón / frecuencia; el último lleva el nominal.
+ */
+export function flujosBono({ nominal = 100, cupon, frecuencia = 1, tiposPeriodo }) {
+  finito(nominal, 'Nominal'); finito(cupon, 'Cupón');
+  if (nominal <= 0) throw new Error('El nominal debe ser mayor que 0');
+  if (cupon < 0) throw new Error('El cupón no puede ser negativo');
+  lista(tiposPeriodo, 'tipos');
+  const c = (nominal * cupon) / frecuencia;
+  const n = tiposPeriodo.length;
+  const filas = tiposPeriodo.map((r, k) => {
+    if (r <= -1) throw new Error(`Tipo del periodo ${k + 1} no válido`);
+    const t = k + 1;
+    const flujo = c + (t === n ? nominal : 0);
+    const factor = 1 / (1 + r) ** t;
+    return { t, tipo: r, cupon: c, principal: t === n ? nominal : 0, flujo, factor, valorActual: flujo * factor };
+  });
+  return { precio: filas.reduce((s, f) => s + f.valorActual, 0), filas };
+}
+
+// ---------------------------------------------------------------------------
+// P-045 · Cupón corrido y precio sucio
+// ---------------------------------------------------------------------------
+/** CC = cupón · días desde el último cupón / días entre cupones. */
+export function cuponCorrido({ cupon, diasTranscurridos, diasPeriodo }) {
+  finito(cupon, 'Cupón'); finito(diasTranscurridos, 'Días transcurridos'); finito(diasPeriodo, 'Días del periodo');
+  if (cupon < 0) throw new Error('El cupón no puede ser negativo');
+  if (diasPeriodo <= 0) throw new Error('Los días entre cupones deben ser mayores que 0');
+  if (diasTranscurridos < 0 || diasTranscurridos > diasPeriodo) throw new Error('Los días desde el último cupón deben estar entre 0 y los días entre cupones');
+  return cupon * diasTranscurridos / diasPeriodo;
+}
+
+// ---------------------------------------------------------------------------
+// P-046 · Letras y activos a corto (descuento racional, interés simple)
+// ---------------------------------------------------------------------------
+/** P0 = Vn / (1 + i · t / base). */
+export function precioLetra({ nominal, tipo, dias, base = 365 }) {
+  finito(nominal, 'Valor nominal'); finito(tipo, 'Tipo'); finito(dias, 'Días');
+  if (nominal <= 0) throw new Error('El valor nominal debe ser mayor que 0');
+  if (dias <= 0) throw new Error('Los días deben ser mayores que 0');
+  const f = 1 + tipo * dias / base;
+  if (f <= 0) throw new Error('Tipo no válido');
+  return nominal / f;
+}
+
+/** i = (Pv − Pa) / Pa · base / t. */
+export function rentabilidadLetra({ compra, venta, dias, base = 365 }) {
+  finito(compra, 'Precio de compra'); finito(venta, 'Precio de venta o reembolso'); finito(dias, 'Días');
+  if (compra <= 0 || venta <= 0) throw new Error('Los precios deben ser mayores que 0');
+  if (dias <= 0) throw new Error('Los días deben ser mayores que 0');
+  return (venta - compra) / compra * base / dias;
+}
+
+// ---------------------------------------------------------------------------
+// P-047 · Fondos y carteras: rentabilidad anualizada, riesgo de 2 activos y ratios de evaluación
+// ---------------------------------------------------------------------------
+/** [(1 + r)^(365 / días) − 1]. */
+export function anualizarRentabilidad(r, dias) {
+  finito(r, 'Rentabilidad'); finito(dias, 'Días');
+  if (r <= -1) throw new Error('La rentabilidad debe ser mayor que −100 %');
+  if (dias <= 0) throw new Error('Los días deben ser mayores que 0');
+  return (1 + r) ** (365 / dias) - 1;
+}
+
+/**
+ * σc = √(w1²σ1² + w2²σ2² + 2·w1·w2·Cov12), Cov12 = ρ·σ1·σ2. Da `correlacion` o `covarianza`.
+ * Rentabilidad esperada w1·R1 + w2·R2 si se dan R1 y R2.
+ */
+export function carteraDosActivos({ w1, w2, sigma1, sigma2, correlacion = null, covarianza = null, r1 = null, r2 = null }) {
+  for (const [v, n] of [[w1, 'Peso 1'], [w2, 'Peso 2'], [sigma1, 'σ1'], [sigma2, 'σ2']]) finito(v, n);
+  if (sigma1 < 0 || sigma2 < 0) throw new Error('Las desviaciones típicas no pueden ser negativas');
+  if (Math.abs(w1 + w2 - 1) > 1e-9) throw new Error(`Los pesos suman ${((w1 + w2) * 100).toLocaleString('es-ES', { maximumFractionDigits: 4 })} %: deben sumar 100 %`);
+  let cov; let rho;
+  if (correlacion !== null) {
+    finito(correlacion, 'Correlación');
+    if (correlacion < -1 || correlacion > 1) throw new Error('La correlación debe estar entre −1 y 1');
+    rho = correlacion; cov = correlacion * sigma1 * sigma2;
+  } else {
+    finito(covarianza, 'Covarianza');
+    cov = covarianza; rho = sigma1 > 0 && sigma2 > 0 ? covarianza / (sigma1 * sigma2) : null;
+    if (rho !== null && (rho < -1 - 1e-9 || rho > 1 + 1e-9)) throw new Error('Esa covarianza implica una correlación fuera de [−1, 1]');
+  }
+  const varianza = w1 ** 2 * sigma1 ** 2 + w2 ** 2 * sigma2 ** 2 + 2 * w1 * w2 * cov;
+  if (varianza < -1e-12) throw new Error('La varianza de la cartera sale negativa: revisa los datos');
+  const rentabilidad = r1 !== null && r2 !== null ? w1 * finito(r1, 'R1') + w2 * finito(r2, 'R2') : null;
+  return { varianza: Math.max(varianza, 0), sigma: Math.sqrt(Math.max(varianza, 0)), covarianza: cov, correlacion: rho, rentabilidad, sigmaSinDiversificar: w1 * sigma1 + w2 * sigma2 };
+}
+
+/**
+ * Sharpe = (RF − RLR) / σF; Treynor = (RF − RLR) / βF; ratio de información = (RF − βF·RIM) / TE.
+ * Devuelve null en los ratios a los que les falta un dato.
+ */
+export function evaluacionFondo({ rentabilidad, libreRiesgo = null, sigma = null, beta = null, mercado = null, trackingError = null }) {
+  finito(rentabilidad, 'Rentabilidad del fondo');
+  const div = (a, b, n) => { if (b === 0) throw new Error(`${n}: el denominador es 0`); return a / b; };
+  const exceso = libreRiesgo !== null ? rentabilidad - finito(libreRiesgo, 'Activo libre de riesgo') : null;
+  return {
+    exceso,
+    sharpe: exceso !== null && sigma !== null ? div(exceso, finito(sigma, 'σ del fondo'), 'Sharpe (σ)') : null,
+    treynor: exceso !== null && beta !== null ? div(exceso, finito(beta, 'Beta'), 'Treynor (β)') : null,
+    alfa: beta !== null && mercado !== null ? rentabilidad - beta * finito(mercado, 'Rentabilidad del índice') : null,
+    ratioInformacion: beta !== null && mercado !== null && trackingError !== null
+      ? div(rentabilidad - beta * mercado, finito(trackingError, 'Tracking error'), 'Ratio de información (TE)') : null,
+  };
+}

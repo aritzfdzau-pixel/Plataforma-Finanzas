@@ -1,5 +1,5 @@
 import { capitalFinal, tinATae } from '../lib/finanzas.js';
-import { positivo, exigir, PERIODICIDADES, NOMBRE_PERIODICIDAD } from './_comun.js';
+import { positivo, exigir, PERIODICIDADES, NOMBRE_PERIODICIDAD, RESUMEN_FORMULAS, TEMAS } from './_comun.js';
 
 export default {
   id: 'capitalizacion',
@@ -8,6 +8,9 @@ export default {
   categoria: 'tipos-interes',
   ficha: 'conocimiento/tipos-interes/capitalizacion-y-depositos.md',
   resumen: 'Compara el capital final con capitalización simple, compuesta (con su periodicidad) y continua.',
+  tema: TEMAS.A,
+  fichaFormulas: RESUMEN_FORMULAS,
+  formula: ['Compuesta: Cn = C0 · (1 + i)^n   (con m capitalizaciones: C0 · (1 + i/m)^(m·n))', 'Simple: Cn = C0 · (1 + n · i);  I = C0 · i · n = Cn − C0', 'Continua: Cn = C0 · e^(i·n)'],
   campos: [
     { id: 'capital', etiqueta: 'Capital inicial', unidad: 'EUR', tipo: 'numero', defecto: '10.000' },
     { id: 'tipo', etiqueta: 'Tipo nominal anual', unidad: '%', tipo: 'porcentaje', defecto: '3,00' },

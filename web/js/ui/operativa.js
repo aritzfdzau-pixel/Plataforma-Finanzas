@@ -14,6 +14,7 @@ import { lineasCambios } from '../lib/coberturas.js';
 import { cargarHistoricos } from './historicos.js';
 import { cargarTiposBce } from './divisas.js';
 import { tipoBce, aTextoCampo, fechaEs } from '../lib/divisas.js';
+import { campanaNormal } from './campana.js';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -178,7 +179,10 @@ export async function pintarOperacion(contenedor, id, params = {}, { prefijo = '
       chipCategoria(op.categoria, nombreCategoria(op.categoria)),
       h('h3', { class: 'op__titulo' }, op.titulo, op.tituloIngles ? h('span', { class: 'op__en' }, ` (${op.tituloIngles})`) : null),
       h('p', { class: 'op__resumen' }, op.resumen),
-      h('p', { class: 'op__acciones' }, h('a', { href: `#ficha=${encodeURIComponent(op.ficha)}` }, 'Ver ficha →'))),
+      formulas(op),
+      h('p', { class: 'op__acciones' }, op.tema ? `Tema: ${op.tema} · ` : null,
+        h('a', { href: `#ficha=${encodeURIComponent(op.ficha)}` }, 'Ver ficha →'),
+        op.fichaFormulas ? [' · ', h('a', { href: `#ficha=${encodeURIComponent(op.fichaFormulas)}` }, 'Resumen de fórmulas →')] : null)),
     h('p', { class: 'aviso' }, AVISO_ESTUDIO),
     h('div', { class: 'op__cuerpo' }, form, salida),
   );
@@ -297,6 +301,14 @@ function lectura(c, texto, valor) {
 }
 
 // Semáforo: siempre icono + texto (nunca solo color, AGENTS §12).
+/** Fórmula(s) visibles en la cabecera (D-073), en texto. */
+function formulas(op) {
+  if (!op.formula) return null;
+  const lista = Array.isArray(op.formula) ? op.formula : [op.formula];
+  return h('div', { class: 'op__formulas', 'aria-label': 'Fórmulas' },
+    lista.map((f) => h('p', { class: 'op__formula' }, h('code', { class: 'formula' }, f))));
+}
+
 const ICONO_ESTADO = { ok: '✓', vigilancia: '!', alto: '✕', nd: '–' };
 
 function filaResultado(r) {
@@ -420,6 +432,7 @@ function pintarResultado(salida, res, contexto) {
       h('h4', {}, 'Convenciones'),
       h('dl', {}, Object.entries(ETIQUETAS_CONVENCIONES).map(([k, et]) => h('div', {}, h('dt', {}, et), h('dd', {}, res.convenciones[k]))))),
     res.avisos?.length ? h('ul', { class: 'avisos' }, res.avisos.map((a) => h('li', {}, a))) : null,
+    res.grafico?.tipo === 'normal' ? campanaNormal(res.grafico) : null,
     res.tabla ? tabla(res.tabla) : null,
     seccionInforme(contexto, res), // en todas las operaciones (D-055)
   ].filter(Boolean));

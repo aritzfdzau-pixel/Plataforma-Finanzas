@@ -765,6 +765,86 @@
    "descripcion": "Medir del 10/11/2026 al 04/12/2026: días naturales",
    "valor": 24.0
   },
+  "rf_tae": {
+   "descripcion": "TAE con i12 = 0,5 %",
+   "valor": 0.061677811864498305
+  },
+  "rf_ik": {
+   "descripcion": "Tipo mensual equivalente a TAE 6 %",
+   "valor": 0.00486755056534305
+  },
+  "rf_re": {
+   "descripcion": "Rentabilidad efectiva 1.000 → 1.500 en 5 años",
+   "valor": 0.08447177119769851
+  },
+  "rf_tgr": {
+   "descripcion": "TGR de 10 %, −5 % y 8 %",
+   "valor": 0.0411501083275703
+  },
+  "rf_fisher": {
+   "descripcion": "Fisher: real con nominal 5 % e inflación 2 %",
+   "valor": 0.0294117647058825
+  },
+  "rf_varp": {
+   "descripcion": "Varianza poblacional de 2, 4 y 6",
+   "valor": 2.66666666666667
+  },
+  "rf_desvp": {
+   "descripcion": "Desviación típica poblacional de 2, 4 y 6",
+   "valor": 1.63299316185545
+  },
+  "rf_vars": {
+   "descripcion": "Varianza muestral de 2, 4 y 6",
+   "valor": 4.0
+  },
+  "rf_esperanza": {
+   "descripcion": "Esperanza: 10 (60 %) y −5 (40 %)",
+   "valor": 4.0
+  },
+  "rf_normal3": {
+   "descripcion": "Probabilidad exacta de μ ± 3σ",
+   "valor": 0.99730020393674
+  },
+  "rf_fixing": {
+   "descripcion": "Fixing de 1,0950 y 1,0850",
+   "valor": 1.09
+  },
+  "rf_difc": {
+   "descripcion": "Diferencial comprador (1,0950 − 1,09) / 1,09",
+   "valor": 0.00458715596330265
+  },
+  "rf_forward": {
+   "descripcion": "Forward 1,10 · (1 + 4 %·90/360) / (1 + 3 %·90/360)",
+   "valor": 1.10272952853598
+  },
+  "rf_bono": {
+   "descripcion": "Bono 100, cupón 5 %, 3 años, TIR 4 %",
+   "valor": 102.775091033227
+  },
+  "rf_bono_curva": {
+   "descripcion": "Bono cupón 5 % con curva 3 %, 4 %, 5 %",
+   "valor": 100.180097842933
+  },
+  "rf_letra": {
+   "descripcion": "Letra 1.000 al 3 % a 180 días (base 365)",
+   "valor": 985.421166306696
+  },
+  "rf_letra_i": {
+   "descripcion": "Rentabilidad de 985,42 a 1.000 en 180 días (base 365)",
+   "valor": 0.030002435509732
+  },
+  "rf_anualizada": {
+   "descripcion": "Anualizar 5 % en 180 días",
+   "valor": 0.103995211765872
+  },
+  "rf_cartera": {
+   "descripcion": "σ cartera 60/40, σ 20 % y 10 %, ρ 0,3",
+   "valor": 0.137404512298541
+  },
+  "rf_ir": {
+   "descripcion": "Ratio de información (9 % − 1,2·7 %) / 4 %",
+   "valor": 0.15
+  },
   "precios": {
    "descripcion": "Serie inventada (6 precios)",
    "valor": [
