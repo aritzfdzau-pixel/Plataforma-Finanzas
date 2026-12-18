@@ -876,3 +876,30 @@ circle.ml__toque { fill: transparent; pointer-events: all; }
 .campana__media { stroke: var(--color-text-muted); stroke-dasharray: 4 3; stroke-width: 1; }
 .campana__texto { fill: var(--color-text-muted); font-size: 11px; font-family: var(--font-mono); }
 .campana figcaption { font-size: var(--fs-xs); color: var(--color-text-muted); }
+
+/* ---------- Trasladar información a otra operación (D-074) ---------- */
+.trasladar { margin-top: var(--space-4); }
+.trasladar > summary { display: inline-flex; list-style: none; cursor: pointer; }
+.trasladar > summary::-webkit-details-marker { display: none; }
+.trasladar > summary::after { content: " ▾"; white-space: pre; }
+.trasladar[open] > summary::after { content: " ▴"; }
+.trasladar__panel {
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  display: grid; gap: var(--space-2);
+}
+.trasladar__panel > .campo__ayuda { margin: 0; }
+.trasladar__grupo .grupo__titulo { margin: var(--space-2) 0 var(--space-1); }
+.trasladar__items { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.trasladar__item {
+  display: grid; gap: 2px;
+  padding: var(--space-1) var(--space-2);
+  border-left: 2px solid var(--cat-color, var(--color-border));
+}
+.trasladar__item > a, .trasladar__boton { font-size: var(--fs-sm); }
+.trasladar__boton { font: inherit; font-size: var(--fs-sm); padding: 0; border: 0; background: none; color: var(--color-accent); text-align: left; cursor: pointer; text-decoration: underline; }
+.trasladar__lleva, .trasladar__omitidos { font-size: var(--fs-xs); color: var(--color-text-muted); }
+.trasladar__omitidos { font-style: italic; }
+.campo--traido input, .campo--traido select, .campo--traido textarea { border-color: var(--color-accent); box-shadow: inset 3px 0 0 var(--color-accent); }

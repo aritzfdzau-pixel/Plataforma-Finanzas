@@ -15,6 +15,7 @@ import { cargarHistoricos } from './historicos.js';
 import { cargarTiposBce } from './divisas.js';
 import { tipoBce, aTextoCampo, fechaEs } from '../lib/divisas.js';
 import { campanaNormal } from './campana.js';
+import { trasladosDesde, trasladoDisponible, aplicarTraslado, hashTraslado, PARAM_ORIGEN } from '../../../operativa/operaciones/_traslados.js';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -77,7 +78,7 @@ export function abrirGrupo(contenedor, slug) {
  * Pinta la operación `id` en `contenedor`; `params` rellena campos desde la URL.
  * `prefijo` distingue los id de los campos si la misma página muestra dos formularios.
  */
-export async function pintarOperacion(contenedor, id, params = {}, { prefijo = 'campo', importar = true } = {}) {
+export async function pintarOperacion(contenedor, id, params = {}, { prefijo = 'campo', importar = true, trasladar = true } = {}) {
   vaciar(contenedor);
   let op;
   const version = document.querySelector('meta[name="version"]')?.getAttribute('content');
@@ -91,7 +92,7 @@ export async function pintarOperacion(contenedor, id, params = {}, { prefijo = '
   if (op.interfaz === 'estructurador' || op.interfaz === 'sensibilidad') {
     // Con la versión publicada, como la operación (D-046): sin ella el navegador puede servir una copia vieja.
     const { pintarEstructurador } = await import(`./estructurador.js${sufijoVersion(version)}`);
-    pintarEstructurador(contenedor, op, { prefijo, seccionInforme, descargarTexto, modo: op.interfaz });
+    pintarEstructurador(contenedor, op, { prefijo, seccionInforme, descargarTexto, modo: op.interfaz, bloqueTrasladar });
     return;
   }
   const textos = {};
@@ -144,7 +145,7 @@ export async function pintarOperacion(contenedor, id, params = {}, { prefijo = '
     vaciar(salida);
     if (hayErrores) { salida.append(h('p', { class: 'error' }, 'Revisa los campos marcados.')); return; }
     try {
-      pintarResultado(salida, op.calcular(valores), { op, textos, prefijo });
+      pintarResultado(salida, op.calcular(valores), { op, textos, prefijo, valores, trasladar });
     } catch (e) {
       salida.append(h('p', { class: 'error' }, e.message));
     }
@@ -184,9 +185,79 @@ export async function pintarOperacion(contenedor, id, params = {}, { prefijo = '
         h('a', { href: `#ficha=${encodeURIComponent(op.ficha)}` }, 'Ver ficha →'),
         op.fichaFormulas ? [' · ', h('a', { href: `#ficha=${encodeURIComponent(op.fichaFormulas)}` }, 'Resumen de fórmulas →')] : null)),
     h('p', { class: 'aviso' }, AVISO_ESTUDIO),
+    await avisoTraslado(op, params, form, version),
     h('div', { class: 'op__cuerpo' }, form, salida),
   );
   recalcular();
+}
+
+/**
+ * Si se llega desde «Trasladar información» (D-074): aviso con lo que se ha traído y de dónde,
+ * y los campos traídos resaltados. Devuelve null si no se viene de otra operación.
+ */
+async function avisoTraslado(op, params, form, version) {
+  const de = params[PARAM_ORIGEN];
+  if (!de) return null;
+  const traidos = op.campos.filter((c) => params[c.id] !== undefined);
+  if (!traidos.length) return null;
+  let titulo = de;
+  try { titulo = (await cargarOperacion(de, version)).titulo; } catch { /* se deja el id */ }
+  for (const c of traidos) form.querySelector(`[data-campo="${c.id}"]`)?.classList.add('campo--traido');
+  return h('p', { class: 'aviso aviso--traslado', role: 'status' },
+    h('strong', {}, `Datos traídos de «${titulo}»: `), traidos.map((c) => c.etiqueta).join(', '), '. ',
+    'Están resaltados; revísalos. El resto de campos tienen los valores de ejemplo. ',
+    h('small', {}, 'Con «Atrás» del navegador vuelves a la calculadora de origen con tus datos.'));
+}
+
+/**
+ * Botón «Trasladar información» (D-074): desplegable con las operaciones que pueden recibir
+ * datos o resultados de esta. Al abrirlo se calcula qué se lleva a cada una; al elegir una se
+ * guarda en el historial la calculadora de origen con sus datos (para volver con «Atrás») y se
+ * abre el destino con #op=…: los datos no salen del navegador.
+ * @param {object} ctx  { op, valores, textos (null: no guardar el origen en el historial), extra }
+ *   `extra`: entradas propias [{ titulo, categoria, lleva, accion }] (p. ej. el estructurador).
+ */
+function bloqueTrasladar({ op, valores, textos = null, extra = [] }, res) {
+  const traslados = trasladosDesde(op.id).filter((t) => trasladoDisponible(t, valores));
+  if (!traslados.length && !extra.length) return null;
+  const version = document.querySelector('meta[name="version"]')?.getAttribute('content');
+  const lista = h('div', { class: 'trasladar__lista' }, h('p', { class: 'campo__ayuda' }, 'Calculando qué se puede trasladar…'));
+  const guardarOrigen = () => {
+    if (!textos) return;
+    history.replaceState(null, '', `#${new URLSearchParams({ op: op.id, ...textos }).toString()}`);
+  };
+  const entrada = (titulo, lleva, omitidos, accion) => h('li', { class: 'trasladar__item' },
+    accion.href ? h('a', { href: accion.href, onclick: guardarOrigen }, titulo) : h('button', { type: 'button', class: 'trasladar__boton', onclick: accion.onclick }, titulo),
+    h('small', { class: 'trasladar__lleva' }, `Lleva: ${lleva}`),
+    omitidos?.length ? h('small', { class: 'trasladar__omitidos' }, `Se queda con el valor de ejemplo: ${omitidos.join(', ')}`) : null);
+  const rellenar = async () => {
+    const items = [];
+    for (const t of traslados) {
+      let destino;
+      try { destino = await cargarOperacion(t.destino, version); } catch { continue; }
+      const r = aplicarTraslado(t, valores, res.resultados, destino);
+      if (!r.llevados.length) continue;
+      items.push({ categoria: destino.categoria, li: entrada(destino.titulo, r.llevados.join(', '), r.omitidos, { href: hashTraslado(t, r.textos) }) });
+    }
+    for (const x of extra) items.push({ categoria: x.categoria, li: entrada(x.titulo, x.lleva, null, { onclick: x.accion }) });
+    vaciar(lista);
+    if (!items.length) { lista.append(h('p', { class: 'campo__ayuda' }, 'Con estos datos no hay nada que trasladar.')); return; }
+    for (const cat of CATEGORIAS) {
+      const grupo = items.filter((x) => x.categoria === cat.slug);
+      if (!grupo.length) continue;
+      lista.append(h('div', { class: `trasladar__grupo cat cat--${cat.slug}` },
+        h('p', { class: 'grupo__titulo' }, cat.nombre),
+        h('ul', { class: 'trasladar__items' }, grupo.map((x) => x.li))));
+    }
+  };
+  let relleno = false;
+  const desplegable = h('details', { class: 'trasladar' },
+    h('summary', { class: 'button' }, 'Trasladar información'),
+    h('div', { class: 'trasladar__panel' },
+      h('p', { class: 'campo__ayuda' }, 'Abre otra calculadora con los datos y resultados de esta ya puestos. Los datos viajan en la dirección de la página y no salen de tu navegador.'),
+      lista));
+  desplegable.addEventListener('toggle', () => { if (desplegable.open && !relleno) { relleno = true; rellenar(); } });
+  return desplegable;
 }
 
 /** Descarga un texto (o bytes, p. ej. un .xlsx) como archivo generado en el navegador. */
@@ -434,6 +505,7 @@ function pintarResultado(salida, res, contexto) {
     res.avisos?.length ? h('ul', { class: 'avisos' }, res.avisos.map((a) => h('li', {}, a))) : null,
     res.grafico?.tipo === 'normal' ? campanaNormal(res.grafico) : null,
     res.tabla ? tabla(res.tabla) : null,
+    contexto.trasladar ? bloqueTrasladar(contexto, res) : null, // D-074
     seccionInforme(contexto, res), // en todas las operaciones (D-055)
   ].filter(Boolean));
 }
