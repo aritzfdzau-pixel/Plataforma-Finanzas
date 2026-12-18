@@ -182,3 +182,38 @@ test('F22-F23 · letra: 1.000 al 3 % 180 días → 985,42; rentabilidad 985,42 �
   aprox(valor(t360, 'precio'), 1000 / (1 + 0.03 * 180 / 360), 4);
   await falla('letra-tesoro', { dias: '0' }, /mayor que 0/);
 });
+
+// --- G · Fondos y carteras --------------------------------------------------
+test('G24-G25 · fondo: VL 10 → 12 = 20 %; 5 % en 180 días → 10,40 % anual', async () => {
+  const r = await ejecutar('fondo-rentabilidad', { vlSuscripcion: '10', vlReembolso: '12', dias: '730' });
+  aprox(valor(r, 'acumulada') * 100, 20, 2);
+  aprox(valor(r, 'anualizada') * 100, (1.2 ** 0.5 - 1) * 100, 4);
+  const a = await ejecutar('fondo-rentabilidad', { modo: 'directa', rentabilidad: '5', dias: '180' });
+  aprox(valor(a, 'anualizada') * 100, 10.40, 2);
+  assert.ok(a.avisos.length === 1);
+  const p = await ejecutar('fondo-rentabilidad', { participaciones: '100' });
+  aprox(valor(p, 'plusvalia'), 200, 2);
+  await falla('fondo-rentabilidad', { vlSuscripcion: '0' }, /mayor que 0/);
+});
+test('G26 · cartera 60/40, σ 20 % y 10 %, ρ 0,3 → σc 13,74 % (con correlación o covarianza)', async () => {
+  const r = await ejecutar('cartera-dos-activos', {});
+  aprox(valor(r, 'sigma') * 100, 13.74, 2);
+  aprox(valor(r, 'covarianza'), 0.006, 6);
+  const c = await ejecutar('cartera-dos-activos', { relacion: 'covarianza', covarianza: '0,006' });
+  aprox(valor(c, 'sigma') * 100, 13.74, 2);
+  aprox(valor(c, 'correlacionImplicita'), 0.3, 4);
+  const e = await ejecutar('cartera-dos-activos', { r1: '8', r2: '3' });
+  aprox(valor(e, 'rentabilidad') * 100, 6, 2);
+  await falla('cartera-dos-activos', { w2: '50' }, /deben sumar 100 %/);
+  await falla('cartera-dos-activos', { correlacion: '1,5' }, /entre −1 y 1/);
+});
+test('G27-G29 · evaluador: Sharpe 0,50, Treynor 0,05, información 0,15', async () => {
+  const r = await ejecutar('evaluador-fondos', { rentabilidad: '9', libreRiesgo: '3', sigma: '12', beta: '1,2', mercado: '7', trackingError: '4' });
+  aprox(valor(r, 'sharpe'), 0.50, 2);
+  aprox(valor(r, 'treynor'), 0.05, 2);
+  aprox(valor(r, 'ratioInformacion'), 0.15, 2);
+  assert.ok(r.resultados.filter((x) => x.nota).length === 3);
+  const s = await ejecutar('evaluador-fondos', { mercado: '', trackingError: '' });
+  assert.ok(!s.resultados.some((x) => x.id === 'ratioInformacion') && s.avisos.length === 1);
+  await falla('evaluador-fondos', { beta: '0' }, /no puede ser 0/);
+});

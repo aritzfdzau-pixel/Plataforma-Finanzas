@@ -39,6 +39,9 @@ export const OPERACIONES = [
   'ratios-bursatiles',
   'cupon-corrido',
   'letra-tesoro',
+  'fondo-rentabilidad',
+  'cartera-dos-activos',
+  'evaluador-fondos',
 ];
 
 /**

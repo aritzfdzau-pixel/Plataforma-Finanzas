@@ -537,6 +537,34 @@
       "ultima_revision": "2026-12-18"
     },
     {
+      "ruta": "conocimiento/bolsa-inversion/fondos-de-inversion.md",
+      "titulo": "Fondos de inversión y carteras: rentabilidad, diversificación y ratios de evaluación",
+      "idioma": "es",
+      "traduccion": null,
+      "categoria": "bolsa-inversion",
+      "etiquetas": [
+        "fondos-de-inversion",
+        "valor-liquidativo",
+        "rentabilidad-anualizada",
+        "cartera",
+        "diversificacion",
+        "correlacion",
+        "sharpe",
+        "treynor",
+        "ratio-de-informacion",
+        "tracking-error"
+      ],
+      "operaciones": [
+        "fondo-rentabilidad",
+        "cartera-dos-activos",
+        "evaluador-fondos"
+      ],
+      "patrones": [
+        "P-047"
+      ],
+      "ultima_revision": "2026-12-18"
+    },
+    {
       "ruta": "conocimiento/bolsa-inversion/graficos-y-lineas.md",
       "titulo": "Gráficos y líneas: cómo leer un gráfico y qué es cada herramienta de dibujo",
       "idioma": "es",
@@ -1299,6 +1327,66 @@
         "distribucion-normal",
         "campana-de-gauss",
         "riesgo"
+      ]
+    },
+    {
+      "id": "fondo-rentabilidad",
+      "titulo": "Fondo de inversión: rentabilidad acumulada y anualizada",
+      "tituloIngles": "Investment fund: cumulative and annualised return",
+      "resumen": "Rentabilidad acumulada entre el valor liquidativo de suscripción y el de reembolso, y su equivalente anual compuesto según los días de inversión.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/fondos-de-inversion.md",
+      "etiquetas": [
+        "fondos-de-inversion",
+        "valor-liquidativo",
+        "rentabilidad-anualizada",
+        "cartera",
+        "diversificacion",
+        "correlacion",
+        "sharpe",
+        "treynor",
+        "ratio-de-informacion",
+        "tracking-error"
+      ]
+    },
+    {
+      "id": "cartera-dos-activos",
+      "titulo": "Riesgo de una cartera de dos activos",
+      "tituloIngles": "Two-asset portfolio risk",
+      "resumen": "Volatilidad de una cartera con dos activos según sus pesos, sus volatilidades y la correlación (o covarianza) entre ellos; muestra el efecto de la diversificación.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/fondos-de-inversion.md",
+      "etiquetas": [
+        "fondos-de-inversion",
+        "valor-liquidativo",
+        "rentabilidad-anualizada",
+        "cartera",
+        "diversificacion",
+        "correlacion",
+        "sharpe",
+        "treynor",
+        "ratio-de-informacion",
+        "tracking-error"
+      ]
+    },
+    {
+      "id": "evaluador-fondos",
+      "titulo": "Evaluador de fondos: Sharpe, Treynor y ratio de información",
+      "tituloIngles": "Fund evaluator: Sharpe, Treynor and information ratio",
+      "resumen": "Calcula a la vez los ratios de Sharpe, Treynor e información de un fondo y explica qué indica cada uno.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/fondos-de-inversion.md",
+      "etiquetas": [
+        "fondos-de-inversion",
+        "valor-liquidativo",
+        "rentabilidad-anualizada",
+        "cartera",
+        "diversificacion",
+        "correlacion",
+        "sharpe",
+        "treynor",
+        "ratio-de-informacion",
+        "tracking-error"
       ]
     },
     {
@@ -2200,12 +2288,12 @@
         "carteraDosActivos",
         "evaluacionFondo"
       ],
-      "operaciones": [],
-      "otros": [
+      "operaciones": [
         "fondo-rentabilidad",
         "cartera-dos-activos",
         "evaluador-fondos"
       ],
+      "otros": [],
       "estado": "Estable"
     }
   ]
