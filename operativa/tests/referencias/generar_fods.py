@@ -241,6 +241,28 @@ f('tec_canal', 'Canal: paralela por (02/03/2026; 95): desplazamiento frente a la
 f('tec_medir_pct', 'Medir de 7.208 a 7.264: cambio en %', '(7264-7208)/7208')
 f('tec_medir_dias', 'Medir del 10/11/2026 al 04/12/2026: días naturales', 'DATE(2026;12;4)-DATE(2026;11;10)')
 
+# --- Resumen de fórmulas de asesoramiento (D-073), con funciones nativas de Calc ---
+f('rf_tae', 'TAE con i12 = 0,5 %', 'EFFECT(0.06;12)')
+f('rf_ik', 'Tipo mensual equivalente a TAE 6 %', '(1+0.06)^(1/12)-1')
+f('rf_re', 'Rentabilidad efectiva 1.000 → 1.500 en 5 años', 'RRI(5;1000;1500)')
+f('rf_tgr', 'TGR de 10 %, −5 % y 8 %', 'GEOMEAN(1.1;0.95;1.08)-1')
+f('rf_fisher', 'Fisher: real con nominal 5 % e inflación 2 %', '(1.05/1.02)-1')
+f('rf_varp', 'Varianza poblacional de 2, 4 y 6', 'VARP(2;4;6)')
+f('rf_desvp', 'Desviación típica poblacional de 2, 4 y 6', 'STDEVP(2;4;6)')
+f('rf_vars', 'Varianza muestral de 2, 4 y 6', 'VAR(2;4;6)')
+f('rf_esperanza', 'Esperanza: 10 (60 %) y −5 (40 %)', 'SUMPRODUCT({10;-5};{0.6;0.4})')
+f('rf_normal3', 'Probabilidad exacta de μ ± 3σ', 'NORMDIST(3;0;1;1)-NORMDIST(-3;0;1;1)')
+f('rf_fixing', 'Fixing de 1,0950 y 1,0850', 'AVERAGE(1.095;1.085)')
+f('rf_difc', 'Diferencial comprador (1,0950 − 1,09) / 1,09', '(1.095-1.09)/1.09')
+f('rf_forward', 'Forward 1,10 · (1 + 4 %·90/360) / (1 + 3 %·90/360)', '1.1*(1+0.04*90/360)/(1+0.03*90/360)')
+f('rf_bono', 'Bono 100, cupón 5 %, 3 años, TIR 4 %', 'PV(0.04;3;-5;-100)')
+f('rf_bono_curva', 'Bono cupón 5 % con curva 3 %, 4 %, 5 %', '5/1.03+5/1.04^2+105/1.05^3')
+f('rf_letra', 'Letra 1.000 al 3 % a 180 días (base 365)', '1000/(1+0.03*180/365)')
+f('rf_letra_i', 'Rentabilidad de 985,42 a 1.000 en 180 días (base 365)', '(1000-985.42)/985.42*365/180')
+f('rf_anualizada', 'Anualizar 5 % en 180 días', '1.05^(365/180)-1')
+f('rf_cartera', 'σ cartera 60/40, σ 20 % y 10 %, ρ 0,3', 'SQRT(0.6^2*0.2^2+0.4^2*0.1^2+2*0.6*0.4*0.3*0.2*0.1)')
+f('rf_ir', 'Ratio de información (9 % − 1,2·7 %) / 4 %', '(0.09-1.2*0.07)/0.04')
+
 # --- 6. Rentabilidades: bloque de datos en celdas ---
 precios = [100, 102, 101, 105, 104, 108]
 

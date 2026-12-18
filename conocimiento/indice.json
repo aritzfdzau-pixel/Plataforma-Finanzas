@@ -905,6 +905,78 @@
       "ultima_revision": "2026-12-11"
     },
     {
+      "ruta": "conocimiento/tipos-interes/resumen-formulas-asesoramiento.en.md",
+      "titulo": "Financial advisory formula summary",
+      "idioma": "en",
+      "traduccion": "resumen-formulas-asesoramiento.md",
+      "categoria": "tipos-interes",
+      "etiquetas": [
+        "formula-summary",
+        "financial-advice",
+        "interest-rates",
+        "statistics",
+        "macroeconomics",
+        "fx",
+        "equities",
+        "fixed-income",
+        "investment-funds"
+      ],
+      "operaciones": [],
+      "patrones": [
+        "P-001",
+        "P-036",
+        "P-037",
+        "P-031",
+        "P-038",
+        "P-039",
+        "P-040",
+        "P-041",
+        "P-042",
+        "P-043",
+        "P-044",
+        "P-045",
+        "P-046",
+        "P-047"
+      ],
+      "ultima_revision": "2026-12-18"
+    },
+    {
+      "ruta": "conocimiento/tipos-interes/resumen-formulas-asesoramiento.md",
+      "titulo": "Resumen de fórmulas de asesoramiento financiero",
+      "idioma": "es",
+      "traduccion": "resumen-formulas-asesoramiento.en.md",
+      "categoria": "tipos-interes",
+      "etiquetas": [
+        "resumen-de-formulas",
+        "asesoramiento-financiero",
+        "tipos-de-interes",
+        "estadistica",
+        "macroeconomia",
+        "divisas",
+        "renta-variable",
+        "renta-fija",
+        "fondos-de-inversion"
+      ],
+      "operaciones": [],
+      "patrones": [
+        "P-001",
+        "P-036",
+        "P-037",
+        "P-031",
+        "P-038",
+        "P-039",
+        "P-040",
+        "P-041",
+        "P-042",
+        "P-043",
+        "P-044",
+        "P-045",
+        "P-046",
+        "P-047"
+      ],
+      "ultima_revision": "2026-12-18"
+    },
+    {
       "ruta": "conocimiento/tipos-interes/saldos-medios-y-liquidacion-de-cuentas.md",
       "titulo": "Saldo medio y liquidación de intereses de una cuenta",
       "idioma": "es",

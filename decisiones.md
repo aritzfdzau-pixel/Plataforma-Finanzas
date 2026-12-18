@@ -1226,3 +1226,29 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
   pide a Claude que explique el razonamiento.
 - ⚠️ Pendiente de verificar que claude.ai sigue precargando la pregunta con `?q=`. Si no lo
   hace, el texto ya está copiado y basta con pegarlo.
+
+## D-073 · 2026-12-18 · Fase · Resumen de fórmulas de asesoramiento en la Operativa
+
+- **Decisión (Aritz):** añadir a la Operativa las 29 fórmulas del resumen de asesoramiento
+  financiero, sin duplicar calculadoras: se amplían las que ya existían y se crean las que faltan.
+- **Ampliadas (5):** Capitalización (A1-A2, fórmula visible); Equivalencia de tipos (A3-A5,
+  nueva conversión ik ↔ TIN ↔ TAE con cualquier k); Tipo real (A8, Fisher despejando cualquiera de
+  las tres variables); Seguro de cambio (D15, A = divisa cotizada y B = divisa base, más F − Tc);
+  Bono precio ↔ rentabilidad (F20, modo curva r1…rN, nominal y tabla de flujos descontados).
+- **Nuevas (12):** rentabilidad efectiva y TGR; varianza y desviación típica; esperanza de
+  escenarios; distribución normal con campana (SVG propio, sin librerías); PIB por el gasto;
+  fixing y diferenciales; ratios bursátiles; cupón corrido; Letras del Tesoro; rentabilidad de
+  un fondo; cartera de dos activos; evaluador de fondos (Sharpe, Treynor, información).
+- **Cómo se ven:** cada calculadora muestra nombre ES/EN, la fórmula, su tema (A-G) y dos
+  enlaces: su ficha y la ficha «Resumen de fórmulas de asesoramiento» (ES y EN), que enlaza
+  todas las calculadoras. Fichas nuevas: estadística, ratios bursátiles y fondos.
+- **Pruebas:** `operativa/tests/resumen-formulas.test.js` con los casos del listado (tolerancia:
+  una unidad de la última cifra mostrada) y contraste con LibreOffice Calc (filas `rf_*`).
+  Patrones P-036 a P-047.
+- **Convenciones elegidas (a confirmar por Aritz):**
+  - Letras: base 365 por defecto (como el resumen) con opción 360 (la del Tesoro).
+  - Varianza: con n como principal y n − 1 como dato secundario.
+  - Divisas: cotización indirecta (divisa por 1 EUR); comprador C > vendedor V y diferenciales
+    positivos; si C < V se avisa.
+  - Normal: se muestran el 99 % de los apuntes y el 99,73 % exacto para μ ± 3σ.
+- Las fichas citan «apuntes propios» sin nombrar el centro de estudios.

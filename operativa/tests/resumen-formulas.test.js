@@ -5,6 +5,12 @@ import assert from 'node:assert/strict';
 import { cargarOperacion } from '../operaciones/indice.js';
 import { leerCampos } from '../../web/js/lib/campos.js';
 import * as F from '../lib/finanzas.js';
+import { readFileSync } from 'node:fs';
+
+const REF = JSON.parse(readFileSync(new URL('./referencias/referencias.json', import.meta.url), 'utf8')).valores;
+const ref = (id) => REF[id].valor;
+/** Coincidencia con LibreOffice Calc: error relativo ≤ 1e-10. */
+const cerca = (real, esperado) => assert.ok(Math.abs(real - esperado) <= Math.max(Math.abs(esperado) * 1e-10, 1e-12), `obtenido ${real}, LibreOffice ${esperado}`);
 
 /** Tolerancia 0,01 en la última cifra: |real − esperado| ≤ una unidad de la última cifra del dato
  * esperado (0,01 si se da con 2 decimales; 0,0001 con 4). */
@@ -216,4 +222,31 @@ test('G27-G29 · evaluador: Sharpe 0,50, Treynor 0,05, información 0,15', async
   const s = await ejecutar('evaluador-fondos', { mercado: '', trackingError: '' });
   assert.ok(!s.resultados.some((x) => x.id === 'ratioInformacion') && s.avisos.length === 1);
   await falla('evaluador-fondos', { beta: '0' }, /no puede ser 0/);
+});
+
+// --- Contraste con LibreOffice Calc (referencias.json, filas rf_*) -----------
+test('Resumen de fórmulas = LibreOffice Calc (EFFECT, RRI, GEOMEAN, VARP, STDEVP, VAR, NORMDIST, PV…)', async () => {
+  const a = await ejecutar('equivalencia-tipos', { conversion: 'subperiodo', dato: 'periodico', tipo: '0,5', k: '12' });
+  cerca(valor(a, 'efectivo'), ref('rf_tae'));
+  cerca(valor(await ejecutar('equivalencia-tipos', { conversion: 'subperiodo', dato: 'efectivo', tipo: '6', k: '12' }), 'periodico'), ref('rf_ik'));
+  cerca(valor(await ejecutar('rentabilidad-efectiva', { modo: 're', inicial: '1.000', final: '1.500', anios: '5' }), 're'), ref('rf_re'));
+  cerca(valor(await ejecutar('rentabilidad-efectiva', { modo: 'tgr', rentabilidades: '10; -5; 8' }), 'tgr'), ref('rf_tgr'));
+  cerca(F.fisher({ incognita: 'real', nominal: 0.05, inflacion: 0.02 }).real, ref('rf_fisher'));
+  const e = await ejecutar('estadistica-descriptiva', { datos: '2; 4; 6' });
+  cerca(valor(e, 'varianza'), ref('rf_varp'));
+  cerca(valor(e, 'desviacion'), ref('rf_desvp'));
+  cerca(valor(e, 'varianzaMuestral'), ref('rf_vars'));
+  cerca(valor(await ejecutar('esperanza-escenarios', { escenarios: '10; 60\n-5; 40' }), 'esperanza'), ref('rf_esperanza'));
+  cerca(F.PROBABILIDAD_SIGMAS[2].exacta, ref('rf_normal3'));
+  const x = await ejecutar('fx-fixing-diferenciales', { comprador: '1,0950', vendedor: '1,0850' });
+  cerca(valor(x, 'fixing'), ref('rf_fixing'));
+  cerca(valor(x, 'difComprador'), ref('rf_difc'));
+  cerca(valor(await ejecutar('fx-forward', { par: 'USD', spot: '1,10', tipoDivisa: '4', tipoEur: '3', dias: '90', baseDivisa: 'ACT/360' }), 'forward'), ref('rf_forward'));
+  cerca(valor(await ejecutar('bono-precio-rentabilidad', { cupon: '5', anios: '3', tir: '4' }), 'precio'), ref('rf_bono'));
+  cerca(valor(await ejecutar('bono-precio-rentabilidad', { sentido: 'curva->precio', cupon: '5', curva: '3; 4; 5' }), 'precio'), ref('rf_bono_curva'));
+  cerca(valor(await ejecutar('letra-tesoro', { nominal: '1.000', tipo: '3', dias: '180' }), 'precio'), ref('rf_letra'));
+  cerca(valor(await ejecutar('letra-tesoro', { modo: 'rentabilidad', compra: '985,42', venta: '1.000', dias: '180' }), 'rentabilidad'), ref('rf_letra_i'));
+  cerca(valor(await ejecutar('fondo-rentabilidad', { modo: 'directa', rentabilidad: '5', dias: '180' }), 'anualizada'), ref('rf_anualizada'));
+  cerca(valor(await ejecutar('cartera-dos-activos', {}), 'sigma'), ref('rf_cartera'));
+  cerca(valor(await ejecutar('evaluador-fondos', {}), 'ratioInformacion'), ref('rf_ir'));
 });
