@@ -1252,3 +1252,37 @@ varias etiquetas. "Institucional" solo se aplica a noticias del BCE y del Banco 
     positivos; si C < V se avisa.
   - Normal: se muestran el 99 % de los apuntes y el 99,73 % exacto para μ ± 3σ.
 - Las fichas citan «apuntes propios» sin nombrar el centro de estudios.
+
+## D-074 · 2026-12-18 · Fase · «Trasladar información» entre calculadoras de la Operativa
+
+- **Decisión (Aritz):** cada calculadora tiene un botón «Trasladar información» con un
+  desplegable de las operaciones a las que se pueden llevar sus datos y resultados.
+- **Cómo funciona:** el desplegable lista solo los destinos que reciben algo con los datos
+  actuales, agrupados por segmento, y dice qué campos lleva y cuáles se quedan con el valor de
+  ejemplo. Al elegir uno se abre en la misma pestaña con los campos traídos resaltados y un aviso
+  del origen; con «Atrás» se vuelve al origen con sus datos (se guardan en el historial antes de
+  salir). Los datos viajan en el fragmento `#…` de la dirección: no salen del navegador.
+- **Tabla explícita** (`operativa/operaciones/_traslados.js`, 38 traslados): no se emparejan
+  campos por nombre porque engaña («tipo» es un tipo de interés o un tipo de cambio). Las
+  conversiones (años ↔ meses, días → años, M€ → €, cupón % → € por periodo) las hace el código.
+- **Traslados:** préstamo ↔ TIN/TAE; préstamo, póliza, avales y estructurador → RAROC; hipoteca ↔
+  escenario Euríbor; hipoteca → préstamo; depósito → capitalización, tipo real y equivalencia;
+  capitalización ↔ rentabilidad efectiva; capitalización y rentabilidad efectiva → tipo real; bono
+  → cupón corrido; Letra → equivalencia de tipos; descuento ↔ factoring ↔ confirming; forward,
+  conversión BCE y escenario de tipo de cambio entre sí; fondo, índice, cartera y
+  rentabilidad-volatilidad → evaluador de fondos; cartera, estadística, escenarios y
+  rentabilidad-volatilidad → distribución normal. En el estructurador el desplegable está en el
+  paso ④ e incluye la sensibilidad (que recibe toda la estructura, como su botón).
+- **Pruebas:** `operativa/tests/traslados.test.js`: cada fuente existe, las unidades casan
+  (porcentaje con porcentaje, importe con número), el destino calcula sin errores en cada modo del
+  origen, y casos de ida y vuelta (la TAE del préstamo es la del conversor, la RE de la
+  capitalización es su TAE, la cuota de la hipoteca es la del préstamo).
+- **Convenciones elegidas (a confirmar por Aritz):**
+  - Estadística descriptiva y escenarios → normal: los datos se entienden en % y se usa la
+    desviación típica con n.
+  - Rentabilidad-volatilidad → normal y evaluador: media logarítmica × periodos al año y
+    volatilidad logarítmica anualizada.
+  - Estructurador → RAROC: tipo al cliente = Euríbor + margen del año 1; coste de fondos =
+    Euríbor + diferencial; importe = tramo A + tramo B.
+  - Bono → cupón corrido: periodo de 365 días (anual) o 182 (semestral).
+- No aparece en Proyecciones (allí el formulario es parte del escenario).

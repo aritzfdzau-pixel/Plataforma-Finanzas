@@ -86,7 +86,7 @@ function escribirGuardados(o) {
  * @param {object} op  definición de la operación (estructurador-financiacion)
  * @param {object} ayudas  { prefijo, seccionInforme, descargarTexto } de operativa.js
  */
-export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccionInforme, descargarTexto, modo = 'estructurador' }) {
+export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccionInforme, descargarTexto, modo = 'estructurador', bloqueTrasladar }) {
   // modo 'sensibilidad' (D-058): solo los datos de la financiación y el análisis de sensibilidad.
   const soloSens = modo === 'sensibilidad';
   const pre = `${prefijo}-estr`;
@@ -484,7 +484,17 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
       listaRupturas(),
       h('p', { class: 'estr__acciones estr__solo-normal' },
         h('button', { type: 'button', class: 'button button--acento', onclick: verTodo }, todoAqui ? 'Ocultar calendario y gráficas' : '📊 Ver calendario, gráficas y sensibilidad')),
+      trasladar(),
     ];
+  }
+  /** «Trasladar información» (D-074) al final del resultado: RAROC con los datos y la sensibilidad con toda la estructura. */
+  function trasladar() {
+    if (!bloqueTrasladar) return null;
+    return bloqueTrasladar({
+      op, valores: leerCampos(op.campos, textosDesdeConfig(cfg)).valores,
+      // La sensibilidad recibe toda la configuración (tramos extra, series año a año…), como su botón.
+      extra: [{ titulo: 'Análisis de sensibilidad de esta financiación', categoria: 'empresas', lleva: 'toda la estructura (empresa, tramos, covenants, precio, IRS y banco)', accion: transferirA(OP_SENSIBILIDAD) }],
+    }, resultadoOperacion(res));
   }
   function verTodo() {
     const boton = document.getElementById('expandir-operativa');
@@ -645,10 +655,13 @@ export function pintarEstructurador(contenedor, op, { prefijo = 'campo', seccion
   }
   /** Abre la otra operación con la configuración actual (sessionStorage; si no se puede, con el ejemplo). */
   function botonTransferir(destino, texto) {
-    return h('button', { type: 'button', class: 'button', onclick: () => {
+    return h('button', { type: 'button', class: 'button', onclick: transferirA(destino) }, texto);
+  }
+  function transferirA(destino) {
+    return () => {
       try { sessionStorage.setItem(CLAVE_TRANSFERIR, JSON.stringify(cfg)); } catch { /* sin almacenamiento */ }
       location.hash = `#op=${destino}`;
-    } }, texto);
+    };
   }
   function valoresPorDefecto(id) {
     const d = defaults.sensibilidad.tabla;

@@ -184,6 +184,11 @@ Piezas de la interfaz genérica (fase 7, D-033):
   de importes como año anterior. `rellenarCambios: '<campo>'` rellena ese campo con los tipos BCE y la
   volatilidad de 1 año de Históricos («divisa; tipo; volatilidad %», D-052). Con `importador: 'extracto'`, un archivo sin nombres de campo se
   lee como extracto de cuenta: solo fecha, importe y saldo (`web/js/lib/extracto.js`, D-045).
+- **Trasladar información (D-074):** bajo los resultados, un desplegable abre otra calculadora con
+  datos y resultados de esta ya puestos (`#op=destino&campo=texto…&de=origen`). Los traslados se
+  declaran uno a uno en `operativa/operaciones/_traslados.js` (nunca por nombre de campo); un test
+  comprueba que existen los campos y resultados, que las unidades casan y que el destino calcula.
+  Al cambiar un campo o un resultado que aparece allí, actualiza la tabla.
 - **Resultados:** `grupo` (bloque desplegable; lo que no tiene grupo queda a la vista),
   `estado: { nivel: 'ok'|'vigilancia'|'alto'|'nd', texto }` (semáforo con icono y texto) y
   `anterior` (valor del año anterior), `rango` (rango recomendado), `evolucion: { valor, formato,
