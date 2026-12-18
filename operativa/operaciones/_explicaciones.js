@@ -342,6 +342,17 @@ export const EXPLICACIONES = {
     anios: 'Años entre la inversión y el final (n). Admite decimales: 18 meses = 1,5.',
     rentabilidades: 'Rentabilidad de cada periodo, en %, del más antiguo al más reciente. Ejemplo: 10, −5 y 8.',
   },
+  'estadistica-descriptiva': {
+    datos: 'Lista de datos: uno por fila. Si son rentabilidades, en % (p. ej. 8, −3 y 12). Los resultados salen en las mismas unidades.',
+  },
+  'esperanza-escenarios': {
+    escenarios: 'Un escenario por fila: el resultado y su probabilidad, separados por «;» (y un nombre opcional). Ejemplo: 10; 60 y −5; 40.',
+    formatoProbabilidad: 'Cómo has escrito las probabilidades: en % (60) o en tanto por uno (0,6). Deben sumar 100 %.',
+  },
+  'distribucion-normal': {
+    media: 'Rentabilidad media o esperada (μ) del activo o la cartera, en % anual. Ejemplo: 8 %.',
+    sigma: 'Desviación típica o volatilidad (σ) de esa rentabilidad, en % anual. Ejemplo: 15 %.',
+  },
   'van-tir': {
     flujos: 'Flujos de caja del proyecto, uno por fila: el primero es el de hoy (la inversión, en negativo) y después uno por periodo (cobros en positivo, pagos en negativo).',
     tasa: 'Tasa de descuento de cada periodo (la rentabilidad mínima que exiges). Si los flujos son anuales, la anual.',

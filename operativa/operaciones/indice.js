@@ -31,6 +31,9 @@ export const OPERACIONES = [
   'sensibilidad-financiacion',
   'raroc-operacion',
   'rentabilidad-efectiva',
+  'estadistica-descriptiva',
+  'esperanza-escenarios',
+  'distribucion-normal',
 ];
 
 /**

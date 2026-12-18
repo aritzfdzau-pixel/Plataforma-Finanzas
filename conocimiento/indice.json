@@ -500,6 +500,34 @@
       "ultima_revision": "2026-12-11"
     },
     {
+      "ruta": "conocimiento/bolsa-inversion/estadistica-y-riesgo.md",
+      "titulo": "Estadística para la inversión: varianza, esperanza y distribución normal",
+      "idioma": "es",
+      "traduccion": null,
+      "categoria": "bolsa-inversion",
+      "etiquetas": [
+        "estadistica",
+        "varianza",
+        "desviacion-tipica",
+        "esperanza-matematica",
+        "escenarios",
+        "distribucion-normal",
+        "campana-de-gauss",
+        "riesgo"
+      ],
+      "operaciones": [
+        "estadistica-descriptiva",
+        "esperanza-escenarios",
+        "distribucion-normal"
+      ],
+      "patrones": [
+        "P-038",
+        "P-039",
+        "P-040"
+      ],
+      "ultima_revision": "2026-12-18"
+    },
+    {
       "ruta": "conocimiento/bolsa-inversion/graficos-y-lineas.md",
       "titulo": "Gráficos y líneas: cómo leer un gráfico y qué es cada herramienta de dibujo",
       "idioma": "es",
@@ -1130,6 +1158,60 @@
         "spread",
         "bonos",
         "yield"
+      ]
+    },
+    {
+      "id": "estadistica-descriptiva",
+      "titulo": "Varianza y desviación típica",
+      "tituloIngles": "Variance and standard deviation",
+      "resumen": "Media, varianza y desviación típica de una lista de datos (p. ej. rentabilidades): poblacional con n, como en el resumen, y muestral con n − 1.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/estadistica-y-riesgo.md",
+      "etiquetas": [
+        "estadistica",
+        "varianza",
+        "desviacion-tipica",
+        "esperanza-matematica",
+        "escenarios",
+        "distribucion-normal",
+        "campana-de-gauss",
+        "riesgo"
+      ]
+    },
+    {
+      "id": "esperanza-escenarios",
+      "titulo": "Esperanza matemática de escenarios",
+      "tituloIngles": "Expected value of scenarios",
+      "resumen": "Valor esperado de una inversión con varios escenarios, cada uno con su resultado y su probabilidad; también su varianza y desviación típica.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/estadistica-y-riesgo.md",
+      "etiquetas": [
+        "estadistica",
+        "varianza",
+        "desviacion-tipica",
+        "esperanza-matematica",
+        "escenarios",
+        "distribucion-normal",
+        "campana-de-gauss",
+        "riesgo"
+      ]
+    },
+    {
+      "id": "distribucion-normal",
+      "titulo": "Distribución normal (campana de Gauss)",
+      "tituloIngles": "Normal distribution (bell curve)",
+      "resumen": "Con la rentabilidad media (μ) y la volatilidad (σ), los intervalos μ ± σ, μ ± 2σ y μ ± 3σ y su probabilidad, con la campana dibujada.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/estadistica-y-riesgo.md",
+      "etiquetas": [
+        "estadistica",
+        "varianza",
+        "desviacion-tipica",
+        "esperanza-matematica",
+        "escenarios",
+        "distribucion-normal",
+        "campana-de-gauss",
+        "riesgo"
       ]
     },
     {
@@ -1882,10 +1964,10 @@
       "funciones": [
         "estadisticaDescriptiva"
       ],
-      "operaciones": [],
-      "otros": [
+      "operaciones": [
         "estadistica-descriptiva"
       ],
+      "otros": [],
       "estado": "Estable"
     },
     {
@@ -1894,10 +1976,10 @@
       "funciones": [
         "esperanzaMatematica"
       ],
-      "operaciones": [],
-      "otros": [
+      "operaciones": [
         "esperanza-escenarios"
       ],
+      "otros": [],
       "estado": "Estable"
     },
     {
@@ -1908,10 +1990,10 @@
         "densidadNormal",
         "curvaNormal"
       ],
-      "operaciones": [],
-      "otros": [
+      "operaciones": [
         "distribucion-normal"
       ],
+      "otros": [],
       "estado": "Estable"
     },
     {

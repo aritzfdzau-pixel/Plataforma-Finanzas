@@ -69,3 +69,32 @@ test('A8 · Fisher: nominal 5 %, inflación 2 % → real 2,941 %; y despejes inv
   const p = await ejecutar('tipo-real', { incognita: 'inflacion', nominal: '5', real: '2,941176470588' });
   aprox(valor(p, 'inflacion') * 100, 2, 4);
 });
+
+// --- B · Estadística y riesgo -----------------------------------------------
+test('B9 · varianza y desviación típica de 2, 4 y 6 (n y n − 1)', async () => {
+  const r = await ejecutar('estadistica-descriptiva', { datos: '2; 4; 6' });
+  aprox(valor(r, 'media'), 4, 4);
+  aprox(valor(r, 'varianza'), 2.6667, 4);
+  aprox(valor(r, 'desviacion'), 1.633, 4);
+  aprox(valor(r, 'varianzaMuestral'), 4, 4);
+  aprox(valor(r, 'desviacionMuestral'), 2, 4);
+  await falla('estadistica-descriptiva', { datos: '5' }, /al menos 2/);
+});
+test('B10 · esperanza: 10 con P = 0,6 y −5 con P = 0,4 → E = 4; las probabilidades deben sumar 1', async () => {
+  aprox(valor(await ejecutar('esperanza-escenarios', { escenarios: '10; 60\n-5; 40' }), 'esperanza'), 4, 4);
+  aprox(valor(await ejecutar('esperanza-escenarios', { escenarios: '10; 0,6\n-5; 0,4', formatoProbabilidad: 'decimal' }), 'esperanza'), 4, 4);
+  await falla('esperanza-escenarios', { escenarios: '10; 60\n-5; 30' }, /suman 90 %/);
+  await falla('esperanza-escenarios', { escenarios: '10; 160\n-5; -60' }, /entre 0 y 1/);
+  await falla('esperanza-escenarios', { escenarios: '10' }, /valor; probabilidad/);
+});
+test('B11 · normal μ = 8 %, σ = 15 %: [−7 %, 23 %], [−22 %, 38 %], [−37 %, 53 %] y gráfico', async () => {
+  const r = await ejecutar('distribucion-normal', { media: '8', sigma: '15' });
+  const esperados = { inf1: -7, sup1: 23, inf2: -22, sup2: 38, inf3: -37, sup3: 53 };
+  for (const [id, e] of Object.entries(esperados)) aprox(valor(r, id) * 100, e, 2, id);
+  assert.equal(r.grafico.tipo, 'normal');
+  assert.ok(r.avisos.some((a) => a.includes('99,73 %')));
+  await falla('distribucion-normal', { sigma: '0' }, /mayor que 0/);
+  // Probabilidades exactas = 2·NORM.S.DIST(k) − 1 (constantes de LibreOffice)
+  const pk = (k) => F.PROBABILIDAD_SIGMAS[k - 1].exacta;
+  aprox(pk(1), 0.6827, 4); aprox(pk(2), 0.9545, 4); aprox(pk(3), 0.9973, 4);
+});
