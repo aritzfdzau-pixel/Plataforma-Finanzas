@@ -39,10 +39,13 @@
         "swap",
         "riesgo-de-cambio"
       ],
-      "operaciones": [],
+      "operaciones": [
+        "fx-fixing-diferenciales"
+      ],
       "patrones": [
         "P-007",
-        "P-008"
+        "P-008",
+        "P-042"
       ],
       "ultima_revision": "2026-12-11"
     },
@@ -708,8 +711,12 @@
         "m3",
         "oferta-monetaria"
       ],
-      "operaciones": [],
-      "patrones": [],
+      "operaciones": [
+        "pib-gasto"
+      ],
+      "patrones": [
+        "P-041"
+      ],
       "ultima_revision": "2026-11-24"
     },
     {
@@ -880,6 +887,24 @@
         "exportacion",
         "importacion",
         "cobertura"
+      ]
+    },
+    {
+      "id": "fx-fixing-diferenciales",
+      "titulo": "Cambio fixing y diferenciales comprador y vendedor",
+      "tituloIngles": "FX fixing and bid/offer spreads",
+      "resumen": "Cambio medio (fixing) entre el comprador y el vendedor y el diferencial de cada uno sobre el fixing, en %.",
+      "categoria": "fx",
+      "ficha": "conocimiento/fx/mercado-de-divisas.md",
+      "etiquetas": [
+        "forex",
+        "cotizacion",
+        "bid-ask",
+        "tipo-cruzado",
+        "spot",
+        "tom-next",
+        "swap",
+        "riesgo-de-cambio"
       ]
     },
     {
@@ -1294,6 +1319,25 @@
         "vivienda",
         "escenarios",
         "sensibilidad"
+      ]
+    },
+    {
+      "id": "pib-gasto",
+      "titulo": "PIB por el lado del gasto",
+      "tituloIngles": "GDP by the expenditure approach",
+      "resumen": "PIB como suma de consumo, inversión, gasto público y exportaciones netas; balanza comercial y peso de cada componente.",
+      "categoria": "macroeconomia",
+      "ficha": "conocimiento/macroeconomia/indicadores-macroeconomicos.md",
+      "etiquetas": [
+        "pib",
+        "inflacion",
+        "ipc",
+        "ipca",
+        "deflactor",
+        "tipo-de-interes-real",
+        "fisher",
+        "m3",
+        "oferta-monetaria"
       ]
     },
     {
@@ -2002,10 +2046,10 @@
       "funciones": [
         "pibGasto"
       ],
-      "operaciones": [],
-      "otros": [
+      "operaciones": [
         "pib-gasto"
       ],
+      "otros": [],
       "estado": "Estable"
     },
     {
@@ -2014,10 +2058,10 @@
       "funciones": [
         "fixingDivisa"
       ],
-      "operaciones": [],
-      "otros": [
+      "operaciones": [
         "fx-fixing-diferenciales"
       ],
+      "otros": [],
       "estado": "Estable"
     },
     {

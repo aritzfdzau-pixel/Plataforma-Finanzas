@@ -353,6 +353,17 @@ export const EXPLICACIONES = {
     media: 'Rentabilidad media o esperada (μ) del activo o la cartera, en % anual. Ejemplo: 8 %.',
     sigma: 'Desviación típica o volatilidad (σ) de esa rentabilidad, en % anual. Ejemplo: 15 %.',
   },
+  'pib-gasto': {
+    consumo: 'Gasto en consumo de los hogares (C), en millones de €. Ejemplo inventado: 800.',
+    inversion: 'Formación bruta de capital (I): inversión de empresas y vivienda más la variación de existencias, en millones de €.',
+    gasto: 'Gasto en consumo de las administraciones públicas (G), en millones de €.',
+    exportaciones: 'Ventas de bienes y servicios al exterior (X), en millones de €.',
+    importaciones: 'Compras de bienes y servicios al exterior (M), en millones de €.',
+  },
+  'fx-fixing-diferenciales': {
+    comprador: 'Cambio al que la entidad compra la divisa (C), en unidades de divisa por 1 euro. Con esta cotización es el número mayor. Ejemplo: 1,0950.',
+    vendedor: 'Cambio al que la entidad vende la divisa (V), en unidades de divisa por 1 euro. Ejemplo: 1,0850.',
+  },
   'van-tir': {
     flujos: 'Flujos de caja del proyecto, uno por fila: el primero es el de hoy (la inversión, en negativo) y después uno por periodo (cobros en positivo, pagos en negativo).',
     tasa: 'Tasa de descuento de cada periodo (la rentabilidad mínima que exiges). Si los flujos son anuales, la anual.',

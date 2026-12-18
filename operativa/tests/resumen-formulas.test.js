@@ -98,3 +98,32 @@ test('B11 · normal μ = 8 %, σ = 15 %: [−7 %, 23 %], [−22 %, 38 %], [−37
   const pk = (k) => F.PROBABILIDAD_SIGMAS[k - 1].exacta;
   aprox(pk(1), 0.6827, 4); aprox(pk(2), 0.9545, 4); aprox(pk(3), 0.9973, 4);
 });
+
+// --- C · Macroeconomía ------------------------------------------------------
+test('C12 · PIB por el gasto = C + I + G + X − M y balanza comercial', async () => {
+  const r = await ejecutar('pib-gasto', { consumo: '800', inversion: '250', gasto: '300', exportaciones: '450', importaciones: '400' });
+  aprox(valor(r, 'pib'), 1400, 2);
+  aprox(valor(r, 'balanza'), 50, 2);
+  aprox(valor(r, 'pesoConsumo') * 100, 57.14, 2);
+  const d = await ejecutar('pib-gasto', { exportaciones: '300', importaciones: '400' });
+  aprox(valor(d, 'balanza'), -100, 2);
+  assert.ok(d.avisos.some((a) => a.includes('Déficit')));
+  await falla('pib-gasto', { importaciones: '-1' }, /mayor o igual que 0/);
+});
+
+// --- D · Mercado de divisas -------------------------------------------------
+test('D13-D14 · fixing (1,0950 + 1,0850) / 2 = 1,0900 y diferenciales 0,4587 %', async () => {
+  const r = await ejecutar('fx-fixing-diferenciales', { comprador: '1,0950', vendedor: '1,0850' });
+  aprox(valor(r, 'fixing'), 1.09, 4);
+  aprox(valor(r, 'difComprador') * 100, 0.4587, 4);
+  aprox(valor(r, 'difVendedor') * 100, 0.4587, 4);
+  const inv = await ejecutar('fx-fixing-diferenciales', { comprador: '1,0850', vendedor: '1,0950' });
+  assert.ok(valor(inv, 'difComprador') < 0 && inv.avisos.length === 1);
+  await falla('fx-fixing-diferenciales', { comprador: '0' }, /mayor que 0/);
+});
+test('D15 · forward por paridad (base 360): Tc 1,10, iA 4 %, iB 3 %, 90 días → 1,1027 y F − Tc', async () => {
+  const r = await ejecutar('fx-forward', { par: 'USD', spot: '1,10', tipoDivisa: '4', tipoEur: '3', dias: '90', baseDivisa: 'ACT/360' });
+  aprox(valor(r, 'forward'), 1.1027, 4);
+  aprox(valor(r, 'diferencia'), 0.0027, 4);
+  aprox(valor(r, 'puntos'), 27.3, 1);
+});

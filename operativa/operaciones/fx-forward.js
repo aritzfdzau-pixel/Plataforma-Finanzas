@@ -1,5 +1,5 @@
 import { forwardParidad, fraccionAnio } from '../lib/finanzas.js';
-import { positivo, entero, exigir } from './_comun.js';
+import { positivo, entero, exigir, RESUMEN_FORMULAS, TEMAS } from './_comun.js';
 
 // Base del mercado monetario de cada divisa (tipo de referencia a un día entre paréntesis).
 // Verificadas (D-021): USD (SOFR) Act/360, GBP (SONIA) Act/365, JPY (TONA) Act/365,
@@ -20,6 +20,9 @@ export default {
   categoria: 'fx',
   ficha: 'conocimiento/fx/seguro-de-cambio.md',
   resumen: 'Tipo a plazo teórico por paridad cubierta de tipos de interés.',
+  tema: TEMAS.D,
+  fichaFormulas: RESUMEN_FORMULAS,
+  formula: ['F = Tc · (1 + iA · n / 360) / (1 + iB · n / 360)', 'A = divisa cotizada (numerador, p. ej. USD en EUR/USD); B = divisa base (denominador, el euro)', 'Puntos swap = F − Tc'],
   campos: [
     { id: 'par', etiqueta: 'Par (unidades de divisa por 1 EUR)', tipo: 'seleccion', defecto: 'USD',
       opciones: [
@@ -30,9 +33,9 @@ export default {
       ayuda: 'Se precarga con la referencia BCE; para cotizar, usa el spot de mercado.',
       rellenarCon: { fuente: 'bce', divisa: 'par' } },
     { id: 'dias', etiqueta: 'Plazo', unidad: 'días', tipo: 'entero', defecto: '90' },
-    { id: 'tipoEur', etiqueta: 'Tipo del euro al plazo', unidad: '%', tipo: 'porcentaje', defecto: '3,00',
+    { id: 'tipoEur', etiqueta: 'Tipo del euro al plazo (iB, divisa base)', unidad: '%', tipo: 'porcentaje', defecto: '3,00',
       ayuda: 'Referencia: €STR (o su equivalente al plazo). Act/360.' },
-    { id: 'tipoDivisa', etiqueta: 'Tipo de la divisa al plazo', unidad: '%', tipo: 'porcentaje', defecto: '4,50',
+    { id: 'tipoDivisa', etiqueta: 'Tipo de la divisa al plazo (iA, divisa cotizada)', unidad: '%', tipo: 'porcentaje', defecto: '4,50',
       ayuda: 'El de la divisa elegida (p. ej. SOFR para USD, SONIA para GBP, TONA para JPY), al mismo plazo.' },
     { id: 'baseDivisa', etiqueta: 'Base de la divisa', tipo: 'seleccion', defecto: 'AUTO',
       opciones: [
@@ -66,6 +69,7 @@ export default {
         { id: 'forward', etiqueta: `Tipo a plazo (forward) EUR/${codigo}`, valor: forward, formato: `num:${dec + 2}`, destacado: true },
         { id: 'puntos', etiqueta: 'Puntos swap (forward − spot)', valor: puntos, formato: 'num:2', variacion: true,
           nota: puntos >= 0 ? 'El euro cotiza con prima a plazo.' : 'El euro cotiza con descuento a plazo.' },
+        { id: 'diferencia', etiqueta: 'Puntos swap en cambio (F − Tc)', valor: forward - spot, formato: `num:${dec + 2}` },
         { id: 'contravalorPlazo', etiqueta: 'Contravalor al plazo', valor: importe * forward, formato: `divisa:${codigo}:2` },
         { id: 'contravalorSpot', etiqueta: 'Contravalor al contado', valor: importe * spot, formato: `divisa:${codigo}:2` },
         { id: 'fraccion', etiqueta: 'Fracción de año (euro)', valor: fraccionAnio(dias, 'ACT/360'), formato: 'num:6' },

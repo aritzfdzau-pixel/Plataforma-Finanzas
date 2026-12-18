@@ -34,6 +34,8 @@ export const OPERACIONES = [
   'estadistica-descriptiva',
   'esperanza-escenarios',
   'distribucion-normal',
+  'pib-gasto',
+  'fx-fixing-diferenciales',
 ];
 
 /**

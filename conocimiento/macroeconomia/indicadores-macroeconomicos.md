@@ -4,8 +4,8 @@ idioma: es
 traduccion: ""
 categoria: macroeconomia
 etiquetas: [pib, inflacion, ipc, ipca, deflactor, tipo-de-interes-real, fisher, m3, oferta-monetaria]
-operaciones: []
-patrones: []
+operaciones: [pib-gasto]
+patrones: [P-041]
 fecha_creacion: 2026-11-24
 ultima_revision: 2026-11-24
 fuentes: ["INE — metodología del PIB trimestral y del IPC/IPCA", "Eurostat — IPCA (HICP)", "BCE — agregados monetarios de la zona euro"]
@@ -87,6 +87,10 @@ Datos inventados. Calculado con LibreOffice Calc (referencias `macro_deflactor`,
 | Tipo real (exacto) | Depósito al 3,50 %; inflación 2,50 % | 0,98 % (aprox. 1,00 %) |
 | Poder adquisitivo | 1.000 € tras 3 años con inflación del 3 % | 915,14 € |
 
+Con la operación [PIB por el lado del gasto](#op=pib-gasto), una economía inventada con consumo 800,
+inversión 250, gasto público 300, exportaciones 450 e importaciones 400 (millones de €) tiene un PIB de
+1.400 millones y una balanza comercial de +50 millones (el consumo pesa un 57,14 %).
+
 ## Ventajas e inconvenientes
 | Ventajas | Inconvenientes |
 | --- | --- |
@@ -102,6 +106,7 @@ Datos inventados. Calculado con LibreOffice Calc (referencias `macro_deflactor`,
 ## Operaciones relacionadas
 - [Hipoteca variable: cuota y revisión](#op=hipoteca-variable)
 - [TIN y TAE](#op=tin-tae)
+- [PIB por el lado del gasto](#op=pib-gasto)
 
 ## Fuentes
 - INE — metodología pública de la Contabilidad Nacional Trimestral y del IPC/IPCA.
