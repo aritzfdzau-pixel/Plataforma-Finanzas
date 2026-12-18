@@ -36,6 +36,9 @@ export const OPERACIONES = [
   'distribucion-normal',
   'pib-gasto',
   'fx-fixing-diferenciales',
+  'ratios-bursatiles',
+  'cupon-corrido',
+  'letra-tesoro',
 ];
 
 /**

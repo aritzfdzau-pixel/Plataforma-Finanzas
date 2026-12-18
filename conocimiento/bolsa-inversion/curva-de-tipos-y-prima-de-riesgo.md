@@ -4,8 +4,8 @@ idioma: es
 traduccion: ""
 categoria: bolsa-inversion
 etiquetas: [renta-fija, fixed-income, curva-de-tipos, prima-de-riesgo, spread, bonos, yield]
-operaciones: [bono-precio-rentabilidad]
-patrones: [P-023, P-024, P-004]
+operaciones: [bono-precio-rentabilidad, cupon-corrido]
+patrones: [P-023, P-024, P-004, P-044, P-045]
 fecha_creacion: 2026-11-25
 ultima_revision: 2026-12-11
 fuentes: ["BCE — curvas de tipos del área del euro y tipos a largo plazo (criterio de convergencia)", "Bundesbank, Banco de Inglaterra y Reserva Federal — estadísticas públicas de rentabilidades", "Manuales generales de renta fija"]
@@ -88,6 +88,7 @@ Verificado con LibreOffice Calc (VA y TASA).
 - [Bono: precio ↔ rentabilidad (TIR)](#op=bono-precio-rentabilidad)
 - [VAN y TIR](#op=van-tir)
 - Zona **Renta variable y renta fija** → Renta fija: curvas y primas de riesgo (`#rf=ES10Y`).
+- [Cupón corrido y precio sucio de un bono](#op=cupon-corrido)
 
 ## Fuentes
 - BCE: curvas de tipos del área del euro (YC) y tipos a largo plazo por país (IRS).

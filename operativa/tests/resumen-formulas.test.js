@@ -127,3 +127,58 @@ test('D15 · forward por paridad (base 360): Tc 1,10, iA 4 %, iB 3 %, 90 días �
   aprox(valor(r, 'diferencia'), 0.0027, 4);
   aprox(valor(r, 'puntos'), 27.3, 1);
 });
+
+// --- E · Renta variable -----------------------------------------------------
+test('E16-E19 · ratios bursátiles: BPA 5, pay-out 40 %, PER 12, earnings yield 8,333 %', async () => {
+  const r = await ejecutar('ratios-bursatiles', { beneficio: '10.000.000', acciones: '2.000.000', precio: '60', dividendo: '2' });
+  aprox(valor(r, 'bpa'), 5, 2);
+  aprox(valor(r, 'payout') * 100, 40, 2);
+  aprox(valor(r, 'per'), 12, 2);
+  aprox(valor(r, 'earningsYield') * 100, 8.333, 3);
+  aprox(valor(r, 'rentabilidadDividendo') * 100, 3.333, 3);
+  const sin = await ejecutar('ratios-bursatiles', { dividendo: '' });
+  assert.ok(!sin.resultados.some((x) => x.id === 'payout'));
+  const perd = await ejecutar('ratios-bursatiles', { beneficio: '-1.000.000' });
+  assert.ok(valor(perd, 'bpa') < 0 && perd.avisos.some((a) => a.includes('pérdidas')));
+  await falla('ratios-bursatiles', { acciones: '0' }, /mayor que 0/);
+});
+
+// --- F · Renta fija ---------------------------------------------------------
+test('F20 · bono N = 100, cupón 5 %, 3 años, r = 4 % → 102,77 (TIR única y curva) con tabla de flujos', async () => {
+  const r = await ejecutar('bono-precio-rentabilidad', { cupon: '5', anios: '3', tir: '4', frecuencia: '1' });
+  aprox(valor(r, 'precio'), 102.77, 2);
+  assert.equal(r.tabla.filas.length, 3);
+  aprox(r.tabla.filas.reduce((s, f) => s + f.valorActual, 0), 102.77, 2);
+  aprox(r.tabla.filas[2].flujo, 105, 2);
+  aprox(r.tabla.filas[0].factor, 1 / 1.04, 6);
+  const c = await ejecutar('bono-precio-rentabilidad', { sentido: 'curva->precio', cupon: '5', curva: '4; 4; 4' });
+  aprox(valor(c, 'precio'), 102.77, 2);
+  aprox(valor(c, 'tir') * 100, 4, 4);
+  // Curva creciente: cada flujo con su tipo (cálculo directo).
+  const k = await ejecutar('bono-precio-rentabilidad', { sentido: 'curva->precio', cupon: '5', curva: '3; 4; 5', nominal: '1.000' });
+  const esperado = 5 / 1.03 + 5 / 1.04 ** 2 + 105 / 1.05 ** 3;
+  aprox(valor(k, 'precio'), esperado, 4);
+  aprox(valor(k, 'importe'), esperado * 10, 2);
+  aprox(k.tabla.filas[2].valorActual, 1050 / 1.05 ** 3, 2);
+  assert.ok(valor(k, 'precioEscenario') < valor(k, 'precio'));
+  await falla('bono-precio-rentabilidad', { sentido: 'curva->precio', curva: '' }, /al menos un tipo/);
+});
+test('F21 · cupón corrido: 5 € con 73 / 365 días → 1,00 €, precio limpio y sucio', async () => {
+  const r = await ejecutar('cupon-corrido', { cupon: '5', diasTranscurridos: '73', diasPeriodo: '365' });
+  aprox(valor(r, 'cuponCorrido'), 1.0, 2);
+  assert.ok(!r.resultados.some((x) => x.id === 'precioSucio'));
+  const p = await ejecutar('cupon-corrido', { precio: '101,50' });
+  aprox(valor(p, 'precioSucio'), 102.5, 2);
+  const s = await ejecutar('cupon-corrido', { precio: '102,50', tipoPrecio: 'sucio' });
+  aprox(valor(s, 'precioLimpio'), 101.5, 2);
+  await falla('cupon-corrido', { diasTranscurridos: '400' }, /entre 0 y los días/);
+});
+test('F22-F23 · letra: 1.000 al 3 % 180 días → 985,42; rentabilidad 985,42 → 1.000 = 3,00 %', async () => {
+  const r = await ejecutar('letra-tesoro', { nominal: '1.000', tipo: '3', dias: '180' });
+  aprox(valor(r, 'precio'), 985.42, 2);
+  const i = await ejecutar('letra-tesoro', { modo: 'rentabilidad', compra: '985,42', venta: '1.000', dias: '180' });
+  aprox(valor(i, 'rentabilidad') * 100, 3.0, 2);
+  const t360 = await ejecutar('letra-tesoro', { tipo: '3', dias: '180', base: '360' });
+  aprox(valor(t360, 'precio'), 1000 / (1 + 0.03 * 180 / 360), 4);
+  await falla('letra-tesoro', { dias: '0' }, /mayor que 0/);
+});

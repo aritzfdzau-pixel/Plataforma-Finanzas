@@ -471,12 +471,15 @@
         "yield"
       ],
       "operaciones": [
-        "bono-precio-rentabilidad"
+        "bono-precio-rentabilidad",
+        "cupon-corrido"
       ],
       "patrones": [
         "P-023",
         "P-024",
-        "P-004"
+        "P-004",
+        "P-044",
+        "P-045"
       ],
       "ultima_revision": "2026-12-11"
     },
@@ -494,11 +497,14 @@
         "curva-de-tipos",
         "tesoro-publico"
       ],
-      "operaciones": [],
+      "operaciones": [
+        "letra-tesoro"
+      ],
       "patrones": [
         "P-001",
         "P-002",
-        "P-004"
+        "P-004",
+        "P-046"
       ],
       "ultima_revision": "2026-12-11"
     },
@@ -600,6 +606,29 @@
         "P-016"
       ],
       "ultima_revision": "2026-11-24"
+    },
+    {
+      "ruta": "conocimiento/bolsa-inversion/ratios-bursatiles.md",
+      "titulo": "Ratios bursátiles: BPA, pay-out, PER y earnings yield",
+      "idioma": "es",
+      "traduccion": null,
+      "categoria": "bolsa-inversion",
+      "etiquetas": [
+        "renta-variable",
+        "bpa",
+        "per",
+        "pay-out",
+        "earnings-yield",
+        "dividendo",
+        "valoracion"
+      ],
+      "operaciones": [
+        "ratios-bursatiles"
+      ],
+      "patrones": [
+        "P-043"
+      ],
+      "ultima_revision": "2026-12-18"
     },
     {
       "ruta": "conocimiento/bolsa-inversion/rentabilidad-volatilidad.md",
@@ -1172,7 +1201,7 @@
       "id": "bono-precio-rentabilidad",
       "titulo": "Bono: precio ↔ rentabilidad (TIR)",
       "tituloIngles": "Bond price ↔ yield",
-      "resumen": "Precio de un bono a partir de su rentabilidad (o al revés) y cuánto cambia el precio si la rentabilidad sube.",
+      "resumen": "Precio de un bono a partir de su rentabilidad única (TIR) o de una curva de tipos por plazo, o la TIR a partir del precio; con la tabla de flujos descontados y cuánto cambia el precio si los tipos suben.",
       "categoria": "bolsa-inversion",
       "ficha": "conocimiento/bolsa-inversion/curva-de-tipos-y-prima-de-riesgo.md",
       "etiquetas": [
@@ -1183,6 +1212,39 @@
         "spread",
         "bonos",
         "yield"
+      ]
+    },
+    {
+      "id": "cupon-corrido",
+      "titulo": "Cupón corrido y precio sucio de un bono",
+      "tituloIngles": "Accrued interest and dirty price",
+      "resumen": "Parte del próximo cupón que corresponde al vendedor por los días transcurridos desde el último pago; con un precio, pasa de precio limpio (ex-cupón) a sucio o al revés.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/curva-de-tipos-y-prima-de-riesgo.md",
+      "etiquetas": [
+        "renta-fija",
+        "fixed-income",
+        "curva-de-tipos",
+        "prima-de-riesgo",
+        "spread",
+        "bonos",
+        "yield"
+      ]
+    },
+    {
+      "id": "letra-tesoro",
+      "titulo": "Letras del Tesoro: precio y rentabilidad",
+      "tituloIngles": "Treasury bills: price and yield",
+      "resumen": "Precio de una letra (o activo a corto plazo al descuento) a partir de su tipo, o rentabilidad obtenida entre el precio de compra y el de venta o amortización.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/deuda-publica-espanola.md",
+      "etiquetas": [
+        "renta-fija",
+        "letras-del-tesoro",
+        "bonos",
+        "obligaciones",
+        "curva-de-tipos",
+        "tesoro-publico"
       ]
     },
     {
@@ -1254,6 +1316,23 @@
         "capitalizacion",
         "rentabilidad-total",
         "rebalanceo"
+      ]
+    },
+    {
+      "id": "ratios-bursatiles",
+      "titulo": "Ratios bursátiles: BPA, pay-out, PER y earnings yield",
+      "tituloIngles": "Stock ratios: EPS, payout, P/E and earnings yield",
+      "resumen": "Con el beneficio, el número de acciones, el precio y el dividendo: beneficio por acción, pay-out, PER, earnings yield y rentabilidad por dividendo.",
+      "categoria": "bolsa-inversion",
+      "ficha": "conocimiento/bolsa-inversion/ratios-bursatiles.md",
+      "etiquetas": [
+        "renta-variable",
+        "bpa",
+        "per",
+        "pay-out",
+        "earnings-yield",
+        "dividendo",
+        "valoracion"
       ]
     },
     {
@@ -2070,10 +2149,10 @@
       "funciones": [
         "ratiosBursatiles"
       ],
-      "operaciones": [],
-      "otros": [
+      "operaciones": [
         "ratios-bursatiles"
       ],
+      "otros": [],
       "estado": "Estable"
     },
     {
@@ -2094,10 +2173,10 @@
       "funciones": [
         "cuponCorrido"
       ],
-      "operaciones": [],
-      "otros": [
+      "operaciones": [
         "cupon-corrido"
       ],
+      "otros": [],
       "estado": "Estable"
     },
     {
@@ -2107,10 +2186,10 @@
         "precioLetra",
         "rentabilidadLetra"
       ],
-      "operaciones": [],
-      "otros": [
+      "operaciones": [
         "letra-tesoro"
       ],
+      "otros": [],
       "estado": "Estable"
     },
     {

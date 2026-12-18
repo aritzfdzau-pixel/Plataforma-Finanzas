@@ -81,7 +81,9 @@ export const EXPLICACIONES = {
     gastos: 'Otros gastos fijos de la operación: intervención notarial, correo, timbres… (0 si no hay).',
   },
   'bono-precio-rentabilidad': {
-    sentido: 'Qué quieres calcular: el precio a partir de la rentabilidad, o la rentabilidad a partir del precio.',
+    sentido: 'Qué quieres calcular: el precio a partir de una rentabilidad única (TIR), la rentabilidad a partir del precio, o el precio descontando cada flujo con el tipo de su plazo (curva r1…rN).',
+    nominal: 'Nominal del bono en euros. El precio se expresa siempre por 100 de nominal; con este dato se calcula también el importe en euros y la tabla de flujos.',
+    curva: 'Un tipo anual en % por cada fecha de pago, del primero al último, separados por punto y coma (p. ej. 2,50; 2,80; 3,00). El número de tipos es el número de cupones que quedan.',
     cupon: 'Interés anual que paga el bono sobre su nominal (el cupón que figura en la emisión).',
     frecuencia: 'Cuántas veces al año paga el cupón: anual (bonos españoles y alemanes) o semestral (bonos de EE. UU. y Reino Unido).',
     anios: 'Años que faltan hasta que el bono se amortiza.',
@@ -363,6 +365,28 @@ export const EXPLICACIONES = {
   'fx-fixing-diferenciales': {
     comprador: 'Cambio al que la entidad compra la divisa (C), en unidades de divisa por 1 euro. Con esta cotización es el número mayor. Ejemplo: 1,0950.',
     vendedor: 'Cambio al que la entidad vende la divisa (V), en unidades de divisa por 1 euro. Ejemplo: 1,0850.',
+  },
+  'ratios-bursatiles': {
+    beneficio: 'Beneficio neto de la empresa en el ejercicio (último real o estimado), en euros. Ejemplo inventado: 10.000.000.',
+    acciones: 'Número de acciones en circulación. Ejemplo inventado: 2.000.000.',
+    precio: 'Cotización de una acción en euros. Ejemplo inventado: 60.',
+    dividendo: 'Dividendo que se paga por cada acción en el ejercicio, en euros. Si lo dejas vacío no se calculan el pay-out ni la rentabilidad por dividendo.',
+  },
+  'cupon-corrido': {
+    cupon: 'Importe del cupón de un periodo completo (en euros o en % del nominal). Ejemplo: 5 por cada 100 de nominal.',
+    diasTranscurridos: 'Días naturales desde la fecha del último cupón pagado hasta la fecha de la operación.',
+    diasPeriodo: 'Días naturales entre el último cupón y el siguiente (365 o 366 en un bono anual; unos 182 en uno semestral).',
+    precio: 'Opcional: precio del bono en las mismas unidades que el cupón. Si lo escribes, se muestran el precio limpio y el sucio.',
+    tipoPrecio: 'Indica si el precio que has escrito es el limpio o ex-cupón (el que se ve en las pantallas) o el sucio (el que realmente se paga).',
+  },
+  'letra-tesoro': {
+    modo: 'Qué quieres calcular: el precio de la letra a partir del tipo, o la rentabilidad a partir de los precios de compra y venta.',
+    nominal: 'Importe que se cobra al vencimiento (valor nominal). Las Letras del Tesoro tienen un nominal de 1.000 €.',
+    tipo: 'Tipo de interés anual simple de la letra, en %.',
+    compra: 'Precio pagado al comprar la letra (Pa).',
+    venta: 'Precio de venta antes del vencimiento o, si se mantiene, el nominal que se cobra al amortizar (Pv).',
+    dias: 'Días naturales entre la compra y el vencimiento (o la venta).',
+    base: 'Días del año con los que se anualiza: 365 (como el resumen de fórmulas) o 360 (como el Tesoro para Letras).',
   },
   'van-tir': {
     flujos: 'Flujos de caja del proyecto, uno por fila: el primero es el de hoy (la inversión, en negativo) y después uno por periodo (cobros en positivo, pagos en negativo).',
